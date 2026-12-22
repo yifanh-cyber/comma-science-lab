@@ -115,6 +115,12 @@
   const BPOOL = BEAST ? B.pool(BEAST) : null;
   const BSTAGE = BEAST ? B.state(BEAST).stage : null;
 
+  /* 這一階的迷思判定題。開打第一題固定出它 ——
+   * 剛剛簡報講的那件事，馬上就考，中間不要隔著別的題。
+   * 它不決定勝負，只決定「你有沒有真的把那張卡看進去」。 */
+  const CHAL = BEAST ? B.challenge(BEAST) : null;
+  let chalUsed = false;
+
   /* 討伐場換成牠的巢穴。打藤魔卻站在風暴台上，
    * 「每一隻有自己的地盤」這句話就不成立。 */
   if (BEAST && B.MAP[BEAST].scene) {
@@ -322,10 +328,27 @@
      * 選了生命獵手卻一直考電路，「專精一個領域」就只是文案而已。 */
     /* 討伐場從魔獸的地盤抽題，而且抽過的單元權重照錯誤次數 ——
      * 池子已經在 SciBeast.pool() 裡算好了，這裡只要隨機取一個。 */
-    const pool = BPOOL || LPOOL;
-    S.q = pool
-      ? window.SciArena.question(pool[Math.floor(Math.random() * pool.length)])
-      : window.SciArena.question(TOPIC || LANE);
+    if (CHAL && !chalUsed) {
+      chalUsed = true;
+      const b = B.MAP[BEAST];
+      S.q = {
+        topic: b.core,
+        topicName: `迷思判定 ・ ${b.lesson}`,
+        ctx: b.clue,
+        q: CHAL.q,
+        opts: CHAL.o.slice(),
+        ans: CHAL.a,
+        why: CHAL.why,
+        mis: [],
+        kind: 'myth',
+        explain: true,   /* 答對也要看解說 —— 這一題的重點是那句正解 */
+      };
+    } else {
+      const pool = BPOOL || LPOOL;
+      S.q = pool
+        ? window.SciArena.question(pool[Math.floor(Math.random() * pool.length)])
+        : window.SciArena.question(TOPIC || LANE);
+    }
     S.locked = false;
     S.total++;
 
@@ -389,7 +412,8 @@
 
     /* 答對停短一點、答錯停久一點 —— 答錯的時候才是需要看解說的時候，
      * 兩邊同樣長度的話，答對的人會覺得拖，答錯的人會覺得來不及讀。 */
-    setTimeout(afterAnswer, correct ? 950 : 2400);
+    /* 迷思判定題答對也要留時間讀正解，不能用答對的 950 毫秒帶過。 */
+    setTimeout(afterAnswer, (correct && !S.q.explain) ? 950 : 2400);
   }
 
   function hit(sec) {
@@ -500,7 +524,7 @@
     const m = chosen >= 0 ? S.q.mis[chosen] : null;
     $('#why').innerHTML =
       (m ? `<span class="mis">你踩到的是：${m}</span>` : '') +
-      (correct ? '' : S.q.why);
+      (correct && !S.q.explain ? '' : S.q.why);
   }
 
   function afterAnswer() {
