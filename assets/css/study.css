@@ -97,8 +97,8 @@
 .battle-page .qzone{max-height:70vh;max-height:70dvh;overflow-y:auto;overscroll-behavior:contain;padding:0 4px 4px}
 .battle-page .qtag{font-size:13px;letter-spacing:.06em}
 .battle-page #roundNo{padding-right:10px;margin-right:10px;border-right:1px solid #eaf3fb82}
-.battle-page #why{font-size:14px;text-wrap:pretty}
-.battle-page .qctx{font-size:15px}
+.battle-page #why{font-size:15px;text-wrap:pretty}
+.battle-page .qctx{font-size:16.5px;line-height:1.8}
 /* 本場結算 */
 #result .honors{justify-content:center;text-align:center;background:linear-gradient(#05182e77,#051526de),var(--panorama) 70% center/cover}
 #result .honors .rail-kicker{align-self:center;font-size:15px;line-height:1.6}
@@ -186,7 +186,7 @@
  .battle-page .topbar .skill{text-align:right;max-width:36%;line-height:1.3}
  .battle-page .qzone{max-height:74dvh}
  .battle-page .qtag{font-size:12px}
- .battle-page .qctx{font-size:14px;line-height:1.65}
+ .battle-page .qctx{font-size:15px;line-height:1.75}
  .battle-page .qbox{padding:10px 12px}
  .battle-page .opt{min-height:44px}
 }

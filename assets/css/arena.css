@@ -325,7 +325,9 @@ body {
 }
 .qctx b { color: rgba(var(--hero-rgb), 1); }
 
-.qtext { font-size: 15.5px; line-height: 1.65; color: var(--txt-hi); text-align: center; }
+/* 題幹是整場最該被讀清楚的一行，字級跟著畫面寬度走 ——
+ * 原本固定 15.5px，在 24 吋螢幕上小到要湊過去看。 */
+.qtext { font-size: clamp(17px, 1.35vw, 21px); line-height: 1.7; color: var(--txt-hi); text-align: center; }
 .qtext b { color: var(--crit); }
 
 /* 題型徽章。素養題與實驗題要讓學生一眼認出來 ——
@@ -341,18 +343,25 @@ body {
 
 /* 計時線＋秒數。線負責「感覺快來不及」，秒數負責「還剩多久」，
  * 只有線的時候學生看不出來該不該賭一下。 */
-.timerRow { display: flex; align-items: center; gap: 10px; margin-top: 7px; }
-.timer { flex: 1; height: 3px; background: rgba(255,255,255,.1); overflow: hidden; }
+.timerRow { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 8px; }
+.timer { width: 100%; height: 3px; background: rgba(255,255,255,.1); overflow: hidden; }
 .timer i { display: block; height: 100%; background: var(--hero); }
 .timer.warn i { background: var(--red); }
-/* 等寬字 + 固定寬度，數字跳動時整條線不會跟著位移。 */
+/* 秒數擺正中間、做大。貼在線尾的小字會被整排選項的視線掃過去，
+ * 真的要賭最後幾秒的時候根本沒人注意到它。
+ * 等寬字 + 固定寬度，數字跳動時左右不會晃。 */
 .timerSec {
-  flex: none; min-width: 3.6em; text-align: right;
-  font-family: var(--mono); font-size: 12.5px; font-weight: 600;
-  letter-spacing: .04em; color: var(--txt-dim);
+  min-width: 3.4em; text-align: center;
+  font-family: var(--mono); font-size: clamp(26px, 2.6vw, 34px); font-weight: 800;
+  line-height: 1.05; letter-spacing: .02em; color: var(--hero);
   font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 14px rgba(var(--hero-rgb), .5);
 }
-.timerRow:has(.timer.warn) .timerSec { color: var(--red-hi); }
+.timerRow:has(.timer.warn) .timerSec {
+  color: var(--red-hi); text-shadow: 0 0 16px rgba(230, 57, 70, .7);
+  animation: secPulse 1s ease-in-out infinite;
+}
+@keyframes secPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.09); } }
 
 /* ---------- 選項 A/B/C/D ---------- */
 .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
@@ -366,7 +375,7 @@ body {
 .opt {
   position: relative; display: flex; align-items: center; gap: 11px;
   appearance: none; border: 0; background: transparent;
-  font: inherit; font-size: 15px; font-weight: 500; color: var(--txt-hi);
+  font: inherit; font-size: 16.5px; font-weight: 500; color: var(--txt-hi);
   padding: 11px 14px 11px 11px; cursor: pointer; text-align: left;
   isolation: isolate;
   transition: transform 80ms ease, filter 140ms ease;
@@ -510,8 +519,8 @@ body {
 @media (max-width: 760px) {
   #stage { padding: 8px 10px 12px; }
   .fighter img { opacity: .9; }
-  .qtext { font-size: 14.5px; }
-  .opt { font-size: 14px; padding: 10px 10px 10px 9px; }
+  .qtext { font-size: 16.5px; }
+  .opt { font-size: 15px; padding: 10px 10px 10px 9px; }
   .face { width: 38px; height: 38px; }
 }
 @media (max-width: 560px) {
@@ -528,8 +537,10 @@ body {
   #stage { padding: 6px 12px 8px; }
   .hpwrap .nm { font-size: 11px; }
   .face { width: 36px; height: 36px; }
-  .qtext { font-size: 14px; }
+  .qtext { font-size: 15px; }
   .qbox { padding: 8px 14px; }
+  /* 橫放時高度最緊，秒數縮一號，省下來的留給立繪。 */
+  .timerSec { font-size: 21px; }
   .opts { grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .opt { font-size: 13px; padding: 8px 9px 8px 8px; gap: 8px; }
   .opt .k { width: 22px; height: 22px; font-size: 12px; }
