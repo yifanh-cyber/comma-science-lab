@@ -59,7 +59,20 @@ body.home {
 }
 .lede strong { color: var(--txt-hi); }
 
+.symbols { display: none; }
+
+/* 圖示底規格與選角、路網、推塔同一條：線條、不填色、跟著文字顏色。 */
+.hwrap svg {
+  flex: none; fill: none; stroke: currentColor; stroke-width: 1.65;
+  stroke-linejoin: round; stroke-linecap: round;
+}
+
 .hact { display: flex; gap: 12px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
+.hact .btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 9px; white-space: nowrap;
+}
+.hact .btn svg { width: 20px; height: 20px; }
 
 /* 三路一覽。首頁不解釋規則，只讓人知道「有三條路可以走」。 */
 .lanes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 30px; }
@@ -69,7 +82,11 @@ body.home {
   clip-path: var(--cut-in);
   border-top: 2px solid var(--ln);
 }
-.ln b { font-size: 12.5px; color: var(--txt-hi); font-weight: 600; }
+.ln b {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 12.5px; color: var(--txt-hi); font-weight: 600;
+}
+.ln b svg { width: 15px; height: 15px; color: var(--ln); }
 .ln span { font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; color: var(--txt-dim); }
 .ln.bio   { --ln: var(--h-life); }
 .ln.phy   { --ln: var(--h-thunder); }

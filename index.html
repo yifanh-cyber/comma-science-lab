@@ -11,6 +11,18 @@
 </head>
 <body class="home">
 
+<!-- 跟選角、路網、推塔同一組線條圖示。
+     首頁原本用 emoji，但 emoji 在不同系統長得不一樣，
+     而且跟其他頁並排時會像另一個網站。 -->
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="m2 5 6-2 8 3 6-2v15l-6 2-8-3-6 2zM8 3v15m8-12v15"/></symbol>
+  <symbol id="i-train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 11h14M12 3v8M8 18l-3 4m11-4 3 4M7 21h10M8.5 14.5h.3m6.4 0h.3"/></symbol>
+  <symbol id="i-bio" viewBox="0 0 24 24"><path d="M5 18C1 8 12 4 21 3c0 7-1 20-16 15ZM3 21 15 9m-5 5h5m-5 0v-4"/></symbol>
+  <symbol id="i-phy" viewBox="0 0 24 24"><path d="m14 1-11 13h8l-1 9 11-14h-8z"/></symbol>
+  <symbol id="i-earth" viewBox="0 0 24 24"><path d="m1 19 7-12 3 5 5-9 7 16zM8 18l3-6m2-3 3 2 3-2M6 11l3 2 1-1"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="m2 6 5 5 5-8 5 8 5-5-3 11H5zm4 15h12"/></symbol>
+</defs></svg>
+
 <div class="kv"><img src="assets/img/heroes-kv.webp" alt=""></div>
 <div class="kvscrim"></div>
 
@@ -28,15 +40,15 @@
 
   <div class="hact">
     <a class="btn btn-go btn-lg" href="select.html">選擇英雄 ▸ 開始</a>
-    <a class="btn btn-ghost btn-lg" href="map.html">🗺 三路推塔</a>
-    <a class="btn btn-ghost btn-lg" href="metro.html">🚇 科學路網</a>
+    <a class="btn btn-ghost btn-lg" href="map.html"><svg aria-hidden="true"><use href="#i-map"/></svg>三路推塔</a>
+    <a class="btn btn-ghost btn-lg" href="metro.html"><svg aria-hidden="true"><use href="#i-train"/></svg>科學路網</a>
   </div>
 
   <div class="lanes">
-    <div class="ln bio"><b>🌿 上路</b><span>生物</span></div>
-    <div class="ln phy"><b>⚡ 中路</b><span>理化</span></div>
-    <div class="ln earth"><b>🌋 下路</b><span>地科</span></div>
-    <div class="ln boss"><b>🏆 BOSS</b><span>段考總複習</span></div>
+    <div class="ln bio"><b><svg aria-hidden="true"><use href="#i-bio"/></svg>上路</b><span>生物</span></div>
+    <div class="ln phy"><b><svg aria-hidden="true"><use href="#i-phy"/></svg>中路</b><span>理化</span></div>
+    <div class="ln earth"><b><svg aria-hidden="true"><use href="#i-earth"/></svg>下路</b><span>地科</span></div>
+    <div class="ln boss"><b><svg aria-hidden="true"><use href="#i-crown"/></svg>BOSS</b><span>段考總複習</span></div>
   </div>
 
   <p class="foot">逗點教室 ｜ 題目為原創或取自國中教育會考歷屆試題</p>
