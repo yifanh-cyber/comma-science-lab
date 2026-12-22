@@ -99,10 +99,10 @@
   const meImg = $('#meImg');
   const foeImg = $('#foeImg');
 
-  $('#meFace').src = HERO.img;
+  $('#meFace').src = 'assets/img/metro/avatar-'+HERO.key+'.webp';
   meImg.alt = HERO.name;
 
-  $('#foeFace').src = FOE.img;
+  $('#foeFace').src = boss ? FOE.img : 'assets/img/metro/avatar-'+FOE.key+'.webp';
   foeImg.src = FOE.action;
   foeImg.alt = FOE.name;
 
@@ -206,7 +206,9 @@
   /* 立繪本身就要看得出階級 —— 強化完回到戰場，身上是真的多了那把武器。
    * 光效會跟著 data-tier 變，但那是加在人外面的；換圖才是換人。
    * R 階還沒有專武，evoImg 回 null，退回原本的戰鬥姿勢。 */
-  meImg.src = G.evoImg(HERO.key) || HERO.action;
+  const honor = window.SciHonorBattle.bind(HERO.key,Q,trial,boss);
+  const outfit = () => honor.art || G.evoImg(HERO.key) || HERO.action;
+  meImg.src = outfit();
 
   [['#meName', HERO.name], ['#foeName', FOE.name]].forEach(([sel, nm]) => {
     const el = $(sel);
@@ -264,6 +266,7 @@
       meHP: CFG.meHP,
       combo: 0,
       maxCombo: 0,
+      lowHP: false,
       ok: 0,
       total: 0,
       crits: 0,
@@ -572,7 +575,8 @@
     }
     S.meHP = Math.max(0, S.meHP - dmg);
     replay(meFig, 'hit', 240);
-    pose(meImg, HERO.hurt, 420);
+    if (S.meHP <= CFG.meHP * .25) S.lowHP = true;
+    if (!honor.art) pose(meImg, HERO.hurt, 420);
     setBar('#meHP', S.meHP, CFG.meHP);
     shake('hit');
     float(text, 'miss', 24, 150);
@@ -638,7 +642,7 @@
     /* 擊倒之後才換勝利姿勢，不是同一幀。
      * 同時換的話畫面上會變成「對手倒下時我已經在慶祝了」——
      * 要讓人先看到敵人倒，再看到自己擺姿勢，這兩件事的先後順序就是爽感。 */
-    setTimeout(() => { fall(meImg, HERO.win); meFig.classList.add('cheer'); }, 260);
+    setTimeout(() => { fall(meImg, honor.art || HERO.win); meFig.classList.add('cheer'); }, 260);
     setTimeout(() => finish(true), 1100);
   }
 
@@ -650,7 +654,7 @@
   function lose() {
     S.over = true;
     shake('kill');
-    fall(meImg, HERO.down);
+    fall(meImg, honor.art || HERO.down);
     meFig.classList.add('die');
     if (window.SciSfx) window.SciSfx.lose();
     /* 畫面開始失溫。要等 shake 播完再加 —— 兩個都是 #stage 上的
@@ -823,6 +827,7 @@
     STUDY.finish({won,review:S.review,ok:S.ok,total:S.total,beast:BEAST});
     if (boss) boss.finish({won,seen:S.seen,hadGold});
     awake.finish(S.ok);
+    honor.settle(won,S);
     $('#result').classList.add('on');
   }
 
@@ -943,7 +948,8 @@
     foeFig.classList.remove('die', 'gloat');
     meFig.classList.remove('die', 'cheer');
     /* 再打一場要把倒地圖換回站姿，不然新的一場會從屍體開始。 */
-    fall(meImg, G.evoImg(HERO.key) || HERO.action);
+    honor.refresh();
+    fall(meImg, outfit());
     fall(foeImg, FOE_IDLE);
     setBar('#foeHP', CFG.foeHP, CFG.foeHP);
     setBar('#meHP', CFG.meHP, CFG.meHP);

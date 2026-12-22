@@ -22,7 +22,7 @@
   for(const h of H.list) {
     const b=document.createElement('button');
     b.type='button';b.dataset.hero=h.key;b.style.setProperty('--shade',A.heroes[h.key].color);
-    b.innerHTML='<img alt="" src="'+A.img(h.key,'eyes')+'"><span>'+h.name+'</span><b></b>';
+    b.innerHTML='<picture><source media="(max-width:850px)" srcset="assets/img/metro/avatar-'+h.key+'.webp"><img alt="" src="'+A.img(h.key,'eyes')+'"></picture><span>'+h.name+'</span><b></b>';
     b.onclick=()=>{hero=h;stage=-1;beast=false;render();};
     $('roster').append(b);
   }
@@ -81,6 +81,11 @@
     station.forEach((v,k)=>trial.set(k,v));
     $('trial').href='battle.html?'+trial;
     $('trial').querySelector('span').textContent=A.tiers[chosen]+' 魔王試戰';
+    const dest=new URLSearchParams(station);
+    dest.set('hero',key);
+    if(['select','forge','metro','map','beast'].includes(back))dest.set('back',back);
+    if(via)dest.set('via','metro');
+    $('fromAwake').href='collection.html?'+dest;
     $('deploy').href=railway;
     $('deploy').querySelector('span').textContent='派'+hero.name+'出戰 · 前往路網';
     showFigure();

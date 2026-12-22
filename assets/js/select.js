@@ -23,6 +23,14 @@
   };
 
   let busy = false;
+  let trigger = null;
+  const nav = new URLSearchParams(location.search);
+  const retained = new URLSearchParams();
+  for (const key of ['station', 'line']) if (nav.get(key)) retained.set(key, nav.get(key));
+  if (retained.size) $('#toRail').href = 'metro.html?' + retained;
+  retained.set('back', 'select');
+  if (nav.get('back') === 'metro') retained.set('via', 'metro');
+  $('#toCollection').href = 'collection.html?' + retained;
   let bgFlip = false;   /* 現在顯示的是 #bg 還是 #bg2 */
 
   /* ---------- 卡片 ---------- */
@@ -41,10 +49,13 @@
       /* 卡片上掛稀有度。整排看過去就知道自己養到哪一隻了。 */
       const t = window.SciGear.tierOf(h.key);
       b.setAttribute('data-tier', t.key);
+      const costume = window.SciHonor.art(h.key);
+      const picture = costume || window.SciGear.evoImg(h.key) || h.action;
+      b.style.setProperty('--scape','url("'+new URL(h.scene,location.href).href+'")');
       b.innerHTML =
         `<span class="ring"></span><span class="ring r2"></span>` +
-        `<span class="por"><img src="${h.img}" alt="" loading="lazy" decoding="async"></span>` +
-        `<span class="meta"><b class="nm">${h.name}</b><span class="rl">${h.role}` +
+        `<span class="por"><img src="${picture}" alt="" loading="lazy" decoding="async"></span>` +
+        `<span class="meta"><img class="pilot60" src="assets/img/metro/avatar-${h.key}.webp" alt=""><b class="nm">${h.name}</b><span class="rl">${h.role}` +
         `<span class="rtag ${t.key}">${t.key}</span></span></span>`;
       b.addEventListener('click', () => open(h, b));
       box.appendChild(b);
@@ -103,10 +114,9 @@
 
   /* ---------- 介紹面板 ---------- */
   function fillDetail(h) {
-    const back=new URLSearchParams(location.search);
-    back.set('hero',h.key);
-    if(back.get('back')==='metro')back.set('via','metro');
-    back.set('back','select');
+    const back = new URLSearchParams(retained);
+    back.set('hero', h.key);
+    $('#dCollection').href='collection.html?'+back;
     $('#dAwake').href='awake.html?'+back;
     $('#dEn').textContent = h.en;
 
@@ -123,7 +133,9 @@
     $('#dDesc').textContent = h.desc;
 
     $('#dSkillName').textContent = `${h.skill.name} · ${h.skill.en}`;
-    $('#dSkillDesc').textContent = h.skill.desc;
+    $('#dSkillDesc').textContent = h.key === 'life'
+      ? '一般戰連答同一主題，每題傷害增加 8%。魔王戰每連對 3 題，傷害再加 8%，答錯或超時歸零。'
+      : h.skill.desc;
     $('#dFit').innerHTML = `<b>誰適合他：</b>${h.fit}`;
 
     const S = [['攻擊', 'atk'], ['防禦', 'def'], ['節奏', 'spd'], ['風險', 'risk']];
@@ -134,7 +146,7 @@
     }).join('');
 
     const img = $('#dPorImg');
-    img.src = h.img;
+    img.src = window.SciHonor.art(h.key) || window.SciGear.evoImg(h.key) || h.action;
     img.alt = `${h.name}立繪`;
 
     /* 立繪與名字的動畫是 both 填充模式，面板關掉再開不會自己重播，
@@ -166,16 +178,26 @@
     setTimeout(sweep, T.sweep);
     setTimeout(() => swapBg(h.scene), T.bg);
     setTimeout(() => {
+      trigger = card;
       fillDetail(h);
+      $('.wrap').inert = true;
+      document.body.classList.add('showing');
       $('#detail').classList.add('on');
       $('#detail').dataset.hero = h.key;
+      $('#detail').scrollTop = 0;
+      $('#detail').focus({preventScroll:true});
     }, T.detail);
 
     setTimeout(() => { busy = false; }, T.total);
   }
 
   function close() {
+    if (!trigger) return;
     $('#detail').classList.remove('on');
+    $('.wrap').inert = false;
+    document.body.classList.remove('showing');
+    trigger.focus({preventScroll:true});
+    trigger = null;
   }
 
   /* ---------- 綁定 ---------- */

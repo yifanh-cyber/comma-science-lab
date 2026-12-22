@@ -1,0 +1,79 @@
+/* 典藏入口與戰場。與原本裝備框同步顯示，互不覆蓋。 */
+.honor-face{position:relative;flex:none}
+#myMedal{position:absolute;width:67%;aspect-ratio:1;bottom:-14%;right:-16%;filter:drop-shadow(0 1px 3px #070910)}
+#honorReport:not([hidden]){display:flex;align-items:center;gap:7px 12px;padding:8px 10px;margin:10px 0 16px;flex-wrap:wrap;font-size:14px;background:linear-gradient(105deg,#513f2b70,#15203e80);border-left:2px solid #f6c989;color:#ffe6ae;animation:honorGain .5s both}
+#honorReport a{display:inline-flex;align-items:center;color:#f1f5ff;gap:5px;min-height:42px}
+#honorReport a:hover{color:#ffe1a2}#honorReport a img{width:42px;height:42px;object-fit:contain}
+@keyframes honorGain{from{opacity:0;transform:translateY(8px)}}
+#meFig:not([data-look=base]).hit img{filter:brightness(1.75) drop-shadow(0 0 16px #ff7961)}
+@media(prefers-reduced-motion:reduce){#honorReport:not([hidden]){animation:none}}
+.metro .top nav{gap:clamp(10px,1.7vw,37px)}
+.metro #collectLink{color:#ffe2a5}
+@media(max-width:1120px){.metro .top{gap:12px}.metro .top nav{gap:10px}.metro .top h1 small{display:none}.metro .player{padding-left:12px}}
+@media(max-width:960px){.metro .top nav a,.metro #openReview{flex-direction:column;justify-content:center;gap:2px;font-size:12px;letter-spacing:0}}
+@media(max-width:640px){.metro .top{gap:6px}.metro .top nav{gap:1px;flex:1;justify-content:space-evenly}.metro .top nav>*{min-width:28px}.metro .top .player{padding-left:0}}
+@media(max-width:390px){.metro .top h1 span{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}.metro .top h1 .crest{display:block;width:28px}.metro .top{width:96%;gap:3px}.metro .top nav>*{min-width:26px}}
+.links60{display:flex;gap:clamp(12px,2vw,30px);align-items:center}
+.links60 a{letter-spacing:.06em;font-size:15px;color:#ffdda0}
+@media(max-width:850px){.links60 a{font-size:13px}}
+@media(max-width:620px){.links60{gap:7px}.links60 #help span{display:none}.links60 #help{min-width:28px}header h1 small{display:none}}
+@media(max-width:455px){.links60 a{font-size:12px;letter-spacing:0}header h1 svg{display:none}header h1{font-size:18px;letter-spacing:.05em}header .back{font-size:12px}}
+@media(max-width:350px){.links60{gap:4px}.links60 #help{min-width:22px}header .back svg{display:none}}
+.select .hcard .por{background:linear-gradient(180deg,#10152830,rgba(var(--hc-rgb),.2) 42%,#080b18 81%),var(--scape) center/cover}
+.select .hcard .por img{object-fit:contain;object-position:center center;height:73%;filter:drop-shadow(0 6px 6px #030713) saturate(1.08);padding:2%}
+.select .hcard .por:after{background:linear-gradient(180deg,transparent 55%,#040717ca 80%)}
+.select .hcard .meta{display:grid;grid-template-columns:28% auto;column-gap:6%;align-items:center;text-align:left;padding:5% 6% 7%;background:linear-gradient(transparent,#060b1bb5)}
+.select .hcard .meta .nm{font-size:clamp(12px,1.1vw,16px);letter-spacing:0;white-space:nowrap}
+.select .hcard .meta .rl{justify-content:start;letter-spacing:0;margin:1px 0 0;gap:5px}
+.select .pilot60{display:block;width:100%;grid-row:span 2;aspect-ratio:1;border:1px solid rgba(var(--hc-rgb),.8);border-radius:50%}
+.select .dpor img{object-fit:contain;object-position:center center;clip-path:none}
+.select .dpor:after{display:none}
+.select .dact a{display:inline-flex;align-items:center}
+@media(max-width:962px){.select .hcard .meta{grid-template-columns:24% auto;column-gap:4%;padding:5%}.select .hcard .meta .rl{font-size:10px}}
+@media(max-width:460px){.select .hcard .meta .nm{font-size:12px}.select .hcard .meta{padding:5% 3% 6%}}
+/* 選角與介紹分層。使用原場景轉場，關閉後保持原本的捲動位置。 */
+body.select.showing{overflow:hidden}
+.select.showing .wrap{visibility:hidden}
+.select #detail{overflow:auto;overscroll-behavior:contain;align-items:flex-start;outline:none;background:linear-gradient(90deg,#040a1745,#040816a8)}
+.select .dsheet{margin-block:auto;padding-top:20px;padding-bottom:max(22px,env(safe-area-inset-bottom))}
+.select .dpor{margin:0;aspect-ratio:1;max-width:420px;align-self:center;filter:drop-shadow(0 8px 24px rgba(var(--hero-rgb),.32))}
+.select .dname{margin:0}
+.select .dinfo{min-width:0}
+.select .dact .btn,.select .headact .btn{display:flex;align-items:center;justify-content:center;white-space:nowrap;gap:7px;min-height:44px}
+.select .headact .btn{padding:10px clamp(8px,1.3vw,18px);font-size:14px}
+.select .headact svg{flex:none;width:19px;height:19px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.select #toCollection,.select #dCollection{color:#ffdda0}
+.select .dact{display:grid;grid-template-columns:1.25fr 1fr 1fr .85fr;gap:7px}
+.select .dact .btn{padding:10px 6px;font-size:14px}
+@media(max-width:920px){
+  .select .headact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:510px;margin-inline:auto}
+  .select .dsheet{max-width:610px;gap:8px;grid-template-columns:minmax(0,1fr)}
+  .select .dpor{display:block;width:clamp(130px,26svh,250px)}
+  .select #detail{background:linear-gradient(180deg,#070c1b30,#030612bc 60%)}
+  .select .dname span{font-size:30px}
+  .select .den,.select .dname,.select .dtags{justify-content:center;text-align:center;margin:0}
+  .select .dtags{margin-top:8px}
+  .select .dquote,.select .ddesc,.select .dskill,.select .dstat,.select .dfit{margin-block:10px 0}
+  .select .dact{margin-top:16px}
+}
+@media(max-width:540px){
+  .select .wrap{padding:24px 12px}
+  .select .head{margin-bottom:18px}
+  .select .head p{font-size:13px}
+  .select .head .eyebrow{font-size:10px;letter-spacing:.18em}
+  .select .roster{margin-top:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .select .headact .btn{gap:4px;font-size:13px;letter-spacing:0;padding:8px 3px}
+  .select .headact svg{width:16px;height:16px}
+  .select .dsheet{padding:10px 14px max(22px,env(safe-area-inset-bottom))}
+  .select .dpor{width:clamp(118px,23svh,196px)}
+  .select .ddesc{line-height:1.65}
+  .select .dskill{padding:10px 12px}
+  .select .dact{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.select .hcard{overflow:hidden}
+@media(max-width:850px){
+  .hall nav button{height:clamp(64px,17vw,96px);background:radial-gradient(ellipse at 50% 35%,#3a4561,#070f20)}
+  .hall nav picture img{height:calc(100% - 16px);object-fit:contain;object-position:center}
+  .hall nav button:after{background:linear-gradient(0deg,#020a1a 1%,transparent 34%)}
+}
+@media(max-width:390px){.hall nav button span{font-size:clamp(9px,2.75vw,11px)}}

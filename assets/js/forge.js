@@ -112,6 +112,7 @@
       cost.classList.toggle('no', !ok);
     }
 
+    $('#fCollection').href='collection.html?back=forge&hero='+encodeURIComponent(cur.key);
     $('#fGo').href = 'battle.html?hero=' + encodeURIComponent(cur.key);
     $('#cry').textContent = G.crystal();
     renderList();
