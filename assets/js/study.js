@@ -233,7 +233,7 @@
     } else {
       box.classList.add('multi');
       if (!beast) {
-        title.textContent=boss?'段考總複習':'本場挑戰';
+        title.textContent=boss?'會考總複習':'本場挑戰';
         $('briefSub').textContent='這場會從以下 '+ids.length+' 個單元出題。點單元名稱可以展開重點。';
       }
       const cards = [...$('briefNotes').children];
@@ -258,7 +258,7 @@
     const next=pending.find(t=>t.lane===here.lane)||pending[0];
     if (!next) {
       if (!all.every(t=>SciGear.towerState(t.id)==='won')) return null;
-      return {label:'挑戰段考總複習',href:'battle.html?node=boss-final&back=metro'};
+      return {label:'挑戰會考總複習',href:'battle.html?node=boss-final&back=metro'};
     }
     const params = new URLSearchParams({lane:next.lane,topic:next.id,node:next.id,back:'metro',line:filter==='all'?'all':next.lane});
     return {label:'下一站　'+next.name+'　→',href:'battle.html?'+params};

@@ -1,5 +1,5 @@
 body.tix{height:auto;min-height:100vh;background:#071425;color:#f2f5ff;overflow-y:visible;line-height:1.5}
-.tix .twrap{max-width:1320px;width:94%;padding:0 0 64px;margin-inline:auto}
+.tix .twrap{max-width:none;width:100%;padding:0 clamp(18px,2.6vw,56px) 64px;margin-inline:auto}
 .tix button:not(.btn),.tix select,.tix input{font:inherit;color:inherit}
 .tix .twrap button:not(.btn,.tk),.t-nav a{background:none;border:0;padding:0 4px;cursor:pointer;text-decoration:none;color:#dbe9f9}
 .tix .twrap button:not(.tk):hover,.t-nav a:hover{color:#ffdc97}
@@ -45,7 +45,7 @@ body.tix{height:auto;min-height:100vh;background:#071425;color:#f2f5ff;overflow-
 .tix .sec{margin-top:27px}.tix .sec h2{font-size:21px;gap:12px;margin-bottom:14px}
 .tix .sec h2:before{background:var(--c);height:22px;border-radius:3px}
 .tix .sec h2 .c{font:500 14px/1.5 system-ui,sans-serif;letter-spacing:0;color:var(--c)}
-.tix .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tix .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px}
 .tix .tk{padding:11px 13px 13px;display:block;background:linear-gradient(160deg,#1a304b,#0e1d32);border-color:#29435d}
 .tix .tk.off .art{filter:saturate(.67) brightness(.79)}
 .tix .tk .art{background:none}

@@ -1,4 +1,4 @@
-/* 段考魔王戰。只挑題目所屬的站，實際出題仍交給 SciArena.question(id)。 */
+/* 會考魔王戰。只挑題目所屬的站，實際出題仍交給 SciArena.question(id)。 */
 (function (global) {
   'use strict';
   const subjects = { bio: '生物', phy: '理化', earth: '地科' };

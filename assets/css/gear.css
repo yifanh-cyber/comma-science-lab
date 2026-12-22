@@ -240,7 +240,12 @@
    ========================================================= */
 body.forge { overflow: auto; }
 
-.fwrap { position: relative; max-width: 1060px; margin: 0 auto; padding: 26px 20px 60px; }
+/* 吃滿整個視窗：兩欄撐到底，立繪區拿走剩下的高度。 */
+.fwrap {
+  position: relative; max-width: none; margin: 0;
+  padding: 26px clamp(20px, 2.6vw, 56px) clamp(22px, 2.4vh, 36px);
+  min-height: 100svh; display: flex; flex-direction: column;
+}
 
 .fhead { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
 .fhead .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .24em; color: var(--txt-dim); margin: 0; }
@@ -262,7 +267,11 @@ body.forge { overflow: auto; }
 .purse .k { font-size: 11.5px; color: var(--txt-dim); }
 
 /* ---------- 左右：英雄清單 ＋ 裝備大卡 ---------- */
-.fgrid { display: grid; grid-template-columns: 190px 1fr; gap: 18px; margin-top: 22px; align-items: start; }
+.fgrid {
+  display: grid; grid-template-columns: clamp(190px, 15vw, 290px) minmax(0, 1fr);
+  gap: clamp(18px, 1.8vw, 34px); margin-top: 22px; align-items: stretch;
+  flex: 1; min-height: 0;
+}
 
 .flist { display: flex; flex-direction: column; gap: 7px; }
 .frow {
@@ -286,13 +295,14 @@ body.forge { overflow: auto; }
 /* ---------- 裝備大卡 ---------- */
 .fcard {
   position: relative; padding: 0; overflow: hidden;
+  display: flex; flex-direction: column;
   background: rgba(10,12,20,.86);
   box-shadow: inset 0 0 0 1.5px rgba(var(--t-rgb), .6), 0 0 34px rgba(var(--t-rgb), .18);
   clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
 }
 
 /* 立繪展示區。戰鬥畫面上的光效原封不動搬過來。 */
-.fstage { position: relative; height: 340px; overflow: hidden;
+.fstage { position: relative; flex: 1; min-height: clamp(300px, 34vh, 620px); overflow: hidden;
           background: radial-gradient(ellipse at 50% 72%, rgba(var(--t-rgb), .2), transparent 62%); }
 .fstage .fighter { position: absolute; inset: 0 36% 0 0; justify-content: center; }
 /* 跟戰鬥畫面同一個原則：去背圖用 contain ＋ drop-shadow。

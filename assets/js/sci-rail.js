@@ -68,7 +68,7 @@
     },
     {
       "id": "boss-final",
-      "name": "段考總複習",
+      "name": "會考總複習",
       "lane": "hub",
       "code": "EX"
     }
@@ -80,7 +80,7 @@
     bio:   ['生物線', '翠羽森光號', 'G', '#67f5bf', '#0b4941', '生命之樹'],
     phy:   ['理化線', '電弧飛梭號', 'B', '#75ceff', '#153e77', '電磁反應塔'],
     earth: ['地科線', '熔岩探勘號', 'O', '#ffab6b', '#793319', '火山岩塔'],
-    hub:   ['中央站', '星軌特別號', 'EX', '#ffe390', '#633f73', '段考總複習']
+    hub:   ['中央站', '星軌特別號', 'EX', '#ffe390', '#633f73', '會考總複習']
   };
   const legacy = window.SciTicket;
   function getNick(){
@@ -114,7 +114,7 @@
     const hero = window.SciHeroes?.map[doc.documentElement.getAttribute('data-hero')];
     const node = q.get('node') || '';
     if (node === 'boss-final' || q.get('lane') === 'boss') {
-      return { id:'boss-final', name:'段考總複習', lane:'hub', code:'EX' };
+      return { id:'boss-final', name:'會考總複習', lane:'hub', code:'EX' };
     }
     if (q.has('beast')) {
       const line = hero?.laneKey || 'phy';

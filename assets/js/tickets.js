@@ -4,7 +4,7 @@
   const T=window.SciTicket, $=id=>document.getElementById(id);
   const shelf=$('shelf'), viewer=$('viewer'), sections=['bio','phy','earth','gold'];
   const cat=T.catalog(), byId=new Map(cat.map(t=>[t.id,t]));
-  const names={bio:'生物線',phy:'理化線',earth:'地科線',gold:'段考總複習金票'};
+  const names={bio:'生物線',phy:'理化線',earth:'地科線',gold:'會考總複習金票'};
   const lines={bio:'#77e3b7',phy:'#85caff',earth:'#ffb37b',gold:'#ffe197'};
   const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const thumb=t=>'assets/img/ticket/pass/thumb/'+t.id+'.webp?v=62a';

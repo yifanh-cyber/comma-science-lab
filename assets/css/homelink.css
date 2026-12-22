@@ -1,0 +1,8 @@
+/* 每一頁左上角的標題同時是回首頁的按鈕（index.html）。
+ * 用 inline-flex + gap:inherit，是為了讓外層原本的 h1 排版（徽章和字之間的間距）照舊。 */
+.gohome{display:inline-flex;align-items:center;gap:inherit;color:inherit;text-decoration:none;transition:color .2s,filter .2s}
+.gohome:hover{color:#ffda8e;filter:drop-shadow(0 0 10px #ffc96a4d)}
+/* 標題底下自己掛英文副標的頁面（星圖），副標本來就是 block，
+ * 包成 flex 會被拉到同一行，所以這種情況維持 inline。 */
+.gohome:has(>small){display:inline}
+.gohome:focus-visible{outline:2px solid #ffda8e;outline-offset:4px;border-radius:6px}

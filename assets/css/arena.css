@@ -87,8 +87,8 @@ body {
   position: relative;
   height: 100%;
   display: flex; flex-direction: column;
-  max-width: 1120px; margin: 0 auto;
-  padding: 10px 16px 14px;
+  max-width: none; margin: 0 auto;
+  padding: 10px clamp(16px, 2.4vw, 54px) 14px;
   will-change: transform;
 }
 
@@ -294,7 +294,8 @@ body {
 /* =========================================================
    下段：題目與選項
    ========================================================= */
-.qzone { flex: 0 0 auto; margin-top: 8px; }
+/* 舞台放到滿版後，題目區仍然收在中間；一行跨滿 1400px 會讀不下去。 */
+.qzone { flex: 0 0 auto; margin-top: 8px; width: 100%; max-width: 1180px; margin-inline: auto; }
 
 /* 分類標籤，置中掛在題目框上緣 */
 .qtag {

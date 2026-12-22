@@ -211,10 +211,12 @@ footer{min-height:clamp(48px,6.6vh,72px);border-top:1px solid var(--edge);gap:12
 .focused .row:before,.focused .row:after,.focused .merge{display:none}
 .focused .lead{position:static;padding:0;transform:none;flex-direction:row;justify-content:start;gap:13px;height:72px}
 .focused .train{width:110px;margin:0}
-.focused .segs{display:block}
-.focused .seg{margin:0 0 16px}
+/* 單線模式也讓區段橫向併排（跟總覽同一套 --n 比例），
+ * 不然 4 站的段會各自佔滿一整列，右邊空一大片、整頁要拉很久。 */
+.focused .segs{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 clamp(14px,1.5vw,28px)}
+.focused .seg{margin:0 0 16px;flex:var(--n) 1 calc(var(--n) * clamp(124px,8.6vw,152px))}
 .focused .seg-name{margin-bottom:7px}
-.focused .track{display:grid;height:auto;grid-template-columns:repeat(auto-fill,minmax(clamp(118px,12.4vw,158px),1fr));gap:14px 12px}
+.focused .track{display:grid;height:auto;grid-template-columns:repeat(auto-fit,minmax(clamp(112px,7.8vw,142px),1fr));gap:14px 12px}
 .focused #hub{margin:28px auto 8px;padding:16px;border-block:1px solid var(--edge);background:linear-gradient(90deg,transparent,#fbc76d11,transparent)}
 .focused .destination{position:static;flex-direction:row;gap:28px}
 .focused .medal{width:54px}.focused #gate{min-width:22px}

@@ -440,10 +440,10 @@
       const css = document.createElement('style');
       css.textContent = `
 body.lair {background:radial-gradient(ellipse at 48% -12%,#173042,transparent 65%),#080e19;background-attachment:fixed}
-.lair .lwrap {max-width:1140px}
+.lair .lwrap {max-width:none;padding-inline:clamp(18px,2.6vw,56px)}
 .lair .lhead{flex-wrap:wrap}
 .lair .lhint{color:#c6d3e0}
-.lair .pen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.lair .pen{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:16px}
 .lair .bc{position:relative;flex-direction:column;align-items:stretch;min-width:0;padding:0;gap:0;background:#101b2b;clip-path:none;border:1px solid #30425b;border-radius:15px;overflow:hidden}
 .lair .bc .info{padding:15px 19px 18px}
 .lair .bc figure{position:relative;isolation:isolate;width:100%;aspect-ratio:2.07/1;background-position:center;background-size:cover;display:grid;place-items:center}

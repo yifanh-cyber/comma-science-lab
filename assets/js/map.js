@@ -53,7 +53,7 @@
   const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 
   /* BOSS 要六座塔全倒才開。
-   * 段考總複習本來就該是最後一件事 —— 前面沒推完就去打，
+   * 會考總複習本來就該是最後一件事 —— 前面沒推完就去打，
    * 只會打出一場很難看的結算，然後再也不回來。 */
   function allTowersWon() {
     return LANES.every((l) => l.towers.every((_, i) => G.towerState(id(l.key, i)) === 'won'));
@@ -107,7 +107,7 @@
      * 還沒清塔也看得到名字 —— 下面有試戰與圖鑑可以先去認人。 */
     const waiting = window.SciBossBook?.pick().name;
     boss.innerHTML = `<span class="crown">${ico('crown')}</span>`
-      + `<span class="tip"><b>段考總複習${waiting ? ' · ' + waiting : ' BOSS'}</b>`
+      + `<span class="tip"><b>會考總複習${waiting ? ' · ' + waiting : ' BOSS'}</b>`
       + `<i>${open ? '六座塔已清，上' : '六座塔全部征服後開啟'}</i></span>`;
     pins.appendChild(boss);
 

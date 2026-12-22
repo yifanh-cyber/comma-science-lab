@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#081528">
   <meta name="robots" content="noindex">
   <title>科學路網 ｜ 逗點 AI 自然科學競技場</title>
-  <link rel="stylesheet" href="assets/css/metro.css?v=63">
+  <link rel="stylesheet" href="assets/css/metro.css?v=63a">
 <meta name="description" content="搭上三條科學列車，從 85 個國中自然單元選一站挑戰。先讀重點，再與對手交手，收集每站首通紀念票。">
 <link rel="icon" href="assets/img/metro/train-bio.webp" type="image/webp">
 <link rel="stylesheet" href="assets/css/study.css?v=57">
@@ -19,6 +19,7 @@
 @media(min-width:736px) and (max-width:870px){body.metro .top nav a,body.metro .top nav button{flex-direction:column;justify-content:center;gap:2px}}
 @media(max-width:735px){body.metro .top nav{gap:4px;justify-content:space-between}body.metro .top nav a,body.metro .top nav button{font-size:12px}}
 </style>
+<link rel="stylesheet" href="assets/css/homelink.css?v=63a">
 </head>
 <body class="metro">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -46,12 +47,14 @@
   <header>
     <div class="top wrap">
       <h1>
+        <a class="gohome" href="index.html" title="回首頁">
         <svg class="crest" aria-hidden="true" viewBox="0 0 72 54" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
           <path d="M19 16 36 4l17 12v19L36 49 19 35ZM23 14 36 8l13 6M16 17 2 13l5 7 9 3m0 4-8-3 5 6 3 1m40-14 14-4-5 7-9 3m0 4 8-3-5 6-3 1"/>
           <path d="m36 0 3 4-3 4-3-4zm0 44 3 5-3 5-3-5z" fill="currentColor" stroke="none"/>
           <use href="#i-train" x="20" y="10" width="32" height="32"/>
         </svg>
         <span>科學路網<small lang="en">SCIENCE RAILWAY</small></span>
+        </a>
       </h1>
       <nav aria-label="競技場">
         <a id="awakeLink" href="awake.html?back=metro"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6 7-3-3 10-7 7-7-7L2 5l7 3zM8 12l4 5 4-5-4-4z"/></svg>覺醒</a>
@@ -123,7 +126,7 @@
           <span class="destination">
             <span class="medal"><img id="city" alt=""><span id="gate"></span></span>
             <span class="hub-info">
-              <strong>段考總複習</strong>
+              <strong>會考總複習</strong>
               <span id="progress"></span>
               <span id="requirement"></span>
             </span>
