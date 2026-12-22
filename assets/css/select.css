@@ -42,8 +42,8 @@ body.select {
 /* 卡片是這一頁唯一的主角。容器放寬，整頁垂直置中，
  * 讓五張立繪在大螢幕上佔到該有的份量，而不是浮在上面一小排。 */
 .wrap {
-  position: relative; width: 100%; max-width: 1420px; margin: 0 auto;
-  padding: 32px clamp(20px, 3vw, 44px) 48px;
+  position: relative; width: 100%; max-width: 1760px; margin: 0 auto;
+  padding: 28px clamp(16px, 2.2vw, 32px) 40px;
   min-height: 100vh; min-height: 100svh;
   display: flex; flex-direction: column; justify-content: center;
 }
@@ -64,18 +64,18 @@ body.select {
 
 /* ---------- 英雄卡 ---------- */
 /* 卡片寬度由容器決定，但不能讓它在矮螢幕上長到被切掉：
- * 用可視高度反推一個上限（卡片比例 3/4.4，五張＋四個間距）。 */
+ * 用可視高度反推一個上限（卡片比例 3/5，五張＋四個間距）。 */
 .roster {
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px;
-  width: 100%; max-width: min(100%, calc((100svh - 292px) * 0.682 * 5 + 56px));
-  margin: 26px auto 0;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+  width: 100%; max-width: min(100%, calc((100svh - 280px) * 0.6 * 5 + 48px));
+  margin: 22px auto 0;
 }
 
 .hcard {
   position: relative;
   appearance: none; border: 0; background: transparent; padding: 0;
   cursor: pointer;
-  aspect-ratio: 3 / 4.4;
+  aspect-ratio: 3 / 5;
   isolation: isolate;
   transition: transform 260ms cubic-bezier(.2,.8,.3,1), filter 260ms ease;
   --hc: var(--h-thunder);
