@@ -18,7 +18,7 @@
     { lane: 'bio', title: '🌿 生物線', hex: T.LINE.bio.hex },
     { lane: 'phy', title: '⚡ 理化線', hex: T.LINE.phy.hex },
     { lane: 'earth', title: '🌋 地科線', hex: T.LINE.earth.hex },
-    { lane: 'gold', title: '🏆 三線通車金票', hex: '#ffd23f' },
+    { lane: 'gold', title: '🏆 段考總複習金票', hex: '#ffd23f' },
   ];
 
   let open = null;   /* 正在放大的那張票的 id */
@@ -39,12 +39,12 @@
     if (!rec) {
       /* 沒拿到就直接給一條去搭車的路。
        * 圖鑑的空格如果只是空格，看完就關掉了。 */
-      const href = c.gold
-        ? 'metro.html'
-        : `battle.html?lane=${c.lane}&topic=${c.id}&node=${c.id}&back=metro`;
-      return `<a class="tk off${c.gold ? ' gold' : ''}" style="${style}" href="${href}">${art}`
+      if (c.gold) return `<button class="tk off gold" type="button" style="${style}" aria-haspopup="dialog">${art}`
+        + '<div class="cap"><p class="nm">正式戰首勝可得</p><span class="go">魔王圖鑑 ›</span></div></button>';
+      const href = `battle.html?lane=${c.lane}&topic=${c.id}&node=${c.id}&back=metro`;
+      return `<a class="tk off" style="${style}" href="${href}">${art}`
         + `<div class="cap"><p class="nm">${esc(c.name)}</p>`
-        + `<span class="go">${c.gold ? '三線通車才發 ▸' : '去搭這一站 ▸'}</span></div></a>`;
+        + '<span class="go">去搭這一站 ▸</span></div></a>';
     }
     const lv = T.island(rec, c.gold);
     return `<button class="tk${c.gold ? ' gold' : ''}" style="${style}" type="button" data-id="${c.id}">${art}`
@@ -78,7 +78,7 @@
       vstage.appendChild(cv);
       const m = T.meta(id);
       vnote.textContent = m.gold
-        ? '三線全部通車才有的金票。浮島是最後一階，只在這張票上。'
+        ? '段考總複習首勝金票。路網和推塔共用這一張，重打會保留原票號。'
         : '存下來的是 1600×700 的 PNG，可以直接丟群組。';
     }).catch(() => {
       vstage.innerHTML = '<p class="wait">浮島圖載入失敗，重新整理再試一次。</p>';
@@ -92,6 +92,11 @@
   }
 
   shelf.addEventListener('click', (e) => {
+    if (e.target.closest('.tk.off.gold')) {
+      if (window.SciBossBook) window.SciBossBook.open();
+      else location.href='metro.html';
+      return;
+    }
     const b = e.target.closest('.tk[data-id]');
     if (b) show(b.dataset.id);
   });
@@ -114,5 +119,14 @@
     if (open) show(open);
   });
 
+  function refresh() {
+    build();
+    if (open && !T.get(open)) hide();
+    if (document.activeElement !== nick) nick.value = T.nick();
+  }
+  window.addEventListener('pageshow', e => { if (e.persisted) refresh(); });
+  window.addEventListener('storage', e => {
+    if (!e.key || e.key==='commaScienceArena.tickets' || e.key==='commaScienceArena.nick') refresh();
+  });
   build();
 })();

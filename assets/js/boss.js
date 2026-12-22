@@ -46,7 +46,7 @@
     body.appendChild(v);
     setPhase(0);
   }
-  function prepare(){
+  function prepare(hunt){
     const box=$('brief'), back=$('briefLeave'), go=$('briefGo');
     const shell=document.createElement('div');shell.className='boss-shell';
     shell.innerHTML='<div class="bb-top"><span id="backDock"></span><div class="bb-heading">'+book.badge+'段考總複習</div><button type="button" id="viewBossBook" aria-haspopup="dialog">魔王圖鑑　'+book.count()+'/5</button></div>'+
@@ -55,7 +55,9 @@
       '<div class="bb-phases" aria-label="預覽魔王進化">'+['100%','70%','30%'].map((hp,i)=>'<button type="button"><img src="'+forms[i]+'" alt=""><span>'+book.names[i]+'<small>HP '+hp+'</small></span></button>').join('')+'</div></section>'+
       '<section class="bb-plan"><div class="bb-kicker">'+sparkle+(trial?'試戰模式':'正式挑戰')+'</div>'+
       '<h2>本場六個單元</h2><p>生物、理化、地科輪流出題。點選單元先複習。</p>'+
-      '<div id="topicRows"></div><div class="bb-gold"><img src="assets/img/ticket/pass/boss-final.webp" alt="段考總複習金票"><div><strong>首勝稱號　'+b.title+'</strong><span>通關收藏魔王，首次通過總複習再領金票。</span></div></div>'+
+      '<div id="topicRows"></div>'+
+      (hunt ? '<div class="bb-hunt"><b>追獵</b>每連對 3 題加 8%，答錯或超時歸零。</div>' : '')+
+      '<div class="bb-gold"><img src="assets/img/ticket/pass/boss-final.webp" alt="段考總複習金票"><div><strong>首勝稱號　'+b.title+'</strong><span>正式戰首勝獲金票，路網與推塔共用。</span></div></div>'+
       '<div class="bb-begin"><div id="launchDock"></div><small id="trialTip"></small></div></section></div>';
     shell.querySelector('#backDock').appendChild(back);
     back.href=branch;back.textContent=viaMap?'回推塔':'回路網';
@@ -63,7 +65,7 @@
     go.firstChild.nodeValue=trial?'開始試戰':'挑戰魔王';
     box.replaceChildren(shell);
     document.title=b.name+' ｜ 段考總複習';
-    $('trialTip').textContent=trial?'試戰不存紀錄、不發獎勵。'+(book.eligible(viaMap)?'可從圖鑑進入正式戰。':(viaMap?'攻下六座塔':'通過 40 站')+'後開放正式挑戰。'):'進場動畫結束後開始計時。';
+    $('trialTip').textContent=trial?'試戰不存檔、不發獎。'+(book.eligible(false)||book.eligible(true)?'可從圖鑑進入正式戰。':'正式戰需通過 40 站或攻下 6 座塔。'):'進場動畫結束後開始計時。';
     $('viewBossBook').onclick=()=>book.open(b.key);
     $('resultName').textContent=b.name;$('resultLane').textContent='段考總複習　'+status;
     const steps=[...shell.querySelectorAll('.bb-phases button')];

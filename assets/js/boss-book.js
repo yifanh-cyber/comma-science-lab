@@ -43,15 +43,17 @@
   const mapRoute=params.get('lane')==='boss'||/\/map\.html$/.test(location.pathname);
   const count=()=>Object.keys(state().wins).length;
   const badge='<svg viewBox="0 0 28 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2 6l7 5 5-9 5 9 7-5-3.5 14h-17zM6 24h16M5 16h18"/><path fill="currentColor" stroke="none" d="M14 8l2.5 4-2.5 3-2.5-3z"/></svg>';
+  let updateOpenBook;
   function refresh(){
     for (const b of document.querySelectorAll('.boss-open')) b.innerHTML=badge+'魔王圖鑑 <small>'+count()+' / 5</small>';
+    updateOpenBook?.();
   }
   function open(key){
     let selected=byKey(key)||byKey(state().last)||pick(),step=2;
     const d=document.createElement('dialog');
     d.className='bcodex';d.setAttribute('aria-labelledby','codexTitle');
     d.innerHTML='<div class="bc-top"><h2 id="codexTitle">'+badge+'魔王圖鑑</h2><span>已收藏 '+count()+' / 5</span><button type="button" aria-label="關閉圖鑑">×</button></div>'+
-      '<div class="bc-record"><div class="bc-view"><img alt=""><div></div></div><div class="bc-info"><small></small><h3></h3><p></p><div class="bc-title"></div><a class="bc-play"></a></div></div><div class="bc-list"></div>';
+      '<div class="bc-record"><div class="bc-view"><img alt=""><div></div></div><div class="bc-info"><small></small><h3></h3><p></p><div class="bc-title"></div><div class="bc-actions"><a class="bc-play"></a><a class="bc-alt"></a></div><div class="bc-tip"></div></div></div><div class="bc-list"></div>';
     const $=s=>d.querySelector(s);
     $('.bc-top button').onclick=()=>d.close();
     const add=(place,html,fn)=>{
@@ -67,14 +69,35 @@
       $('.bc-info h3').textContent=b.name;
       $('.bc-info p').textContent=b.story;
       $('.bc-title').textContent=(n?'獲得稱號　':'首勝稱號　')+b.title;
-      const road=eligible(false), tower=eligible(true), practice=!road&&!tower;
-      const viaMap=tower&&(mapRoute||!road);
-      $('.bc-play').href='battle.html?'+(viaMap?'lane=boss':'node=boss-final&back=metro')+'&foe='+b.key+(practice?'&trial=1':'');
-      $('.bc-play').textContent=practice?'試戰魔王　→':'挑戰魔王　→';
-      card.forEach((x,i)=>x.setAttribute('aria-pressed',String(beasts[i]===b)));
+      const road=eligible(false), tower=eligible(true), unlocked=road||tower;
+      const practice=!unlocked||!!window.SciBoss?.trial;
+      const start=(link,trial)=>{
+        const viaMap=trial?mapRoute:tower&&(mapRoute||!road);
+        const search=new URLSearchParams(viaMap?'lane=boss':'node=boss-final&back=metro');
+        search.set('foe',b.key);
+        if(trial){
+          search.set('trial','1');
+          if(byKey(params.get('hero'))) search.set('hero',params.get('hero'));
+        }
+        link.href='battle.html?'+search.toString();
+        link.textContent=trial?'試戰魔王':'正式挑戰';
+      };
+      start($('.bc-play'),practice);
+      const alternate=$('.bc-alt');
+      alternate.hidden=!unlocked;
+      if(unlocked) start(alternate,!practice);
+      else alternate.removeAttribute('href');
+      $('.bc-tip').textContent=unlocked?'試戰不存紀錄，正式挑戰才計入收藏。':'通過 40 站或攻下 6 座塔後可正式挑戰。';
+      $('.bc-top span').textContent='已收藏 '+count()+' / 5';
+      const wins=state().wins;
+      card.forEach((x,i)=>{
+        x.setAttribute('aria-pressed',String(beasts[i]===b));
+        x.querySelector('small').textContent=wins[beasts[i].key]?'已收藏':'未收錄';
+      });
       fields.forEach((x,i)=>x.setAttribute('aria-pressed',String(step===i)));
     }
-    d.addEventListener('close',()=>d.remove(),{once:true});
+    updateOpenBook=paint;
+    d.addEventListener('close',()=>{if(updateOpenBook===paint)updateOpenBook=null;d.remove();},{once:true});
     document.body.append(d);paint();d.showModal();
   }
   for (const btn of document.querySelectorAll('.boss-open')) btn.onclick=()=>open();

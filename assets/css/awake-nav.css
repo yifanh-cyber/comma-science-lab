@@ -1,0 +1,8 @@
+.metro .top nav{gap:clamp(12px,2.1vw,44px)}
+.metro .top nav>*{white-space:nowrap}
+.metro #awakeLink{color:#ffe6a8}
+@media(max-width:1060px){.metro .top{gap:12px}.metro .top nav{gap:12px}.metro .player{padding-left:14px}.metro .top h1 small{display:none}}
+@media(max-width:880px){.metro .top .player{padding:0}.metro .player span:not(.face),.metro .player:before{display:none}.metro .top nav{gap:11px}}
+@media(max-width:800px){.metro .top nav a,.metro #openReview{flex-direction:column;justify-content:center;gap:2px;font-size:12px;letter-spacing:0}}
+@media(max-width:520px){.metro .top{gap:6px}.metro .top nav{flex:1;justify-content:space-evenly;gap:1px}.metro .top h1{flex:none;font-size:17px;letter-spacing:0}.metro .top nav>*{min-width:28px}}
+@media(max-width:374px){.metro .top h1{font-size:15px}.metro .top{width:96%;gap:3px}.metro .top nav>*{min-width:26px}}

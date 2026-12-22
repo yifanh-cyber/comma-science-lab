@@ -74,6 +74,8 @@
     return H.current();
   })();
 
+  const awake = window.SciAwakeBattle.create(HERO.key,trial,Q);
+
   /* 對手隨機挑一個不是自己的英雄。同一場不換人，
    * 中途換對手會讓前面打掉的血變得沒有意義。 */
   const FOE = (() => {
@@ -183,6 +185,14 @@
       ? `${LANES[LANE].split(' ')[0]} ${window.SciArena.INDEX[TOPIC].name}`
       : (LANES[LANE] || `${HERO.lane} ｜ ${HERO.field}`);
   $('#skillChip').textContent = `${HERO.skill.name} ${HERO.skill.en}`;
+  const bossHunt = !!boss && HERO.key === 'life';
+  function showHunt() {
+    if (!bossHunt) return;
+    const chip = $('#skillChip');
+    chip.textContent = '追獵 +' + (8 * S.hunt) + '%';
+    chip.dataset.active = String(S.hunt > 0);
+    chip.title = '每連答對 3 題，傷害加 8%。答錯或超時歸零。';
+  }
 
   /* ---------- 裝備 ----------
    * 稀有度同時掛在立繪（決定光效）與血條旁的徽章（讓人看得到自己是哪一階）。
@@ -204,6 +214,7 @@
     const tag = document.createElement('span');
     tag.className = 'rtag ' + MY.tier.key;
     tag.textContent = MY.tier.key;
+    tag.title = '裝備階級 ' + MY.tier.key;
     el.appendChild(tag);
   });
 
@@ -257,7 +268,7 @@
       total: 0,
       crits: 0,
       wrongs: 0,
-      hunt: 0,            /* 生命獵手：同主題連續答對的次數 */
+      hunt: 0,            /* 追獵層數，魔王戰每連對三題增加一層。 */
       lastTopic: null,
       review: [],
       mis: [],            /* 這一場踩到的迷思 */
@@ -270,6 +281,7 @@
       q: null,
       startedAt: Date.now(),
     };
+    showHunt();
   }
 
   /* ---------- 畫面小工具 ---------- */
@@ -342,7 +354,7 @@
 
     const tick = () => {
       const el = (performance.now() - S.t0) / 1000;
-      const left = Math.max(0, 1 - el / CFG.qSec);
+      const left = Math.max(0, 1 - el / (CFG.qSec + S.extraSec));
       line.style.width = (left * 100) + '%';
       if (left < 0.3) bar.classList.add('warn');
       if (left <= 0) { timeout(); return; }
@@ -424,6 +436,7 @@
       opts.appendChild(b);
     });
 
+    S.extraSec = awake.prepare(S.q, opts);
     startTimer();
   }
 
@@ -438,8 +451,8 @@
   }
 
   /* ---------- 作答 ---------- */
-  function answer(i) {
-    if (S.locked) return;
+  async function answer(i) {
+    if (S.locked || $('#opts').children[i]?.disabled) return;
     stopTimer();
 
     const sec = (performance.now() - S.t0) / 1000;
@@ -450,6 +463,27 @@
     else miss(i);
 
     showWhy(correct, i);
+
+    // 同一題只算一次。必殺技演出期間保持鎖答、停表，結束後保留原本的讀題時間。
+    if (correct && awake.ready(S.ok)) {
+      const startFx = Date.now();
+      const bonus = await awake.release();
+      S.startedAt += Date.now()-startFx;
+      const extra = boss ? boss.damage(S.foeHP, CFG.foeHP, bonus.damage) : bonus.damage;
+      const dealt = Math.min(S.foeHP, extra);
+      if (dealt) {
+        S.foeHP -= dealt;
+        setBar('#foeHP', S.foeHP, CFG.foeHP);
+        replay(foeFig, 'hit', 240);
+        float('必殺 ' + dealt, 'crit', 76, 120);
+      }
+      const heal = Math.min(CFG.meHP-S.meHP, bonus.heal);
+      if (heal>0) {
+        S.meHP += heal;
+        setBar('#meHP', S.meHP, CFG.meHP);
+        float('回復 +' + heal, 'aw-heal', 24, 130);
+      }
+    }
 
     /* 答對停短一點、答錯停久一點 —— 答錯的時候才是需要看解說的時候，
      * 兩邊同樣長度的話，答對的人會覺得拖，答錯的人會覺得來不及讀。 */
@@ -469,10 +503,11 @@
     /* 雷霆戰神 · 導電 —— 連擊 5 以上額外 15%。 */
     if (HERO.key === 'thunder' && S.combo >= 5) mul *= 1.15;
 
-    /* 生命獵手 · 追獵 —— 連續答對同一主題，每題疊 8%。
-     * 這裡要在換主題時歸零，所以狀態存的是「主題」而不只是次數。 */
+    /* 魔王戰交替出三科，當下第 3、6、9… 題即享加成。一般戰保留同主題追獵。 */
     if (HERO.key === 'life') {
-      S.hunt = (S.lastTopic === S.q.topic) ? S.hunt + 1 : 0;
+      S.hunt = bossHunt ? Math.floor(S.combo / 3)
+        : (S.lastTopic === S.q.topic ? S.hunt + 1 : 0);
+      showHunt();
       mul *= 1 + S.hunt * 0.08;
     }
     S.lastTopic = S.q.topic;
@@ -510,6 +545,7 @@
     window.SciNotebook.record(S.review,S.q,chosen);
     S.combo = 0;
     S.hunt = 0;
+    showHunt();
     S.wrongs++;
     comboEl.classList.remove('on');
 
@@ -530,6 +566,10 @@
 
   /* 被反打。答錯與超時共用，差別只在扣多少與飄什麼字。 */
   function takeDamage(dmg, text) {
+    if (awake.block()) {
+      float('護盾抵擋', 'aw-heal', 24, 130);
+      return;
+    }
     S.meHP = Math.max(0, S.meHP - dmg);
     replay(meFig, 'hit', 240);
     pose(meImg, HERO.hurt, 420);
@@ -553,6 +593,7 @@
     stopTimer();
     S.combo = 0;
     S.hunt = 0;
+    showHunt();
     comboEl.classList.remove('on');
     lockOptions(-1, S.q.ans);
     if (S.q.topic && S.seen[S.q.topic]) S.seen[S.q.topic].wrong++;
@@ -781,6 +822,7 @@
 
     STUDY.finish({won,review:S.review,ok:S.ok,total:S.total,beast:BEAST});
     if (boss) boss.finish({won,seen:S.seen,hadGold});
+    awake.finish(S.ok);
     $('#result').classList.add('on');
   }
 
@@ -822,7 +864,8 @@
     }
     if (boss) {
       stage.inert = true;
-      boss.prepare();
+      boss.prepare(bossHunt);
+      awake.brief();
       present();
       return;
     }
@@ -893,6 +936,7 @@
   /* ---------- 開場 ---------- */
   function start() {
     reset();
+    awake.reset();
     stage.inert=false;
     $('#result').classList.remove('on');
     stage.classList.remove('wiped');

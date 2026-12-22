@@ -28,7 +28,7 @@
   };
 
   const HUB_ID = 'boss-final';
-  const GOLD = { hex: '#ffd23f', icon: '🏆', name: '段考總複習', lineName: '三線通車', lane: '金票' };
+  const GOLD = { hex: '#ffd23f', icon: '🏆', name: '段考總複習', lineName: '魔王首勝', lane: '金票' };
 
   /* 浮島八階。名字直接印在票根上 ——
    * 「LV.3」只是個數字，「生命森林」才會讓人想起那天打到哪裡。 */
@@ -270,7 +270,7 @@
     put('name', m.name);
     put('id', m.id.toUpperCase());
     put('who', who);
-    put('date', `${dateOf(rec.t)} ・ ${m.gold ? '三線通車紀念金票' : '單程紀念票'}`);
+    put('date', `${dateOf(rec.t)} ・ ${m.gold ? '段考首勝紀念金票' : '單程紀念票'}`);
     put('serial', '#' + String(rec.n).padStart(3, '0'));
     put('city', lv === 8 ? 'LV.MAX' : 'LV.' + lv);
     put('cityName', CITY[lv - 1]);
@@ -361,7 +361,7 @@
       text(ctx, who, L, Y + 434, `700 44px ${SANS}`, m.gold ? '#ffd23f' : '#f2f5ff', 'left', '2px');
 
       text(ctx,
-        `${dateOf(rec.t)} 發行 ・ ${m.gold ? '三線通車紀念金票' : '單程紀念票'} ・ 已通車`,
+        `${dateOf(rec.t)} 發行 ・ ${m.gold ? '段考首勝紀念金票' : '單程紀念票'} ・ 已通車`,
         L, Y + 478, `500 20px ${SANS}`, 'rgba(255,255,255,.55)');
 
       /* ---- 票根 ---- */

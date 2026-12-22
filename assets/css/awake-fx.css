@@ -1,0 +1,150 @@
+/* 以整個視窗作為舞台，避免祖先的 overflow 與 transform 切掉演出。 */
+body:has(dialog.afx59[open]) {overflow:hidden;overscroll-behavior:none}
+dialog.afx59[open] {
+  --afx-gold:#ffe1a0; --afx-serif:"Songti TC","Noto Serif TC","PMingLiU",serif;
+  --afx-faint:color-mix(in srgb,var(--afx-c) 27%,transparent);
+  position:fixed;inset:0;z-index:2147483600;isolation:isolate;display:block;
+  width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;
+  padding:0;border:0;overflow:hidden;touch-action:none;user-select:none;
+  background:#030714;color:var(--afx-gold);text-align:center;letter-spacing:0;
+  animation:afx59-veil var(--afx-t) ease both;
+}
+dialog.afx59::backdrop {background:transparent}
+dialog.afx59 * {box-sizing:border-box}
+.afx59 .afx59-art,.afx59 .afx59-shadow,.afx59 canvas {
+  position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;
+}
+.afx59-art {
+  background:radial-gradient(ellipse at 50% 45%,#31446b 0%,#111933 40%,#030715 84%);
+  background:radial-gradient(ellipse at 50% 44.6%,var(--afx-faint) 1%,transparent 58%),
+    radial-gradient(ellipse at 50% 44.6%,#1c2745 8%,#090d22 46%,#01040b 86%);
+}
+.afx59-art:before {
+  content:"";position:absolute;inset:2% -20% 10%;
+  background:repeating-conic-gradient(from 11deg,var(--afx-c) 0deg,transparent .5deg,transparent 9deg, var(--afx-c) 11deg,transparent 15deg);
+  opacity:.16;mask-image:radial-gradient(ellipse closest-side,#000 10%,transparent 96%);
+  animation:afx59-rays var(--afx-t) linear both;
+}
+.afx59-art:after {
+  content:"";position:absolute;bottom:12%;left:50%;width:min(98vw,99vh);height:7%;border-radius:50%;
+  transform:translateX(-50%);background:radial-gradient(ellipse,var(--afx-c),transparent 65%);
+  opacity:.28;z-index:1;
+}
+.afx59 .afx59-panel {
+  position:absolute;left:-1%;top:44.6%;width:102%;overflow:hidden;
+  background:linear-gradient(115deg,var(--afx-c),var(--afx-gold) 44%,var(--afx-c));
+  color:var(--afx-c);padding:2px 0;
+  box-shadow:0 0 28px var(--afx-faint),0 0 54px #030918;
+}
+.afx59 .afx59-panel img,.afx59 .afx59-figure img {
+  position:absolute;display:block;max-height:none;max-width:none;
+  width:100%;height:100%;inset:0;object-fit:contain;
+}
+.afx59 .afx59-panel img {inset:2px 0;height:calc(100% - 4px);object-fit:cover}
+.afx59 .afx59-look {
+  height:min(48vh,40vw);min-height:25vh;
+  transform:translateY(-50%) skewY(-4deg);
+  animation:afx59-look var(--afx-t) cubic-bezier(.22,.63,.28,1) both;
+}
+.afx59 .afx59-look img {object-position:50% 48%}
+.afx59 .afx59-strike {
+  height:min(73vh,53vw);min-height:33vh;transform:translateY(-50%);
+  animation:afx59-strike var(--afx-t) cubic-bezier(.24,.64,.18,1) both;
+}
+.afx59 .afx59-strike img {object-position:36% 50%}
+.afx59 .afx59-figure {
+  position:absolute;z-index:2;top:44.6%;left:50%;
+  width:min(98vw,80vh);height:min(98vw,80vh);
+  width:min(98vw,80dvh);height:min(98vw,80dvh);
+  filter:drop-shadow(0 0 6px #050a20) drop-shadow(0 0 19px var(--afx-faint));
+  transform:translate(-50%,-50%);
+  animation:afx59-summon var(--afx-t) cubic-bezier(.15,.66,.28,1) both;
+}
+.afx59[data-mode=evolve] .afx59-figure {animation-name:afx59-rise}
+.afx59 .afx59-shadow {
+  z-index:3;
+  background:linear-gradient(0deg,#020614f5 0%,#030617e6 9%,transparent 30%,transparent 81%,#020615ba 100%);
+}
+.afx59 .afx59-emblem,.afx59 .afx59-rank {
+  display:flex;align-items:center;justify-content:center;gap:.85em;
+  color:var(--afx-gold);font:700 clamp(14px,2.3vh,26px)/1.35 var(--afx-serif);
+  letter-spacing:.26em;text-indent:.26em;text-shadow:0 2px 6px #000;
+}
+.afx59-emblem {position:absolute;left:0;right:0;top:max(4.5%,env(safe-area-inset-top));z-index:4}
+.afx59 .afx59-emblem:before,.afx59 .afx59-emblem:after,.afx59 .afx59-rank:before,.afx59 .afx59-rank:after {
+  content:"";display:block;flex:0 1 min(13vw,135px);height:9px;
+  background:linear-gradient(90deg,transparent,currentColor);
+  clip-path:polygon(0 45%,calc(100% - 9px) 40%,calc(100% - 5px) 0%,100% 50%,calc(100% - 5px) 100%,calc(100% - 9px) 60%,0 55%);
+}
+.afx59 .afx59-emblem:after,.afx59 .afx59-rank:after {transform:scaleX(-1)}
+.afx59-label {
+  position:absolute;z-index:4;left:2%;right:2%;bottom:max(5.2%,env(safe-area-inset-bottom));
+  animation:afx59-label var(--afx-t) cubic-bezier(.16,.74,.28,1) both;
+}
+.afx59[data-mode=evolve] .afx59-label {animation-name:afx59-tier}
+.afx59 .afx59-rank {font-size:clamp(15px,min(4.4vw,2.9vh),36px);color:#ffdfa1;letter-spacing:.18em}
+.afx59 .afx59-rank:empty {display:none}
+.afx59[data-mode=evolve] .afx59-rank {font:700 clamp(21px,4vh,42px)/1 Georgia,serif}
+.afx59-name {
+  font:900 clamp(24px,min(9vw,8.25vh),104px)/1.28 var(--afx-serif);
+  color:#fff3d6;letter-spacing:.115em;text-indent:.115em;text-wrap:balance;
+  text-shadow:0 2px 0 #74441e,0 3px 6px #030613,0 0 22px #020613,0 0 40px var(--afx-c);
+  margin-top:.07em;
+}
+.afx59 button.afx59-skip {
+  position:absolute;z-index:5;top:max(2.6%,env(safe-area-inset-top));right:max(3.1%,env(safe-area-inset-right));
+  display:inline-flex;align-items:center;justify-content:center;gap:.4em;
+  min-width:74px;min-height:44px;padding:6px 13px;border:1px solid #efdda768;
+  background:#060d22b3;border-radius:5px;color:#ffebc1;font:600 14px/1.1 system-ui,sans-serif;
+  cursor:pointer;touch-action:manipulation;letter-spacing:.06em;
+}
+.afx59 .afx59-skip span {font:500 19px/1 Georgia,serif;letter-spacing:0}
+.afx59 button.afx59-skip:focus-visible {outline:2px solid #ffe7b5;outline-offset:3px}
+.afx59 button.afx59-skip:hover {background:#2a2c43}
+@media (max-aspect-ratio:4/5) {
+  .afx59 .afx59-emblem {top:max(9.5%,env(safe-area-inset-top))}
+  .afx59 .afx59-label {bottom:max(14%,env(safe-area-inset-bottom))}
+  .afx59-art:after {bottom:calc(53% - 46vw)}
+  .afx59 .afx59-look {min-height:49vw}
+  .afx59 .afx59-strike {min-height:79vw}
+  .afx59 .afx59-strike img {object-position:28% 50%}
+}
+@media(max-height:510px) {
+  .afx59 .afx59-emblem {top:max(3%,env(safe-area-inset-top))}
+  .afx59 .afx59-label {bottom:max(2.8%,env(safe-area-inset-bottom))}
+  .afx59 button.afx59-skip {min-width:64px;padding-inline:8px;font-size:13px}
+}
+@keyframes afx59-veil {0%{opacity:0}5%,92%{opacity:1}100%{opacity:0}}
+@keyframes afx59-rays {from{transform:rotate(-4deg) scale(.75)}to{transform:rotate(24deg) scale(1.3)}}
+@keyframes afx59-look {
+  0%{clip-path:inset(48% 0);opacity:.3}
+  8%,20%{clip-path:inset(0);opacity:1}
+  29%,100%{clip-path:inset(0 0 0 100%);opacity:0}
+}
+@keyframes afx59-strike {
+  0%,18%{clip-path:polygon(0 0,0 0,-14% 100%,0 100%);opacity:0}
+  29%,44%{clip-path:polygon(0 0,114% 0,100% 100%,0 100%);opacity:1}
+  60%,100%{clip-path:polygon(0 0,114% 0,100% 100%,0 100%);opacity:.09}
+}
+@keyframes afx59-summon {
+  0%,42%{opacity:0;transform:translate(-50%,-45%) scale(.7)}
+  56%{opacity:1;transform:translate(-50%,-50%) scale(1.045)}
+  76%,100%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+}
+@keyframes afx59-rise {
+  0%{opacity:0;transform:translate(-50%,-34%) scale(.59)}
+  27%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}
+  50%,100%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+}
+@keyframes afx59-label {
+  0%,20%{opacity:0;transform:translateY(1.5em)}
+  32%,100%{opacity:1;transform:none}
+}
+@keyframes afx59-tier {
+  0%,10%{opacity:0;transform:translateY(1em)}
+  26%,100%{opacity:1;transform:none}
+}
+@media(prefers-reduced-motion:reduce) {
+  dialog.afx59[open],.afx59 .afx59-label,.afx59 .afx59-figure,.afx59 .afx59-art:before {animation:none}
+  .afx59 .afx59-panel {display:none;animation:none}
+}

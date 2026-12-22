@@ -103,6 +103,11 @@
 
   /* ---------- 介紹面板 ---------- */
   function fillDetail(h) {
+    const back=new URLSearchParams(location.search);
+    back.set('hero',h.key);
+    if(back.get('back')==='metro')back.set('via','metro');
+    back.set('back','select');
+    $('#dAwake').href='awake.html?'+back;
     $('#dEn').textContent = h.en;
 
     /* 名字拆成單字，各自延遲彈出。

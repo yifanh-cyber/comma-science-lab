@@ -103,6 +103,7 @@
     const changed = !selected || selected.id!==t.id;
     selected=t;
     const changeHero=document.querySelector('.player');
+    document.querySelector('#awakeLink').href='awake.html?back=metro&station='+encodeURIComponent(t.id)+'&line='+filter;
     changeHero.href='select.html?back=metro&station='+encodeURIComponent(t.id)+'&line='+filter;
     for (const [id,button] of controls) button.setAttribute('aria-pressed',String(id===t.id));
     $('journey').dataset.line=t.lane;
