@@ -49,16 +49,35 @@
    * 網址帶 ?hero= 優先（從選擇頁直接打過來），沒有就讀上次選的。
    * 被動技能在 hit() 與 miss() 裡生效，不是只有換個顏色。 */
   const H = window.SciHeroes;
+  const Q = new URLSearchParams(location.search);
+  const boss = window.SciBoss;
+  if (!boss && (Q.get('node')==='boss-final'||Q.get('lane')==='boss')) {
+    stage.hidden = true;
+    const notice = document.createElement('main');
+    notice.style.cssText = 'padding:12vh 6vw;text-align:center;background:#101e32;color:#fff1d0;min-height:100vh';
+    notice.innerHTML = '<h1>魔王戰尚未載入完成</h1><p>本場尚未開始，進度不受影響。</p><button class="btn btn-go">重新載入</button> <a class="btn btn-ghost">返回</a>';
+    notice.querySelector('button').onclick = () => location.reload();
+    notice.querySelector('a').href = Q.get('lane')==='boss' ? 'map.html' : 'metro.html';
+    stage.replaceWith(notice);
+    return;
+  }
+  const trial = !!boss?.trial;
+  if (boss) {
+    // 六個單元輪流出題，三階都至少需答對一題。
+    CFG.foeHP = 1800;
+    if (trial) $('#result').dataset.practice = 'true';
+  }
 
   const HERO = (() => {
     const key = new URLSearchParams(location.search).get('hero');
-    if (key && H.map[key]) { H.choose(key); return H.map[key]; }
+    if (key && H.map[key]) { if(!trial) H.choose(key); return H.map[key]; }
     return H.current();
   })();
 
   /* 對手隨機挑一個不是自己的英雄。同一場不換人，
    * 中途換對手會讓前面打掉的血變得沒有意義。 */
   const FOE = (() => {
+    if (boss) return boss.foe;
     const pool = H.list.filter((h) => h.key !== HERO.key);
     return pool[Math.floor(Math.random() * pool.length)];
   })();
@@ -89,20 +108,19 @@
    * 英雄的本命路只是沒指定時的預設 —— 否則熔岩泰坦就永遠只能打地科，
    * 但他想去攻生物塔的時候應該要攻得成。 */
   const LANES = { bio: '🌿 上路 生物', phy: '⚡ 中路 理化', earth: '🌋 下路 地科' };
-  const Q = new URLSearchParams(location.search);
   const LANE = LANES[Q.get('lane')] ? Q.get('lane') : HERO.laneKey;
 
   /* topic 指定單一單元（科學路網的一站），沒給就整條路隨機（推塔）。
    * SciArena.question() 本來就兩種都吃，所以這裡只要把參數傳下去。 */
   const TOPIC = (() => {
+    if (boss) return null;
     const t = Q.get('topic');
     return t && window.SciArena.INDEX[t] ? t : null;
   })();
 
   /* 進度節點。推塔記塔、路網記站，存的是同一張表 ——
    * 兩邊的 id 不會撞（bio-1 對 bio-cell），沒必要為此開第二個 key。 */
-  const NODE = Q.get('node');
-  const BOSS = NODE === 'boss-final';
+  const NODE = boss ? 'boss-final' : Q.get('node');
   const STUDY = window.SciStudy;
   const BACK = Q.get('back') === 'metro' ? 'metro.html'
     : Q.get('back') === 'beast' ? 'beast.html' : 'map.html';
@@ -119,6 +137,7 @@
    * 完全沒檢查 —— 同一隻魔獸兩條路徑兩套規則，而且繞過去的那條
    * 剛好是比較好按的。沒資格打就退回魔獸巢，不要默默讓他打。 */
   const BEAST = (() => {
+    if (boss) return null;
     const k = Q.get('beast');
     if (!k || !B || !B.MAP[k]) return null;
     if (!B.awake(k)) { location.replace('beast.html'); return null; }
@@ -144,6 +163,7 @@
    * 整條線十四站，開打前根本預告不了考什麼 —— 簡報就只能列站名。
    * 所以這裡先抽定本場的五個單元：簡報有東西可講，這一場也才有主題。 */
   const LPOOL = (() => {
+    if (boss) return boss.quiz.ids;
     if (BEAST || TOPIC) return null;
     const take = (bag, n) => {
       const out = [];
@@ -152,17 +172,6 @@
       }
       return out;
     };
-    /* 段考總複習是三科一起考。照 LANE 抽的話，LANE 在沒指定時會退回英雄的本命路，
-     * 生命獵手打完總複習就只被考了生物 —— 那不是段考，是第四條生物線。
-     * 所以這一場先在每一路各抓一站保底，再從剩下的補滿，三科一定都到齊。 */
-    if (BOSS) {
-      const seed = ['bio', 'phy', 'earth']
-        .map((k) => take((window.SciArena.byLane(k) || []).map((t) => t.id), 1)[0])
-        .filter(Boolean);
-      const rest = window.SciArena.TOPICS
-        .map((t) => t.id).filter((id) => !seed.includes(id));
-      return seed.concat(take(rest, 5 - seed.length));
-    }
     const all = (window.SciArena.byLane(LANE) || []).map((t) => t.id);
     if (all.length <= 5) return all.length ? all : null;
     return take(all.slice(), 5);
@@ -218,6 +227,7 @@
 
   /* 站姿與倒地圖。討伐場沒有「倒地版」的魔獸圖，
    * 所以倒下時沿用同一張，靠 .die 的濾鏡與旋轉去演。 */
+  if (boss) boss.mount();
   const FOE_IDLE = BEAST ? B.img(BEAST, BSTAGE) : FOE.action;
   const FOE_DOWN = BEAST ? FOE_IDLE : FOE.down;
 
@@ -354,7 +364,10 @@
      * 選了生命獵手卻一直考電路，「專精一個領域」就只是文案而已。 */
     /* 討伐場從魔獸的地盤抽題，而且抽過的單元權重照錯誤次數 ——
      * 池子已經在 SciBeast.pool() 裡算好了，這裡只要隨機取一個。 */
-    if (CHAL && !chalUsed) {
+    if (boss) {
+      S.q = window.SciArena.question(boss.quiz.next());
+      boss.question(S.q);
+    } else if (CHAL && !chalUsed) {
       chalUsed = true;
       const b = B.MAP[BEAST];
       S.q = {
@@ -387,7 +400,7 @@
 
     $('#roundNo').textContent = '第 '+S.total+' 題';
     $('.qzone').scrollTop=0;
-    $('#qTag').textContent = S.q.topicName;
+    $('#qTag').textContent = (boss ? boss.subject(S.q) + ' ・ ' : '') + S.q.topicName;
     $('#qText').innerHTML = S.q.q;
     $('#why').innerHTML = '';
 
@@ -473,7 +486,8 @@
     const crit = Math.random() < rate;
     if (crit) { mul *= CFG.critMul; S.crits++; }
 
-    const dmg = Math.round(CFG.baseDmg * mul);
+    const raw = Math.round(CFG.baseDmg * mul);
+    const dmg = boss ? boss.damage(S.foeHP, CFG.foeHP, raw) : raw;
     S.foeHP = Math.max(0, S.foeHP - dmg);
 
     /* 先出手、再命中。順序反過來的話會變成「被打了才揮拳」。 */
@@ -481,7 +495,7 @@
     setTimeout(() => {
       replay(foeFig, 'hit', 240);
       /* 魔獸沒有受擊圖，換圖會變成換成另一隻。pose() 吃到 null 會直接跳過。 */
-      pose(foeImg, BEAST ? null : FOE.hurt, 420);
+      pose(foeImg, (BEAST || boss) ? null : FOE.hurt, 420);
     }, 90);
 
     shake(crit ? 'crit' : 'hit');
@@ -505,7 +519,7 @@
 
     /* 答錯的題餵給那一科的魔獸。
      * 討伐場裡不餵 —— 在討伐現場答錯還讓牠更肥，那場仗就打不完了。 */
-    if (B && !BEAST && S.q.topic) {
+    if (B && !BEAST && !trial && S.q.topic) {
       const r = B.feed(S.q.topic);
       if (r && r.justWoke) S.woke = r.id;
     }
@@ -560,6 +574,7 @@
   function afterAnswer() {
     if (S.foeHP <= 0) return win();
     if (S.meHP <= 0) return lose();
+    if (boss && boss.transition(S.foeHP, CFG.foeHP, nextQuestion)) return;
     nextQuestion();
   }
 
@@ -575,7 +590,7 @@
 
   function win() {
     S.over = true;
-    fall(foeImg, FOE_DOWN);
+    fall(foeImg, boss ? null : FOE_DOWN);
     foeFig.classList.add('die');
     shake('kill');
     if (window.SciSfx) window.SciSfx.kill();
@@ -603,7 +618,7 @@
     /* 對手補上勝利姿勢 —— 要讓人知道自己是被誰打倒的。
      * 討伐場沒有魔獸的勝利圖，就讓牠原地亮起來。 */
     setTimeout(() => {
-      if (!BEAST && FOE.win) fall(foeImg, FOE.win);
+      if (!BEAST && !boss && FOE.win) fall(foeImg, FOE.win);
       foeFig.classList.add('gloat');
     }, 340);
     setTimeout(() => finish(false), 2000);
@@ -716,9 +731,10 @@
     /* 回寫推塔進度，並把「回地圖」那顆按鈕打開。
      * 從地圖打過來的人，下一步是回去看那座塔塌了沒 ——
      * 不給他路回去，推塔就只是一張圖。 */
-    settleBeast(won);
+    const hadGold = boss && !!window.SciTicket?.get('boss-final');
+    if (!trial) settleBeast(won);
 
-    if (NODE) {
+    if (NODE && !trial) {
       G.setTower(NODE, won);
       awardTicket(won);
       const back = $('#toMap');
@@ -738,7 +754,8 @@
      * 「再打一場」的理由必須在結算畫面上就看得到，
      * 要人自己回工坊去查，那一場就不會有下一場。 */
     const got = G.reward(won, r.g);
-    const have = G.addCrystal(got);
+    const have = trial ? G.crystal() : G.addCrystal(got);
+    $('#loot').hidden = trial;
     const nx = G.nextTier(HERO.key);
     $('#loot').innerHTML =
       `<span class="gem"></span><b>+${got}</b> 科學結晶` +
@@ -749,6 +766,9 @@
             : `<span class="hint">再 ${nx.cost - have} 顆就能強化到 ${nx.key}</span>`)
         : `<span class="hint ok">${MY.name} 已是頂階</span>`);
 
+    if (boss && !trial && have !== G.crystal()) {
+      $('#loot').textContent = '結晶未能入帳，請檢查瀏覽器儲存空間。';
+    }
     debrief();
 
     const box = $('#misBox');
@@ -760,6 +780,7 @@
     }
 
     STUDY.finish({won,review:S.review,ok:S.ok,total:S.total,beast:BEAST});
+    if (boss) boss.finish({won,seen:S.seen,hadGold});
     $('#result').classList.add('on');
   }
 
@@ -795,6 +816,16 @@
 
   function showBrief(done) {
     const box = $('#brief');
+    function present() {
+      box.hidden = false;
+      $('#briefGo').addEventListener('click', () => { box.hidden = true; done(); }, { once: true });
+    }
+    if (boss) {
+      stage.inert = true;
+      boss.prepare();
+      present();
+      return;
+    }
     if (!NOTE) { done(); return; }
 
     const ids = briefTopics().filter((id) => NOTE.has(id));
@@ -828,8 +859,7 @@
       .map((id) => NOTE.card(id, (ids.length > 1 || BEAST) ? { name: nameOf(id) } : {})).join('');
 
     STUDY.prepare({ids,lane:LANE,beast:BEAST});
-    box.hidden = false;
-    $('#briefGo').addEventListener('click', () => { box.hidden = true; done(); }, { once: true });
+    present();
   }
 
   /* 戰後覆盤。只整理這一場真的考到的單元，答錯的排前面並標起來 ——
@@ -874,7 +904,10 @@
     setBar('#foeHP', CFG.foeHP, CFG.foeHP);
     setBar('#meHP', CFG.meHP, CFG.meHP);
     comboEl.classList.remove('on');
-    nextQuestion();
+    if (boss) {
+      S.locked = true;
+      boss.enter(() => { S.startedAt = Date.now(); nextQuestion(); });
+    } else nextQuestion();
   }
 
   /* 討伐場要重整而不是 start()。
@@ -887,7 +920,7 @@
   /* 鍵盤 1～4 選答案。國中生在電腦上玩的時候會想用鍵盤，
    * 而且用鍵盤才按得快，快了才打得出高倍率 —— 這是刻意留的上限。 */
   document.addEventListener('keydown', (e) => {
-    if (!S || S.locked || S.over) return;
+    if (!S || S.locked || S.over || document.querySelector('dialog[open]')) return;
     const n = Number(e.key);
     if (n >= 1 && n <= 4) {
       const b = $('#opts').children[n - 1];

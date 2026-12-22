@@ -67,7 +67,7 @@
       updated.push(item);
       roundArray.splice(0, roundArray.length, ...updated.slice(-MAX));
     }
-    save([item, ...read().filter(different)]);
+    if (!window.SciBoss?.trial) save([item, ...read().filter(different)]);
   }
 
   // DOM 只接受純文字。題庫的 <b> 標記不影響題意，選項則與戰鬥一樣逐字呈現。
@@ -155,7 +155,7 @@
           feedback.dataset.correct = String(ok);
           if (ok) {
             done.add(index);
-            save(read().filter(x => key(x) !== key(item)));
+            if (!window.SciBoss?.trial) save(read().filter(x => key(x) !== key(item)));
             for (const b of opts.children) b.disabled = true;
             feedback.textContent = '答對了，這題已完成訂正。';
             answer.open = true;

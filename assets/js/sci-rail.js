@@ -267,6 +267,7 @@
       if (!result.classList.contains('on')) {
         issued=false; reward?.remove(); reward=null; return;
       }
+      if (result.dataset.practice==='true') return;
       const verdict=byId('verdictImg').alt;
       if (issued || !['VICTORY','DEFEAT'].includes(verdict)) return;
       issued=true;

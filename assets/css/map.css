@@ -18,13 +18,37 @@ body.map {
 
 .mapwrap { width: 100%; max-width: 1180px; padding: 16px 18px 28px; }
 
-.maphead { display: flex; align-items: center; gap: 12px; }
+.symbols { display: none; }
+
+.maphead { display: flex; align-items: center; gap: clamp(14px, 3vw, 48px); }
 .maphead .mt { flex: 1; text-align: center; }
 .maphead .eyebrow {
   margin: 0; font-family: var(--mono); font-size: 10px;
   letter-spacing: .22em; color: var(--txt-dim);
 }
 .maphead h1 { margin: 3px 0 0; font-size: 21px; letter-spacing: .04em; color: var(--txt-hi); }
+
+/* 整頁共用的線條圖示底規格：頂欄、圖例、塔的提示氣泡都吃這一條。 */
+.ico {
+  width: 1.28em; height: 1.28em; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linejoin: round; stroke-linecap: round;
+}
+
+/* 與科學路網同一組頂欄：金色高亮、44px 觸控區。 */
+.maphead .ico { color: #f3d89f; }
+.maphead nav { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 42px); }
+.maphead .back,
+.maphead nav a {
+  display: flex; align-items: center; gap: 9px; min-height: 44px;
+  color: #eef3fe; text-decoration: none;
+  font-weight: 600; font-size: clamp(14px, 1.05vw, 17px); letter-spacing: .07em;
+  transition: color .2s;
+}
+.maphead .back { flex: none; }
+.maphead .back .ico { width: 15px; height: 15px; color: #dac498; }
+.maphead .back:hover,
+.maphead nav a:hover { color: var(--gold); }
 
 /* ---------- 地圖本體 ---------- */
 .board {
@@ -132,10 +156,14 @@ body.map {
 
 .pin.boss .crown {
   display: grid; place-items: center; width: 54px; height: 54px;
-  font-size: 26px; line-height: 1; border-radius: 50%;
+  border-radius: 50%;
   background: radial-gradient(circle at 50% 35%, rgba(255, 179, 71, .3), rgba(8, 9, 16, .95));
   box-shadow: 0 0 0 2px var(--crit), 0 0 0 5px rgba(8, 9, 16, .8),
               0 0 22px rgba(255, 210, 63, .7);
+}
+.pin.boss .crown .ico {
+  width: 27px; height: 27px; color: var(--crit);
+  filter: drop-shadow(0 0 6px rgba(255, 210, 63, .7));
 }
 .pin.boss.locked .crown {
   filter: grayscale(1) brightness(.55);
@@ -150,7 +178,11 @@ body.map {
   clip-path: var(--cut-in);
   opacity: 0; pointer-events: none; transition: opacity 160ms ease;
 }
-.pin .tip b { font-size: 12.5px; color: var(--txt-hi); font-weight: 600; }
+.pin .tip b {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12.5px; color: var(--txt-hi); font-weight: 600;
+}
+.pin .tip .ico { width: 14px; height: 14px; color: rgba(var(--lane-rgb), 1); }
 .pin .tip i { font-style: normal; font-family: var(--mono); font-size: 10px;
               letter-spacing: .14em; color: var(--txt-dim); }
 .pin:hover .tip, .pin:focus-visible .tip { opacity: 1; }
@@ -163,14 +195,15 @@ body.map {
   clip-path: var(--cut-in);
   border-left: 3px solid rgba(var(--lane-rgb), .9);
 }
-.lg .i { font-size: 16px; }
+.lg .i { display: grid; place-items: center; }
+.lg .i .ico { width: 17px; height: 17px; color: rgba(var(--lane-rgb), 1); }
 .lg .n { flex: 1; font-size: 13.5px; color: var(--txt); }
 .lg .p { font-family: var(--mono); font-size: 13px; color: rgba(var(--lane-rgb), 1); }
 
 @media (max-width: 760px) {
   .maphead h1 { font-size: 17px; }
   .pin .badge, .pin.boss .crown { width: 42px; height: 42px; }
-  .pin.boss .crown { font-size: 20px; }
+  .pin.boss .crown .ico { width: 21px; height: 21px; }
   .pin .no { width: 16px; height: 16px; font-size: 10px; }
   .pin .tip { display: none; }
 }

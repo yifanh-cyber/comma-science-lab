@@ -10,6 +10,7 @@
 <meta name="description" content="搭上三條科學列車，從 40 個國中自然單元選一站挑戰。先讀重點，再與對手交手，收集每站首通紀念票。">
 <link rel="icon" href="assets/img/metro/train-bio.webp" type="image/webp">
 <link rel="stylesheet" href="assets/css/study.css?v=57">
+<link rel="stylesheet" href="assets/css/boss.css?v=58">
 </head>
 <body class="metro">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -106,7 +107,8 @@
       </section>
       <footer class="wrap">
         <button type="button" class="tip" id="myPass"><svg class="ico" aria-hidden="true"><use href="#i-pass"/></svg><span>戰績票夾</span> ›</button>
-        <span class="help">每場都拿得到戰績票。首次獲勝可收藏本站紀念票，相鄰兩站通關就能點亮鐵道。</span>
+        <div class="boss-links"><button class="boss-open" type="button" aria-haspopup="dialog">魔王圖鑑</button><a class="boss-try" href="battle.html?node=boss-final&amp;back=metro&amp;trial=1">魔王試戰 ›</a></div>
+        <span class="help">首次通關收藏紀念票，相鄰兩站都通關就會點亮鐵道。</span>
       </footer>
     </div>
     <div class="dock" id="dock" hidden><div><span id="dockLine"></span><strong id="dockTopic"></strong></div><a class="start" id="dockDepart"></a></div>
@@ -118,9 +120,10 @@
   <script src="assets/js/sci-lit.js"></script>
   <script src="assets/js/sci-engine.js"></script>
   <script src="assets/js/ticket.js?v=57"></script>
-  <script src="assets/js/sci-rail.js?v=57"></script>
+  <script src="assets/js/sci-rail.js?v=58"></script>
   <script src="assets/js/station-guide.js?v=57"></script>
-  <script src="assets/js/study.js?v=57"></script>
+  <script src="assets/js/study.js?v=58"></script>
   <script src="assets/js/metro.js?v=57"></script>
+<script src="assets/js/boss-book.js?v=58"></script>
 </body>
 </html>

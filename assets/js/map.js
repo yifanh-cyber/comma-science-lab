@@ -28,15 +28,15 @@
    * 放進設定檔反而會讓人以為可以隨便調。 */
   const LANES = [
     {
-      key: 'bio', name: '生物', lane: '上路', icon: '🌿', tower: '生命之樹',
+      key: 'bio', name: '生物', lane: '上路', icon: 'bio', tower: '生命之樹',
       art: 'bio', towers: [[22.5, 14.5], [60.5, 8.5]],
     },
     {
-      key: 'phy', name: '理化', lane: '中路', icon: '⚡', tower: '電磁反應塔',
+      key: 'phy', name: '理化', lane: '中路', icon: 'phy', tower: '電磁反應塔',
       art: 'physics', towers: [[32, 55.5], [73, 29.5]],
     },
     {
-      key: 'earth', name: '地科', lane: '下路', icon: '🌋', tower: '火山岩塔',
+      key: 'earth', name: '地科', lane: '下路', icon: 'earth', tower: '火山岩塔',
       art: 'earth', towers: [[43, 76], [89.5, 50]],
     },
   ];
@@ -47,6 +47,10 @@
   const STATE_TEXT = { normal: '未攻破', damaged: '受損', won: '已征服' };
 
   const id = (lane, i) => `${lane}-${i + 1}`;
+
+  /* 圖示一律引用 map.html 內嵌的 sprite，不再用 emoji ——
+   * emoji 在不同系統會長成不同樣子，而且跟頂欄的線條圖示擺在一起會打架。 */
+  const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 
   /* BOSS 要六座塔全倒才開。
    * 段考總複習本來就該是最後一件事 —— 前面沒推完就去打，
@@ -78,7 +82,7 @@
         a.innerHTML =
           `<span class="badge"><img src="assets/img/tower/${l.art}-${st}.webp" alt="">`
           + `<i class="ring"></i><b class="no">${i + 1}</b></span>`
-          + `<span class="tip"><b>${l.icon} ${l.tower} ${i + 1}</b>`
+          + `<span class="tip"><b>${ico(l.icon)}${l.tower} ${i + 1}</b>`
           + `<i>${locked ? '要先打下前一座' : STATE_TEXT[st]}</i></span>`;
         pins.appendChild(a);
       });
@@ -99,7 +103,7 @@
     boss.style.left = BOSS[0] + '%';
     boss.style.top = BOSS[1] + '%';
     if (open) boss.href = 'battle.html?lane=boss';
-    boss.innerHTML = '<span class="crown">🏆</span>'
+    boss.innerHTML = `<span class="crown">${ico('crown')}</span>`
       + `<span class="tip"><b>段考總複習 BOSS</b><i>${open ? '六座塔已清，上' : '六座塔全部征服後開啟'}</i></span>`;
     pins.appendChild(boss);
 
@@ -110,7 +114,7 @@
     $('#legend').innerHTML = LANES.map((l) => {
       const done = l.towers.filter((_, i) => G.towerState(id(l.key, i)) === 'won').length;
       return `<div class="lg lane-${l.key}">`
-        + `<span class="i">${l.icon}</span>`
+        + `<span class="i">${ico(l.icon)}</span>`
         + `<span class="n">${l.lane} ${l.name}</span>`
         + `<span class="p">${done} / ${l.towers.length}</span></div>`;
     }).join('');

@@ -1,0 +1,241 @@
+/* 段考總複習與魔王圖鑑 */
+.boss-battle,.bcodex{--ivory:#fff1d0;--metal:#ebc582;--edge58:#ffdb9b52;--type58:"Songti TC","Noto Serif TC","PMingLiu",serif;--night:#081327}
+[data-sch=bio]{--lc:#65edb8}
+[data-sch=phy]{--lc:#85cfff}
+[data-sch=earth]{--lc:#ffaf75}
+.boss-links,.boss-open,.boss-try,.bb-top,.bb-heading,.boss-sign,.bb-phases,.bb-phases button,.bb-kicker,.bb-gold,.boss-track,#phaseSteps,.bc-top,.bc-top h2,.bc-view div,.bc-list,.br-scores span,.br-weak,#bossLoot button{display:flex;align-items:center}
+.boss-links{gap:24px;white-space:nowrap}
+.boss-open svg,.bb-heading svg,.bc-top svg,#bossLoot button svg{width:23px;height:23px;flex:none;color:#f2c47a}
+.boss-open,.boss-try{gap:8px;min-height:44px;color:#ffe2a1;font-weight:700;font-size:15px}
+.boss-open small{font:600 13px/1.25 system-ui;color:#d2dcf0;letter-spacing:0}
+.metro .boss-try{color:#ffb491}
+.metro .boss-links>*:hover{color:white}
+.metro .help{font-size:clamp(12px,1vw,15px)}
+.tix .tbar .boss-open{display:flex;gap:8px;align-items:center}
+@media(max-width:1000px){.metro footer{flex-wrap:wrap;justify-content:center;padding-block:5px}.metro footer .help{width:100%;text-align:center}.metro .boss-links{gap:18px}}
+.boss-shell button,.bcodex button,#bossLoot button{font:inherit;cursor:pointer;border:0;background:transparent;color:inherit;touch-action:manipulation;padding:0}
+.boss-shell button:focus-visible,.bcodex :is(button,a):focus-visible,#bossLoot button:focus-visible,.br-weak a:focus-visible{outline:2px solid #ffda85;outline-offset:3px}
+.boss-battle #brief{background:radial-gradient(ellipse at 28% 40%,transparent 8%,#050d2185 75%),linear-gradient(#03091390,transparent 47%,#020815ad),url(../img/scene/boss-eclipse.webp) 33% center/cover,#081021;padding:0;display:block}
+.boss-battle #brief[hidden]{display:none}
+.boss-shell{width:min(100%,1540px);min-height:100%;display:flex;flex-direction:column;margin:0 auto;padding:0 clamp(25px,4vw,72px)}
+.bb-top{display:grid;grid-template-columns:1fr auto 1fr;border-bottom:1px solid var(--edge58);min-height:clamp(62px,8.6vh,88px);color:#ffe3af}
+.bb-heading{gap:13px;font:800 clamp(21px,2.1vw,30px)/1.2 var(--type58);letter-spacing:.16em;color:var(--ivory);text-shadow:0 2px 12px #090916}
+.bb-heading svg{width:30px;height:30px}
+#viewBossBook{justify-self:end;min-height:44px;font-weight:650;font-size:15px;letter-spacing:.045em}
+#brief #backDock a{width:fit-content}
+.bb-body{width:min(100%,1340px);margin:auto;display:grid;grid-template-columns:minmax(0,1.18fr) minmax(465px,1fr);align-items:center;gap:clamp(22px,4vw,72px);padding:clamp(18px,3.8vh,48px) 0}
+.bb-art{text-align:center;min-width:0;position:relative;isolation:isolate}
+.boss-sign{justify-content:center;gap:14px;color:#ffdb90;font:700 13px/1.4 Georgia;letter-spacing:.24em}
+.boss-sign svg,.bb-kicker svg{width:15px;height:15px}
+.bb-art h1{margin:8px 0 2px;color:#fff3d0;font:900 clamp(36px,min(4.1vw,7vh),67px)/1.18 var(--type58);letter-spacing:.16em;text-indent:.16em;text-shadow:0 2px 5px #110b16,0 0 34px #f06842ab}
+.bb-display{position:relative;display:grid;place-items:center;height:clamp(300px,51vh,640px);width:100%;isolation:isolate;pointer-events:none;overflow:clip;overflow-clip-margin:14px}
+.bb-display:before,#bossSwitch>div:before{content:"";position:absolute;inset:6% 8%;z-index:-2;background:radial-gradient(ellipse,rgba(var(--boss-rgb),.6),#f790434a 45%,transparent 72%);filter:blur(15px)}
+.sigil{position:absolute;width:100%;height:95%;color:#ffcb74aa;z-index:-1;filter:drop-shadow(0 0 7px #ff812d);animation:turn58 99s linear infinite}
+.bb-flare{position:absolute;width:62%;height:5%;border-radius:50%;bottom:7%;box-shadow:0 0 20px #ef823caf,inset 0 0 9px #ee6432cc;border:1px solid #fcb47488;z-index:-1}
+#bossPreview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 9px 9px #090312c9) drop-shadow(0 0 19px rgba(var(--boss-rgb),.27));animation:levitate58 5.2s ease-in-out infinite}
+@keyframes levitate58{50%{translate:0 -2%}}
+@keyframes turn58{to{transform:rotate(360deg)}}
+.bb-phases{gap:clamp(8px,1vw,16px);justify-content:center;margin-top:6px}
+.bb-phases button{justify-content:center;background:linear-gradient(135deg,#13213aef,#0a1329ed);min-height:68px;gap:6px;flex:1;max-width:153px;border:1px solid #8296bb73;border-radius:8px;transition:.2s}
+.bb-phases span{font-size:16px;letter-spacing:.05em;font-weight:700;color:#f9edda;text-align:left}
+.bb-phases small{display:block;margin-top:5px;letter-spacing:.02em;font:600 12px/1.15 system-ui;color:#bdd0eb}
+.bb-phases button[aria-pressed=true],.bb-phases button:hover{border-color:#f9cf83;background:linear-gradient(140deg,#5c3b24dd,#19192bf2);box-shadow:inset 0 0 15px #e889372f,0 0 18px #dd742441}
+.bb-phases button[aria-pressed=true] small{color:#ffda91}
+.bb-phases img{object-fit:contain;width:46%;max-width:69px;aspect-ratio:1}
+.bb-plan{position:relative;border:1px solid #c8a26bce;border-radius:17px;padding:clamp(22px,2.6vw,42px);background:radial-gradient(ellipse at 80% -30%,#293f59ad,transparent 72%),linear-gradient(145deg,#101e32fa,#071429f7);box-shadow:0 20px 62px #02051591,inset 0 0 0 5px #121a2a}
+.bb-plan:before{content:"";position:absolute;inset:6px;border-radius:11px;border:1px solid #efc16d36;pointer-events:none}
+.bb-kicker{font-size:14px;color:#f0c985;font-weight:700;letter-spacing:.16em;gap:8px}
+.bb-kicker:after{content:"";flex:1;background:linear-gradient(90deg,var(--edge58),transparent);height:1px}
+.bb-plan h2{font:800 clamp(27px,2.4vw,38px)/1.3 var(--type58);color:var(--ivory);letter-spacing:.05em;margin:8px 0}
+.bb-plan p,.bb-gold span{margin:0;font-size:15px;line-height:1.6;color:#c3d1e6}
+#topicRows{margin:clamp(14px,2.1vh,24px) 0 0}
+#topicRows>div{display:grid;grid-template-columns:78px 1fr 1fr;align-items:center;column-gap:8px;min-height:clamp(54px,8vh,73px);border-top:1px solid #c5dbef28}
+#topicRows strong{display:flex;align-items:center;gap:8px;color:var(--lc);font-size:17px;letter-spacing:.06em}
+#topicRows svg,.br-scores svg{width:21px;height:21px}
+#topicRows button{display:flex;gap:5px;justify-content:space-between;align-items:center;min-height:44px;color:#eff5ff;font-size:15px;line-height:1.4;padding:5px 4px;border-radius:3px;text-align:left;word-break:normal}
+#topicRows button:after{content:"›";color:var(--lc);font:18px/1 Georgia}
+#topicRows button:hover{color:var(--lc);background:#bfdcff0d}
+.bb-gold{border-top:1px solid #c5dbef28;padding:clamp(15px,2.7vh,27px) 0;gap:14px}
+.bb-gold img{width:30%;max-width:139px;transform:rotate(-5deg);filter:drop-shadow(0 5px 8px #0005)}
+.bb-gold strong{color:#ffdc9b;font-size:16px;display:block}
+.bb-gold span{display:block;font-size:13px;margin-top:5px;text-wrap:pretty}
+#trialTip{display:block;text-align:center;margin:10px auto 0;color:#b8c8df;font-size:13px;line-height:1.6;text-wrap:balance}
+.boss-battle #brief #briefGo{background:linear-gradient(115deg,#f1b864,#ffe7aa 45%,#ebae5e);color:#2e1b0b;font-size:19px;border:1px solid #ffda91;min-height:55px;clip-path:polygon(0 13px,13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%);letter-spacing:.12em}
+.boss-battle #brief #briefGo:hover{filter:brightness(1.08)}
+/* 進場與進化。轉場期間沒有作答計時器。 */
+.boss-battle #bossSwitch{position:fixed;inset:0;z-index:43;display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate;background:radial-gradient(ellipse at 50% 45%,#03081c16,#020614ee 83%),linear-gradient(#05112677,#020614cc);animation:veil58 1.28s ease both;overflow:hidden}
+.boss-battle[data-phase=normal] #bossSwitch{animation-duration:1.55s}
+.boss-battle #bossSwitch[hidden]{display:none}
+.in-cut{visibility:hidden}
+#bossSwitch>div{position:relative;width:min(92vw,67dvh);aspect-ratio:1;display:grid;place-items:center;isolation:isolate}
+#bossSwitch img{position:absolute;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 22px rgba(var(--boss-rgb),.6));animation:emerge58 1.25s cubic-bezier(.16,.8,.28,1) both}
+#bossSwitch p,#bossSwitch small{font:700 clamp(15px,2.3vh,22px)/1.45 Georgia,"PingFang TC",serif;color:#ffe4a9;letter-spacing:.22em;margin:0;text-shadow:0 2px 7px black}
+#bossSwitch h2{font:900 clamp(32px,6.6dvh,80px)/1.25 var(--type58);color:#fff3c5;letter-spacing:.14em;margin:6px 0 10px;text-shadow:0 0 30px #ff931b85}
+#bossSwitch .sigil{animation:turn58 8s linear infinite}
+@keyframes veil58{0%,100%{opacity:0}13%,84%{opacity:1}}
+@keyframes emerge58{0%{transform:scale(.4);filter:brightness(4) blur(5px)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+.boss-battle #foeFace{object-fit:contain;object-position:center;transform:scale(1.18)}
+.boss-battle #foeImg{filter:drop-shadow(0 0 20px rgba(var(--boss-rgb),.42)) drop-shadow(0 7px 14px #02030e)}
+.boss-battle .phase-line{position:absolute;width:2px;top:0;bottom:0;background:#ffeccf9c;box-shadow:0 0 4px #34150975}
+.boss-battle .phase-line.f70{left:30%}
+.boss-battle .phase-line.f30{left:70%}
+.boss-battle .hp .num{z-index:1}
+.boss-battle .hpwrap .nm{font-size:16px}
+.boss-battle #foeHP .fill{background:linear-gradient(270deg,#255080,#39b8d3)}
+.boss-battle[data-phase=rage] #foeHP .fill{background:linear-gradient(270deg,#b54328,#ffa24e)}
+.boss-battle[data-phase=final] #foeHP .fill{background:linear-gradient(270deg,#a32946,#ff5269)}
+.boss-track{display:grid;grid-template-columns:1fr auto 1fr;margin:6px 0;min-height:32px;color:#ffe0a5;font-size:14px;font-weight:650;letter-spacing:.08em}
+#subjectTick{justify-self:end;color:var(--lc)}
+#phaseSteps{gap:9px;color:#c4cce1}
+#phaseSteps span{padding:4px 10px;border-bottom:2px solid #bac9de66}
+#phaseSteps .current{border-color:#f9d191;background:#1d2337d1;color:#ffe3a7}
+#phaseSteps .past{opacity:.6}
+.boss-battle .qzone:not([data-kind=myth]) .qtag{background:#142236eb;color:var(--lc)}
+.boss-battle #laneName{color:#f3dbaa}
+.boss-battle #scene:after{background:linear-gradient(#03091bf0,#0a102885 25%,#0b10212e 50%,#060b19d9 85%)}
+/* 魔王圖鑑 */
+.bcodex,.bcodex *{box-sizing:border-box}
+.bcodex{position:fixed;inset:0;width:min(830px,95vw);max-width:95vw;max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;margin:auto;padding:clamp(18px,2vw,30px);border:1px solid #d8b06eaa;border-radius:17px;box-shadow:0 20px 90px #000b;background:radial-gradient(ellipse at 25% 35%,rgba(var(--boss-rgb, 62,124,187),.2),transparent 60%),linear-gradient(135deg,#0d1d33,#081425);color:#e6efff;font:16px/1.6 "PingFang TC","Noto Sans TC",sans-serif;letter-spacing:.02em}
+body:has(.bcodex[open]){overflow:hidden}
+.bcodex::backdrop{background:#020914cb;backdrop-filter:blur(6px)}
+.bc-top{border-bottom:1px solid var(--edge58);gap:16px;padding-bottom:12px;min-height:48px}
+.bc-top h2{font:750 clamp(21px,2vw,30px)/1.35 var(--type58);letter-spacing:.1em;gap:12px;color:var(--ivory);margin:0}
+.bc-top>span{color:#ffd791;font-size:14px}
+.bc-top>button{margin-left:auto;width:42px;height:42px;border-radius:50%;background:#aecfff14;border:1px solid #a5c3df45;font-size:25px;line-height:1}
+.bc-record{display:grid;grid-template-columns:44% 1fr;align-items:center;gap:5%;padding-block:18px}
+.bc-view{text-align:center}
+.bc-view img{display:block;margin:auto;width:100%;height:clamp(180px,32vh,300px);object-fit:contain;filter:drop-shadow(0 4px 19px rgba(var(--boss-rgb),.48))}
+.bc-view div{gap:4px;justify-content:center}
+.bc-view button{min-height:38px;flex:1;max-width:83px;border-bottom:2px solid #b1cfe330;font-size:14px}
+.bc-view button[aria-pressed=true]{color:#ffe1a4;border-color:#e7c481}
+.bc-info small{color:rgb(var(--boss-rgb));font-size:14px;font-weight:700}
+.bc-info h3{font:800 34px/1.35 var(--type58);margin:6px 0 12px;letter-spacing:.09em;color:var(--ivory)}
+.bc-info p{margin:0;font-size:16px;line-height:1.85}
+.bc-title{color:#efcb90;font-size:15px;margin:14px 0}
+.bc-play{display:block;width:fit-content;text-decoration:none;color:#271709;font-weight:750;background:linear-gradient(130deg,#eab164,#ffe5a7,#e7ae61);padding:10px 27px;border-radius:6px}
+.bc-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.bc-list button{min-width:0;display:grid;place-items:center;background:#0c1a2f;border:1px solid #668bbd69;padding:7px 4px;border-radius:8px;font-weight:650;font-size:15px}
+.bc-list img{display:block;width:100%;height:clamp(60px,10vh,92px);object-fit:contain}
+.bc-list small{color:#acbfd7;font-size:12px}
+.bc-list button[aria-pressed=true],.bc-list button:hover{border-color:#f4c884;background:#22334d;color:#ffdf9e}
+.boss-lesson{width:min(630px,94vw);user-select:text}
+.boss-lesson .bc-top svg{color:var(--lc)}
+.boss-lesson .note{background:transparent;border:0;box-shadow:none;padding:7px 0}
+.boss-lesson .note li,.boss-lesson .note table,.boss-lesson .note .trap{font-size:16px;line-height:1.75}
+.boss-lesson .note li{margin-bottom:7px}
+.boss-lesson .note .trap{color:var(--ivory);margin-top:16px}
+/* 戰後分科 */
+.boss-battle #result.on{background:linear-gradient(#05102085,#030a18db),var(--scene) center/cover}
+.boss-battle #result.on>.report{max-width:1160px;grid-template-columns:38% 62%}
+.boss-battle #result .recap{padding:clamp(21px,2.25vw,36px)}
+.boss-battle #result .honors{background:linear-gradient(#0b193558,#040919de),var(--scene) 50% center/cover}
+#bossLoot{display:grid;gap:9px;color:#cbd9e8;font-size:14px;text-align:center;line-height:1.75}
+#bossLoot button{background:#171e30e3;border:1px solid #f4c57275;border-radius:7px;gap:13px;padding:8px 12px;font-size:15px;text-align:left;color:#ffe19e}
+#bossLoot button:hover{background:#302835}
+#bossLoot button img{height:58px;width:23%;object-fit:contain}
+#bossLoot button b{margin-left:auto;font-size:14px}
+#bossLoot button strong{display:block;font-size:18px}
+#bossLoot button small{color:#cad9ed}
+#bossLoot button+button{justify-content:center;min-height:44px;padding:6px}
+#bossReport{margin-top:12px}
+.br-scores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.br-scores>div{display:grid;align-items:center;grid-template-columns:auto 1fr;gap:6px;color:var(--lc);font-weight:650}
+.br-scores span{gap:6px}
+.br-scores b{justify-self:end;font:700 18px/1.2 var(--mono)}
+.br-scores small{grid-column:1/-1;font-size:13px;color:#d2dff3}
+.br-scores i{grid-column:1/-1;display:block;height:5px;border-radius:4px;background:linear-gradient(to right,var(--lc) var(--pct),#30415a var(--pct))}
+.br-weak{flex-wrap:wrap;color:#ffdaa3;gap:6px 10px;margin-top:13px;font-size:14px}
+.br-weak a{color:#e3edff;line-height:1.45;padding:8px 10px;text-decoration:none;border-radius:5px;background:#1d324c}
+.br-weak a:hover{background:#314a66}
+/* 手機直向、平板與矮視窗 */
+@media(max-width:1020px){
+ .boss-shell{padding-inline:22px}
+ .bb-body{gap:18px;grid-template-columns:1fr minmax(430px,1.12fr)}
+ .bb-phases button{flex-direction:column;gap:0;padding:4px 0 8px}
+ .bb-phases span,.bb-phases small{text-align:center;font-size:14px}
+ .bb-phases small{font-size:12px}
+ .bb-phases img{width:64%}
+ .bb-display{height:clamp(258px,44vh,410px)}
+ .bb-plan{padding:22px}
+ #topicRows>div{grid-template-columns:68px 1fr 1fr}
+ #topicRows strong{font-size:15px;gap:6px}
+ #topicRows button{font-size:14px}
+ .bb-plan p{font-size:14px}
+ .br-scores b{font-size:16px}
+}
+@media(max-width:790px){
+ .boss-battle #brief{background-position:48% center}
+ .bb-top{min-height:56px;grid-template-columns:1fr auto 1fr}
+ .bb-heading{font-size:19px;letter-spacing:.07em;gap:5px}
+ .bb-heading svg{width:21px}
+ #viewBossBook,#brief #backDock a{font-size:13px;letter-spacing:0}
+ .boss-shell{padding:0 12px}
+ .bb-body{width:min(100%,545px);display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:14px 0}
+ .bb-art h1{font-size:31px;margin:4px auto 0}
+ .boss-sign{font-size:11px}
+ .bb-display{height:clamp(180px,28dvh,281px)}
+ .bb-phases{margin:0}
+ .bb-phases button{flex-direction:row;padding:4px 3px;min-height:55px;gap:4px}
+ .bb-phases img{width:44%;max-width:50px}
+ .bb-phases small{font-size:10px;white-space:nowrap;margin-top:2px}
+ .bb-plan{padding:18px;border-radius:12px}
+ .bb-plan h2{font-size:23px;margin:4px 0}
+ .bb-kicker{font-size:13px}
+ #topicRows{margin-top:8px}
+ #topicRows>div{grid-template-columns:61px 1fr 1fr;gap:4px;min-height:49px}
+ #topicRows button{line-height:1.4;font-size:14px}
+ #topicRows strong{font-size:14px;letter-spacing:.04em}
+ #topicRows svg{width:18px}
+ .bb-gold{padding:12px 0 5px;gap:10px}
+ .bb-gold strong{font-size:14px}
+ .bb-gold span{font-size:12px;margin-top:3px}
+ .bb-begin{position:sticky;bottom:0;z-index:2;background:linear-gradient(transparent,#08152a 12%);margin:0 -5px -7px;padding:12px 5px max(3px,env(safe-area-inset-bottom))}
+ .boss-battle #brief #briefGo{min-height:48px;font-size:17px;padding:10px}
+ #trialTip{font-size:12px;margin-top:6px}
+ .boss-track{margin:3px auto;min-height:26px;width:100%;font-size:12px;letter-spacing:0}
+ #phaseSteps{gap:5px}
+ #phaseSteps span{padding:3px 6px}
+ .boss-battle .hpwrap .nm{font-size:13px}
+ .boss-battle #result .recap{padding:18px}
+ .boss-battle #result .honors{gap:6px}
+ .br-scores{gap:10px}
+ .br-scores>div{gap:5px;font-size:14px}
+ .br-scores svg{display:none}
+ .br-scores small{font-size:12px}
+ .br-scores b{font-size:15px}
+ #bossLoot button{padding:6px 12px}
+ #bossLoot button img{height:48px}
+ .boss-battle #result .verdict{font-size:14px}
+}
+@media(max-width:590px){
+ .bcodex{padding:14px}
+ .bc-top{gap:10px;padding-bottom:7px}
+ .bc-top h2{letter-spacing:.04em;font-size:20px;gap:7px}
+ .bc-top span{font-size:13px}
+ .bc-record{display:block;padding:8px 0 12px}
+ .bc-view img{height:min(25dvh,225px)}
+ .bc-info{margin-top:10px;text-align:center}
+ .bc-info h3{font-size:24px;margin:2px 0 6px}
+ .bc-info p{font-size:14px;text-align:left;line-height:1.55}
+ .bc-title{font-size:14px;margin:7px 0}
+ .bc-play{width:100%;font-size:15px;padding:9px}
+ .bc-list{gap:4px}
+ .bc-list button{font-size:12px;padding:4px 1px;letter-spacing:0}
+ .bc-list img{height:52px}
+ .bc-list small{font-size:11px}
+ .boss-lesson .note li,.boss-lesson .note table,.boss-lesson .note .trap{font-size:14px}
+}
+@media(max-width:374px){
+ .bb-heading svg{display:none}
+ .bb-heading{font-size:16px}
+ #viewBossBook{font-size:12px}
+ #topicRows>div{grid-template-columns:43px 1fr 1fr}
+ #topicRows strong svg{display:none}
+ .boss-battle #laneName{font-size:11px}
+ .boss-battle #skillChip{max-width:28%}
+ .br-scores>div{display:flex;flex-direction:column;align-items:flex-start}
+ .br-scores i{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+ .boss-battle .sigil,.boss-battle #bossPreview,.boss-battle #bossSwitch,.boss-battle #bossSwitch img{animation:none}
+}
