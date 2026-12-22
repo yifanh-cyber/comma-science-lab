@@ -305,11 +305,20 @@
   const beastOf = (topicId) => OWNER[topicId] || null;
   const stageIndex = (id) => STAGES.indexOf(state(id).stage);
 
-  /** 甦醒＝錯夠了而且還沒收服。收服之後不會再變回魔獸 ——
-   *  已經站到你這邊的東西，不該因為你又錯一題就翻臉。 */
+  /** 甦醒判定。只有「還沒碰過」的原型需要錯夠三題才叫得出來；
+   *  一旦打過一次（虛弱、淨化），牠就一直站在那裡等你打完，直到收服。
+   *
+   *  本來每一階都要重新錯三題，結果是：想收集魔獸的學生得「故意答錯」
+   *  才能繼續 —— 那等於用獎勵去買錯誤答案，整個機制的方向是反的。
+   *  而且結算畫面的「再打一場」根本沒走這個判定，兩條路徑規則還不一樣。
+   *
+   *  收服之後不會再變回魔獸 —— 已經站到你這邊的東西，
+   *  不該因為你又錯一題就翻臉。 */
   function awake(id) {
     const s = state(id);
-    return s.stage !== 'pet' && s.miss >= WAKE;
+    if (s.stage === 'pet') return false;
+    if (s.stage !== 'wild') return true;
+    return s.miss >= WAKE;
   }
 
   /** 答錯一題。回傳這一錯有沒有讓牠剛好甦醒 —— 用來決定要不要跳提示。 */

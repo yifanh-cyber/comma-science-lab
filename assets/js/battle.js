@@ -108,9 +108,15 @@
   /* 討伐錯題魔獸。對手不是英雄而是一隻魔獸，題目只從牠地盤裡出 ——
    * 這一場要打的是自己錯過的東西，不是隨機的新題。 */
   const B = window.SciBeast;
+  /* 所有戰鬥入口統一走這一道判定。
+   * 魔獸巢的按鈕本來就看 awake()，但網址列與結算畫面的「再打一場」
+   * 完全沒檢查 —— 同一隻魔獸兩條路徑兩套規則，而且繞過去的那條
+   * 剛好是比較好按的。沒資格打就退回魔獸巢，不要默默讓他打。 */
   const BEAST = (() => {
     const k = Q.get('beast');
-    return k && B && B.MAP[k] ? k : null;
+    if (!k || !B || !B.MAP[k]) return null;
+    if (!B.awake(k)) { location.replace('beast.html'); return null; }
+    return k;
   })();
   const BPOOL = BEAST ? B.pool(BEAST) : null;
   const BSTAGE = BEAST ? B.state(BEAST).stage : null;
@@ -640,6 +646,9 @@
       const go = box.querySelector('a');
       go.href = 'beast.html';
       go.textContent = '回魔獸巢 ▸';
+      /* 收服之後沒有「再打一場」—— 牠已經是夥伴了。
+       * 留著按下去也只會被入口判定擋回魔獸巢，那不如不要出現。 */
+      $('#again').hidden = after.stage === 'pet';
       return;
     }
 
