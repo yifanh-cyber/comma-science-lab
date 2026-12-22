@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#051023">
 <title>知識星圖 ｜ 科學路網</title>
 <link rel="icon" href="assets/img/metro/train-bio.webp" type="image/webp">
-<link rel="stylesheet" href="assets/css/stars.css?v=63">
+<link rel="stylesheet" href="assets/css/stars.css?v=64">
 <link rel="stylesheet" href="assets/css/homelink.css?v=63a">
 </head>
 <body>
@@ -22,6 +22,8 @@
  <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
  <symbol id="icon-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
  <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.8"/><path d="m17 17 5 5"/></symbol>
+ <symbol id="repeat-day" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 0 5M4 5v5h5M12 7v5l3 2"/></symbol>
+ <symbol id="daily-rail" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="15" rx="3.5"/><path d="M5 10h14M12 3v7M8 14h1m6 0h1M9 18l-3 4m9-4 3 4M8 20h8"/></symbol>
  <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></symbol>
  <symbol id="compass" viewBox="0 0 64 64"><path d="M32 1 38 26 63 32 38 38 32 63 26 38 1 32 26 26Z"/><path fill="currentColor" stroke="none" d="M32 1V32L26 26ZM63 32H32L38 26ZM32 63V32L38 38ZM1 32H32L26 38ZM8 8 24 17 18 24ZM56 8 40 17 46 24ZM56 56 40 47 46 40ZM8 56 24 47 18 40Z"/><circle cx="32" cy="32" r="21"/><circle cx="32" cy="32" r="25" stroke-dasharray="2 4"/></symbol>
 </defs></svg>
@@ -35,6 +37,8 @@
     <button type="button" id="search" aria-label="搜尋知識點" title="搜尋站碼、名稱或知識點"><svg><use href="#icon-search"/></svg><span>搜尋</span></button>
     <button type="button" id="help" aria-label="星圖說明" title="星圖說明">?</button>
     <button type="button" class="weakBtn" id="weak"><svg><use href="#target"/></svg>待加強<b id="weakN">0</b></button>
+    <button type="button" class="weakBtn" id="due"><svg><use href="#repeat-day"/></svg>待複習<b id="dueN">0</b></button>
+    <a id="daily" href="daily.html?from=stars"><svg><use href="#daily-rail"/></svg>每日特訓</a>
   </div>
 </header>
 <nav id="subjects" aria-label="選擇科目"></nav>
@@ -44,7 +48,7 @@
     <div class="mapHead"><div><small id="latin"></small><h2 id="shape"></h2></div><div id="subjectCount"></div></div>
     <div id="starmap" role="group" aria-label="點選星星切換站點"></div>
     <div class="mapFoot">
-      <div class="legend"><span><i></i>未練習</span><span><i class="learning"></i>練習中</span><span><i class="weak"></i>待加強</span><span><i class="mastered"></i>已掌握</span></div>
+      <div class="legend"><span><i></i>未練習</span><span><i class="learning"></i>練習中</span><span><i class="weak"></i>待加強</span><span><i class="mastered"></i>已掌握</span><span><i class="due"></i>待複習</span><span><i class="recalled"></i>跨日已複習</span></div>
       <button id="allStations"><svg><use href="#book"/></svg>站點清單</button>
     </div>
   </section>
@@ -78,10 +82,10 @@
 <script src="assets/js/bank-chem-d.js?v=62a"></script>
 <script src="assets/js/bank-earth.js?v=62a"></script>
 <script src="assets/js/bank-cross.js?v=62a"></script>
-<script src="assets/js/star-core.js?v=63"></script>
+<script src="assets/js/star-core.js?v=64"></script>
 <script src="assets/js/star-legacy.js?v=63"></script>
 <script src="assets/js/star-data.js?v=63"></script>
 <script src="assets/js/star-practice.js?v=63"></script>
 <script src="assets/js/star-charts.js?v=63"></script>
-<script src="assets/js/stars.js?v=63"></script>
+<script src="assets/js/stars.js?v=64"></script>
 </body></html>

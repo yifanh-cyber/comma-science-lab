@@ -20,6 +20,11 @@
 @media(max-width:735px){body.metro .top nav{gap:4px;justify-content:space-between}body.metro .top nav a,body.metro .top nav button{font-size:12px}}
 </style>
 <link rel="stylesheet" href="assets/css/homelink.css?v=63a">
+<style>
+#dailyLink{display:flex;align-items:center;justify-content:center;gap:16px;min-height:46px;font-size:15px;text-decoration:none;background:linear-gradient(105deg,#0a172c,#2a3142 51%,#0a172c);border-block:1px solid #dab57970;color:#ffe2ab;padding:6px 8px;line-height:1.4}
+#dailyLink span{font-size:13px;color:#c9d6e8}#dailyLink b{font-size:13px;color:#ffe1a2;border-left:1px solid #dfbf8766;padding-left:16px}#dailyLink:hover strong{text-decoration:underline}
+@media(max-width:420px){#dailyLink{gap:7px;font-size:14px}#dailyLink span,#dailyLink b{font-size:12px}#dailyLink b{padding-left:7px}}
+</style>
 </head>
 <body class="metro">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -92,6 +97,7 @@
         </div>
       </div>
     </section>
+    <a id="dailyLink" href="daily.html?from=metro"><svg class="ico" aria-hidden="true"><use href="#i-train"/></svg><strong>每日特訓列車</strong><span>3 站・6 題</span><b>搭車領票　→</b></a>
     <div class="railway">
       <div class="toolbar">
         <div class="wrap tools">
@@ -164,7 +170,7 @@
   <script src="assets/js/sci-rail.js?v=62a"></script>
   <script src="assets/js/station-guide.js?v=62a"></script>
   <script src="assets/js/study.js?v=62a"></script>
-  <script src="assets/js/metro.js?v=63"></script>
+  <script src="assets/js/metro.js?v=64"></script>
 <script src="assets/js/boss-book.js?v=62a"></script>
 </body>
 </html>

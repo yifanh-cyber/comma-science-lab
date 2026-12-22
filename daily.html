@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#061125">
+<title>每日特訓列車 ｜ 科學路網</title>
+<link rel="icon" href="assets/img/metro/train-bio.webp" type="image/webp">
+<link rel="stylesheet" href="assets/css/daily.css?v=64">
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+ <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+ <symbol id="i-star" viewBox="0 0 24 24"><path d="M10 3 8 10 2 12l6 2 2 7 2-7 6-2-6-2ZM19 2v6m-3-3h6M19 16v5m-2.5-2.5h5"/></symbol>
+ <symbol id="i-starMap" viewBox="0 0 24 24"><circle cx="5" cy="8" r="2"/><circle cx="16" cy="4" r="2"/><circle cx="10" cy="19" r="2"/><circle cx="20" cy="13" r="2"/><path d="m7 7 7-2m3 1 2 5m-1 3-6 4m-3-1L6 10m5 7 4-11"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></symbol>
+ <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 5h20v4q-5 3 0 6v4H2v-4q5-3 0-6ZM15 5v2m0 4v2m0 4v2"/></symbol>
+ <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+ <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M4 10h16M8 3v4m8-4v4M8 14h1m3 0h1m3 0h1m-9 3h1m3 0h1"/></symbol>
+ <symbol id="i-gem" viewBox="0 0 24 24"><path d="M3 9 8 3h8l5 6-9 12Z M3 9h18M8 3l1 6 3 12 3-12 1-6M9 9l3-6 3 6"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><path d="M10 2h4l1 3 3-1 3 3-1 3 2 1v3l-3 1 1 3-3 3-3-1-1 2h-3l-1-3-3 1-3-3 1-3-2-1v-3l3-1-1-3 3-3 3 1Z"/><circle cx="12" cy="12" r="4"/></symbol>
+ <symbol id="i-wing" viewBox="0 0 24 24"><path d="M3 19Q4 8 12 7L22 4 19 10 10 12M19 10l-3 5-7 1m7-1-4 4H3"/></symbol>
+ <symbol id="i-box" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10M7 5l9 5v5"/></symbol>
+ <symbol id="i-chest" viewBox="0 0 24 24"><path d="M2 11q0-7 4-7h12q4 0 4 7v9H2ZM2 11h8m4 0h8M6 4v16M18 4v16M10 10h4v5h-4Z"/></symbol>
+ <symbol id="i-train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M6 7h12M6 12h12M9 18l-4 4m10-4 4 4M8 15h1m6 0h1M7 21h10M12 8v3"/></symbol>
+</defs></svg>
+<header><div class="wrap top">
+ <a class="back" id="back" href="metro.html"><svg><use href="#i-back"/></svg><span>回路網</span></a>
+ <div class="brand">
+   <svg viewBox="0 0 70 48" class="crest" aria-hidden="true"><path d="m18 15 17-10 17 10v18L35 43 18 33ZM16 17H2l5 6h9m0 4H8l5 5h4m37-15h14l-5 6h-9m0 4h8l-5 5h-4M35 0v8m0 32v8"/><use href="#i-train" x="22" y="10" width="26" height="26"/></svg>
+   <h1>每日特訓列車<small>DAILY EXPRESS</small></h1>
+ </div>
+ <nav aria-label="特訓導覽">
+  <a aria-label="知識星圖" id="atlas" href="stars.html"><svg><use href="#i-starMap"/></svg>知識星圖</a>
+  <button id="wallet"><svg><use href="#i-ticket"/></svg>限定票夾 <b id="ticketN">0</b></button>
+  <button id="info" aria-label="特訓說明">?</button>
+ </nav>
+</div></header>
+<main>
+ <div id="warning" role="status" hidden></div>
+ <section id="hero" aria-label="我的列車">
+   <button id="gallery" aria-label="查看列車全圖" title="查看列車全圖"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M4 4l6 6m4 4 6 6"/></svg></button>
+   <img id="heroArt" fetchpriority="high" alt="">
+   <div class="wash"></div><div class="rails" aria-hidden="true"></div>
+   <div class="wrap heroBody">
+     <div class="heroInfo">
+       <div class="edition"><span id="rank"></span><span id="owned"></span></div>
+       <h2 id="trainName"></h2>
+       <p id="training"></p>
+       <div class="facts"><span><svg><use href="#i-train"/></svg>3 站</span><i></i><span>6 題</span><i></i><span><svg><use href="#i-clock"/></svg>約 5 分鐘</span></div>
+       <button id="go" class="gold"><span id="goText">出發特訓</span><svg><use href="#i-next"/></svg></button>
+     </div>
+     <div class="carousel" role="group" aria-label="列車進化預覽">
+       <button id="left" aria-label="上一輛"><svg><use href="#i-left"/></svg></button>
+       <div id="ranks"></div>
+       <button id="right" aria-label="下一輛"><svg><use href="#i-right"/></svg></button>
+     </div>
+   </div>
+ </section>
+ <div class="wrap detail">
+   <section aria-labelledby="dailyTitle">
+     <div class="sectionHead"><h2 id="dailyTitle">今日路線</h2><span id="date"></span><span class="right" id="trainCount"></span></div>
+     <div id="stops"></div>
+   </section>
+   <section class="gifts" aria-labelledby="giftTitle">
+     <div class="sectionHead"><h2 id="giftTitle">七日特訓獎勵</h2><span id="dayN"></span><button class="right" id="how">升階規則 <svg><use href="#i-right"/></svg></button></div>
+     <div id="gifts"></div>
+     <div class="endLine"><span id="milestone"></span><span>累計完成即可，漏一天也不歸零。</span></div>
+   </section>
+ </div>
+</main>
+<dialog id="dialog" aria-labelledby="dlgName"><div class="pane">
+ <div class="dlgHead"><div><small id="overline"></small><h2 id="dlgName"></h2></div><button aria-label="關閉" id="close"><svg><use href="#i-close"/></svg></button></div>
+ <div id="panel"></div>
+</div></dialog>
+<div id="notice" role="status" hidden></div>
+<script src="assets/js/heroes.js"></script>
+<script src="assets/js/gear.js"></script>
+<script src="assets/js/awake.js?v=59"></script>
+<script src="assets/js/sci-stations.js?v=62a"></script>
+<script src="assets/js/sci-bank.js?v=63"></script>
+<script src="assets/js/sci-lit.js"></script>
+<script src="assets/js/bio-bank.js?v=62a"></script>
+<script src="assets/js/bank-bio.js?v=62a"></script>
+<script src="assets/js/bank-phy-a.js?v=62a"></script>
+<script src="assets/js/bank-phy-b.js?v=62a"></script>
+<script src="assets/js/bank-phy-c.js?v=62a"></script>
+<script src="assets/js/bank-chem-a.js?v=62a"></script>
+<script src="assets/js/bank-chem-b.js?v=62a"></script>
+<script src="assets/js/bank-chem-c.js?v=62a"></script>
+<script src="assets/js/bank-chem-d.js?v=62a"></script>
+<script src="assets/js/bank-earth.js?v=62a"></script>
+<script src="assets/js/bank-cross.js?v=62a"></script>
+<script src="assets/js/star-core.js?v=64"></script>
+<script src="assets/js/star-legacy.js?v=63"></script>
+<script src="assets/js/star-data.js?v=63"></script>
+<script src="assets/js/star-practice.js?v=63"></script>
+<script src="assets/js/daily-plan.js?v=64"></script>
+<script src="assets/js/daily-engine.js?v=64"></script>
+<script src="assets/js/daily-pass.js?v=64"></script>
+<script src="assets/js/daily.js?v=64"></script>
+</body>
+</html>
