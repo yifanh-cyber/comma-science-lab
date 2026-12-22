@@ -1,0 +1,285 @@
+/* =========================================================
+   逗點 AI 自然科學競技場 — 英雄選擇
+   COMMA SCIENCE ARENA / select
+
+   搭配 arena.css 使用（色票、按鈕、斜切角都在那支）。
+
+   這一頁的重點是「點下去那一秒」。
+   轉場拆成六段，每段都壓在很短的時間裡：
+     0ms   卡片白爆
+     90ms  英雄色光球從卡片位置炸開
+     220ms 斜切光束掃過整個畫面
+     360ms 背景換成該英雄的場景
+     440ms 立繪從下方滑進來
+     600ms 名字一個字一個字彈出
+     860ms 介紹面板升起
+   全部跑完大約 1.4 秒。再長就會變成「在等動畫」而不是「爽」。
+   ========================================================= */
+
+body.select {
+  overflow: auto;
+  background: var(--bg);
+}
+
+/* ---------- 背景 ----------
+ * 兩層疊著做交叉淡入，換場景的時候不會閃一下白底。 */
+#bg, #bg2 {
+  position: fixed; inset: 0; z-index: -2;
+  background-size: cover; background-position: center;
+  transition: opacity 700ms ease;
+}
+#bg2 { opacity: 0; }
+/* 壓暗＋往英雄色偏。不壓的話字會完全看不清楚，
+ * 但也不能壓死 —— 場景圖是花錢做的，蓋掉就白做了。 */
+#scrim {
+  position: fixed; inset: 0; z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(8,9,16,.74) 0%, rgba(8,9,16,.52) 38%, rgba(8,9,16,.93) 100%),
+    radial-gradient(900px 600px at 50% 40%, rgba(var(--hero-rgb), .18), transparent 70%);
+  transition: background 700ms ease;
+}
+
+.wrap { position: relative; max-width: 1180px; margin: 0 auto; padding: 32px 20px 56px; }
+
+.head { text-align: center; margin-bottom: 30px; }
+.head .eyebrow {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .32em;
+  color: var(--hero); margin: 0 0 8px;
+  transition: color 500ms ease;
+}
+.head h1 {
+  margin: 0; font-size: 30px; font-weight: 800; letter-spacing: .04em;
+  color: var(--txt-hi);
+  text-shadow: 0 4px 24px rgba(0,0,0,.7);
+}
+.head p { margin: 10px 0 0; font-size: 14px; color: var(--txt-dim); }
+.headact { display: flex; gap: 10px; justify-content: center; margin-top: 14px; }
+
+/* ---------- 英雄卡 ---------- */
+.roster {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+  margin-top: 26px;
+}
+
+.hcard {
+  position: relative;
+  appearance: none; border: 0; background: transparent; padding: 0;
+  cursor: pointer;
+  aspect-ratio: 3 / 4.4;
+  isolation: isolate;
+  transition: transform 260ms cubic-bezier(.2,.8,.3,1), filter 260ms ease;
+  --hc: var(--h-thunder);
+  --hc-rgb: 59, 130, 246;
+}
+.hcard::before {         /* 邊框層 */
+  content: ''; position: absolute; inset: 0; z-index: -2;
+  background: linear-gradient(180deg, rgba(var(--hc-rgb), .9), rgba(var(--hc-rgb), .25) 60%, rgba(var(--hc-rgb), .7));
+  clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+  transition: filter 260ms ease;
+}
+/* 內底層直接當成立繪的底色。
+ * 本來是獨立的 ::after，但偽元素在繪製順序上排在子元素之後，
+ * 就算把它壓到 z-index:-1 還是會整片蓋掉立繪 ——
+ * 五張卡會變成五塊漸層色。併進 .por 當背景就沒有這個順序問題。 */
+.hcard .por {
+  position: absolute; inset: 2px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(10,12,22,.3), rgba(8,9,16,.92));
+  clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+}
+.hcard .por img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center 18%;
+  transition: transform 420ms cubic-bezier(.2,.8,.3,1), filter 300ms ease;
+  filter: saturate(.86) brightness(.82);
+}
+/* 立繪下方加一層漸層，讓名字壓在上面讀得到 */
+.hcard .por::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 38%, rgba(8,9,16,.86) 86%);
+}
+
+/* 轉動的能量環。hover 才開始轉 —— 一直轉會讓整排卡片很吵。 */
+@keyframes ring-spin { to { transform: rotate(360deg); } }
+.hcard .ring {
+  position: absolute; left: 50%; top: 30%;
+  width: 124%; aspect-ratio: 1; translate: -50% -50%;
+  border: 1px dashed rgba(var(--hc-rgb), .55);
+  border-radius: 50%;
+  opacity: 0; transition: opacity 300ms ease;
+  pointer-events: none;
+}
+.hcard .ring.r2 { width: 96%; border-style: solid; border-color: rgba(var(--hc-rgb), .28); }
+
+.hcard .meta {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 10px 14px;
+  text-align: center;
+}
+.hcard .nm { display: block; font-size: 15px; font-weight: 700; color: #fff; letter-spacing: .06em; }
+.hcard .rl {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin-top: 4px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .2em;
+  color: rgba(var(--hc-rgb), 1);
+}
+/* 稀有度徽章排在定位旁邊。整排卡片看過去就知道自己養到哪一隻了。 */
+.hcard .rl .rtag { font-size: 9px; padding: 2px 6px; letter-spacing: .14em; }
+
+.hcard:hover, .hcard:focus-visible {
+  transform: translateY(-10px);
+  filter: drop-shadow(0 14px 30px rgba(var(--hc-rgb), .45));
+  outline: none;
+}
+.hcard:hover .por img, .hcard:focus-visible .por img { transform: scale(1.08); filter: saturate(1.1) brightness(1); }
+.hcard:hover .ring, .hcard:focus-visible .ring { opacity: 1; animation: ring-spin 9s linear infinite; }
+.hcard:hover .ring.r2, .hcard:focus-visible .ring.r2 { animation: ring-spin 6s linear infinite reverse; }
+.hcard:hover::before, .hcard:focus-visible::before { filter: brightness(1.5); }
+.hcard:active { transform: translateY(-6px) scale(.98); }
+
+/* 已經是當前出戰英雄的那張，常駐一條標記 */
+.hcard.on::before { filter: brightness(1.35); }
+.hcard.on .por img { filter: saturate(1) brightness(.95); }
+
+/* ---------- 轉場特效層 ---------- */
+#fxlayer { position: fixed; inset: 0; z-index: 80; pointer-events: none; overflow: hidden; }
+
+/* 1. 從卡片位置炸開的光球 */
+@keyframes burst {
+  0%   { transform: translate(-50%, -50%) scale(.02); opacity: 1; }
+  55%  { opacity: .9; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+.burst {
+  position: absolute; width: 180vmax; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(var(--hero-rgb), .8) 18%, rgba(var(--hero-rgb), 0) 62%);
+  animation: burst 760ms cubic-bezier(.15,.7,.3,1) forwards;
+  mix-blend-mode: screen;
+}
+
+/* 2. 斜切光束掃過 */
+@keyframes sweep { from { transform: translateX(-160%) skewX(-18deg); } to { transform: translateX(160%) skewX(-18deg); } }
+.sweep {
+  position: absolute; inset: -20% auto -20% 0; width: 46%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.9), rgba(var(--hero-rgb), .6), transparent);
+  filter: blur(2px);
+  animation: sweep 620ms cubic-bezier(.4,0,.2,1) forwards;
+  mix-blend-mode: screen;
+}
+
+/* 3. 粒子 */
+@keyframes spark { to { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; } }
+.spark {
+  position: absolute; width: 4px; height: 4px; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 10px 2px rgba(var(--hero-rgb), .95);
+  animation: spark var(--dur) cubic-bezier(.1,.7,.3,1) forwards;
+}
+
+/* ---------- 詳細介紹 ---------- */
+#detail {
+  position: fixed; inset: 0; z-index: 70;
+  display: none; align-items: flex-end; justify-content: center;
+  padding: 0;
+}
+#detail.on { display: flex; }
+
+.dsheet {
+  position: relative;
+  width: 100%; max-width: 1180px;
+  display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: 26px; align-items: end;
+  padding: 0 20px 30px;
+}
+
+/* 立繪從下方滑進來 */
+@keyframes por-in {
+  0%   { transform: translateY(70px) scale(1.12); opacity: 0; filter: brightness(3) saturate(0); }
+  55%  { opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; filter: brightness(1) saturate(1); }
+}
+.dpor {
+  position: relative; justify-self: center;
+  width: 100%; max-width: 380px;
+  aspect-ratio: 3 / 4;
+  animation: por-in 760ms cubic-bezier(.16,.84,.3,1) both;
+  animation-delay: 440ms;
+}
+.dpor img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center 14%;
+  clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+}
+.dpor::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(8,9,16,.9) 97%);
+  pointer-events: none;
+}
+
+/* 名字：一個字一個字彈出 */
+@keyframes ch-in {
+  0%   { transform: translateY(26px) scale(1.7); opacity: 0; filter: blur(6px); }
+  100% { transform: translateY(0) scale(1); opacity: 1; filter: blur(0); }
+}
+.dname { display: flex; gap: 2px; }
+.dname span {
+  font-size: 46px; font-weight: 800; letter-spacing: .02em;
+  color: #fff; text-shadow: 0 0 30px rgba(var(--hero-rgb), .8), 0 4px 18px rgba(0,0,0,.8);
+  animation: ch-in 420ms cubic-bezier(.2,.9,.3,1) both;
+}
+
+@keyframes panel-in { 0% { transform: translateY(40px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+.dinfo { animation: panel-in 560ms cubic-bezier(.2,.8,.3,1) both; animation-delay: 860ms; padding-bottom: 6px; }
+
+.den { font-family: var(--mono); font-size: 12px; letter-spacing: .34em; color: var(--hero); margin: 0 0 6px; }
+.dtags { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0 0; }
+.tag {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .12em;
+  padding: 5px 11px; color: var(--txt-hi);
+  background: rgba(var(--hero-rgb), .18);
+  box-shadow: inset 0 0 0 1px rgba(var(--hero-rgb), .55);
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+}
+.dquote {
+  margin: 16px 0 0; font-size: 15px; font-style: italic;
+  color: var(--txt-hi); opacity: .9;
+  border-left: 2px solid var(--hero); padding-left: 12px;
+}
+.ddesc { margin: 14px 0 0; font-size: 14px; line-height: 1.8; color: var(--txt); max-width: 56ch; }
+
+.dskill {
+  margin-top: 16px; padding: 13px 15px;
+  background: rgba(10, 12, 22, .72);
+  box-shadow: inset 0 0 0 1px rgba(var(--hero-rgb), .45);
+  clip-path: var(--cut);
+}
+.dskill .k { font-family: var(--mono); font-size: 10px; letter-spacing: .22em; color: var(--txt-dim); }
+.dskill .n { font-size: 17px; font-weight: 700; color: var(--hero); margin: 2px 0 5px; }
+.dskill .d { font-size: 13.5px; line-height: 1.7; color: var(--txt); }
+
+.dfit { margin-top: 12px; font-size: 13px; color: var(--txt-dim); }
+.dfit b { color: var(--txt-hi); }
+
+/* 四項數值條 */
+.dstat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; max-width: 420px; }
+.dstat div { }
+.dstat .k { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; color: var(--txt-dim); }
+.dstat .pips { display: flex; gap: 3px; margin-top: 5px; }
+.dstat .pips i { flex: 1; height: 5px; background: rgba(255,255,255,.14); }
+.dstat .pips i.on { background: var(--hero); box-shadow: 0 0 7px rgba(var(--hero-rgb), .8); }
+
+.dact { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+
+@media (max-width: 920px) {
+  .roster { grid-template-columns: repeat(3, 1fr); }
+  .dsheet { grid-template-columns: 1fr; gap: 14px; padding-bottom: 22px; }
+  .dpor { max-width: 200px; }
+  .dname span { font-size: 34px; }
+  #detail { align-items: center; overflow: auto; }
+}
+@media (max-width: 520px) {
+  .roster { grid-template-columns: repeat(2, 1fr); gap: 9px; }
+  .head h1 { font-size: 23px; }
+  .dpor { display: none; }   /* 手機直式空間不夠，介紹優先 */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .burst, .sweep, .spark { display: none; }
+  .dpor, .dinfo, .dname span { animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
+  .hcard:hover .ring { animation: none; }
+}

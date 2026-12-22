@@ -1,0 +1,502 @@
+/* =========================================================
+   逗點 AI 自然科學競技場 — 戰鬥介面
+   COMMA SCIENCE ARENA
+
+   佈局依照示意圖 03-闖關答題示意圖：
+     頂列  左英雄頭像＋血條 ｜ VS ｜ 右血條＋敵方頭像
+     中段  左立繪 ｜ COMBO 大字 ｜ 右立繪
+     下段  分類標籤 → 題目 → 計時線 → A/B/C/D 四個選項
+
+   橫式而不是直式。直式會把兩個對戰者上下疊起來，
+   那就變成「我跟題目對打」，不是「我跟他對打」。
+   ========================================================= */
+
+:root {
+  --bg: #0b0c14;
+  --bg-2: #141726;
+  --bg-3: #1c2033;
+  --line: rgba(255, 255, 255, 0.14);
+
+  --txt: #d6dae6;
+  --txt-hi: #ffffff;
+  --txt-dim: #8a91a6;
+
+  --red: #e63946;
+  --red-hi: #ff5a67;
+  --gold: #ffb347;
+  --crit: #ffd23f;
+
+  /* 五位英雄 */
+  --h-thunder: #3b82f6;
+  --h-life:    #4ade80;
+  --h-element: #a855f7;
+  --h-titan:   #f97316;
+  --h-storm:   #93c5fd;
+
+  /* 當前出戰英雄／當前敵方。整頁靠這兩組換色。 */
+  --hero: var(--h-thunder);
+  --hero-rgb: 59, 130, 246;
+  --foe: var(--h-element);
+  --foe-rgb: 168, 85, 247;
+
+  --hp-self: #4ade80;
+
+  --mono: 'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC',
+    'Microsoft JhengHei', sans-serif;
+
+  /* 斜切角。全站共用，改一次全部一起改。 */
+  --cut:    polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px);
+  --cut-in: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+
+[data-hero="thunder"] { --hero: var(--h-thunder); --hero-rgb: 59, 130, 246; }
+[data-hero="life"]    { --hero: var(--h-life);    --hero-rgb: 74, 222, 128; }
+[data-hero="element"] { --hero: var(--h-element); --hero-rgb: 168, 85, 247; }
+[data-hero="titan"]   { --hero: var(--h-titan);   --hero-rgb: 249, 115, 22; }
+[data-hero="storm"]   { --hero: var(--h-storm);   --hero-rgb: 147, 197, 253; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ---------- 場景 ---------- */
+#scene {
+  position: fixed; inset: 0; z-index: -2;
+  background-image: var(--scene, url('../img/scene/00-arena.webp'));
+  background-size: cover; background-position: center 42%;
+}
+/* 上下壓暗、中間留亮。中間那條亮帶是兩個英雄站的地方，
+ * 全部壓暗的話立繪會糊在背景裡分不出來。 */
+#scene::after {
+  content: ''; position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(8,9,16,.86) 0%, rgba(8,9,16,.34) 34%,
+                            rgba(8,9,16,.52) 58%, rgba(8,9,16,.97) 88%);
+}
+
+#stage {
+  position: relative;
+  height: 100%;
+  display: flex; flex-direction: column;
+  max-width: 1120px; margin: 0 auto;
+  padding: 10px 16px 14px;
+  will-change: transform;
+}
+
+/* ---------- 震動 ---------- */
+@keyframes shake-s { 0%,100%{transform:translate(0,0)} 25%{transform:translate(-3px,2px)} 50%{transform:translate(3px,-2px)} 75%{transform:translate(-2px,-1px)} }
+@keyframes shake-m { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-6px,3px)} 40%{transform:translate(6px,-4px)} 60%{transform:translate(-5px,-2px)} 80%{transform:translate(4px,3px)} }
+@keyframes shake-l { 0%,100%{transform:translate(0,0)} 15%{transform:translate(-9px,5px)} 30%{transform:translate(9px,-6px)} 45%{transform:translate(-8px,-4px)} 60%{transform:translate(7px,5px)} 80%{transform:translate(-4px,-2px)} }
+#stage.sh-hit  { animation: shake-s 90ms ease-out; }
+#stage.sh-crit { animation: shake-m 140ms ease-out; }
+#stage.sh-kill { animation: shake-l 260ms ease-out; }
+
+/* =========================================================
+   頂列 HUD
+   ========================================================= */
+.hud { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+
+.side { display: flex; align-items: center; gap: 9px; }
+.side.right { flex-direction: row-reverse; }
+
+/* 圓形頭像，外面一圈該方的顏色 */
+.face {
+  flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%;
+  overflow: hidden; position: relative;
+  box-shadow: 0 0 0 2px rgba(var(--c-rgb), .95), 0 0 14px rgba(var(--c-rgb), .55);
+}
+.face img { width: 100%; height: 100%; object-fit: cover; object-position: center 16%; }
+.side.left  { --c-rgb: var(--hero-rgb); }
+.side.right { --c-rgb: var(--foe-rgb); }
+
+.hpwrap { flex: 1 1 auto; min-width: 0; }
+.hpwrap .nm {
+  font-size: 12px; font-weight: 700; color: var(--txt-hi);
+  letter-spacing: .04em; margin-bottom: 3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.side.right .hpwrap { text-align: right; }
+
+/* 斜切的梯形血條 */
+.hp {
+  position: relative; height: 17px;
+  background: rgba(0,0,0,.6);
+  box-shadow: inset 0 0 0 1px var(--line);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  overflow: hidden;
+}
+.side.right .hp { clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 100%, 8px 100%); }
+.hp i { position: absolute; inset: 0 auto 0 0; display: block; height: 100%; }
+.side.right .hp i { inset: 0 0 0 auto; }
+/* 延遲的白影 —— 血條直接跳到新位置的話，傷害大小是感覺不出來的 */
+.hp .ghost { background: rgba(255,255,255,.5); transition: width 620ms cubic-bezier(.2,.7,.3,1) 160ms; }
+.hp .fill  { transition: width 110ms linear; }
+.side.left  .hp .fill { background: linear-gradient(90deg, #1f9d57, var(--hp-self)); }
+.side.right .hp .fill { background: linear-gradient(270deg, #a81b26, var(--red-hi)); }
+.hp .num {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: #fff;
+  text-shadow: 0 1px 3px rgba(0,0,0,.9); letter-spacing: .04em;
+}
+
+.vs {
+  font-family: var(--mono); font-weight: 800; font-size: 15px;
+  color: var(--crit); letter-spacing: .1em;
+  text-shadow: 0 0 14px rgba(255,210,63,.6);
+  padding: 0 2px;
+}
+
+.topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 7px;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; color: var(--txt-dim);
+}
+.topbar a { color: var(--txt-dim); text-decoration: none; }
+.topbar a:hover { color: var(--txt-hi); }
+.topbar .skill { color: var(--hero); }
+
+/* =========================================================
+   中段：兩個立繪 ＋ COMBO
+   ========================================================= */
+.field {
+  position: relative; flex: 1 1 auto; min-height: 0;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch;
+}
+
+/* 這裡一定要 stretch 不能 end。end 會讓格子高度變成內容高度，
+ * 立繪的 height:100% 就沒有依據可算，會撐成原圖大小壓到題目框上。 */
+.fighter { margin: 0; position: relative; height: 100%; min-height: 0;
+           display: flex; align-items: flex-end; }
+.fighter img {
+  width: 100%; height: 100%;
+  /* 戰鬥姿勢圖是去背 PNG/WebP，本來就沒有背景要藏。
+   * 所以 contain 讓整張人都在框裡（cover 會為了填滿而裁掉頭），
+   * 輪廓交給 drop-shadow，不要再加羽化遮罩 —— 遮罩會把臉削掉一半。 */
+  object-fit: contain; object-position: center bottom;
+  will-change: transform, filter;
+  filter: drop-shadow(0 6px 22px rgba(2, 10, 26, .75));
+}
+
+/* 腳下的影子。去背立繪本身沒有接地點，
+ * 沒有影子的話人會像浮在空中。 */
+.fighter::after {
+  content: ''; position: absolute; left: 50%; bottom: 2%;
+  width: 52%; height: 26px; transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(0,0,0,.6), rgba(0,0,0,0) 70%);
+  pointer-events: none;
+}
+.fighter.me { justify-content: flex-start; }
+.fighter.foe { justify-content: flex-end; }
+.fighter.foe img { transform: scaleX(-1); }   /* 讓敵方面向我方 */
+
+/* 被打到：整個變白再彈回來。比傷害數字更能傳達「打中了」。 */
+@keyframes f-hit { 0%{filter:brightness(1)} 8%{filter:brightness(9) saturate(0)} 100%{filter:brightness(1)} }
+@keyframes f-knock-r { 0%{transform:scaleX(-1) translateX(0)} 25%{transform:scaleX(-1) translateX(-14px)} 100%{transform:scaleX(-1) translateX(0)} }
+@keyframes f-knock-l { 0%{transform:translateX(0)} 25%{transform:translateX(-12px)} 100%{transform:translateX(0)} }
+.fighter.foe.hit img { animation: f-hit 220ms ease-out, f-knock-r 220ms ease-out; }
+.fighter.me.hit img  { animation: f-hit 220ms ease-out, f-knock-l 220ms ease-out; }
+
+/* 出手：往前衝一下 */
+@keyframes f-lunge { 0%{transform:translateX(0)} 30%{transform:translateX(26px)} 100%{transform:translateX(0)} }
+.fighter.me.act img { animation: f-lunge 260ms cubic-bezier(.3,.9,.4,1); }
+
+/* 倒下。
+ * 本來是淡出到透明，但現在倒地有一張專屬的去背圖 —— 淡掉就等於沒看到。
+ * 改成先過曝一下再沉下去、留在畫面上。不分敵我，被打倒的那一方都走這條。 */
+@keyframes f-die {
+  0% { filter: brightness(2.4) saturate(.3); }
+  100% { filter: grayscale(.6) brightness(.62) drop-shadow(0 6px 22px rgba(2, 10, 26, .8)); opacity: .8; }
+}
+.fighter.die img { animation: f-die 620ms ease-out forwards; }
+.fighter.die .aura { opacity: 0; transition: opacity 320ms; }
+
+/* 勝利。
+ * 換成勝利姿勢的那一瞬間要有一道光打上來，不然看起來只是圖跳掉。
+ * 光效留在身上（forwards），結算卡片蓋上來之前都還亮著。 */
+@keyframes f-cheer {
+  0% { transform: scale(.96); filter: brightness(1.8) saturate(1.2); }
+  55% { transform: scale(1.04); }
+  100% { transform: none; filter: brightness(1.12) drop-shadow(0 0 26px rgba(var(--hero-rgb), .55)); }
+}
+.fighter.cheer img { animation: f-cheer 560ms cubic-bezier(.2,.8,.3,1) forwards; }
+.fighter.cheer .aura { opacity: 1; }
+
+/* COMBO 大字，置中偏上 */
+#combo {
+  align-self: center; text-align: center; pointer-events: none;
+  opacity: 0; transition: opacity 160ms; padding: 0 12px;
+}
+#combo.on { opacity: 1; }
+#combo .n {
+  display: block; font-family: var(--mono); font-weight: 800;
+  font-size: clamp(38px, 8vw, 72px); line-height: .88;
+  color: var(--crit);
+  text-shadow: 0 0 26px rgba(255,210,63,.75), 0 4px 16px rgba(0,0,0,.8);
+}
+#combo .t { font-family: var(--mono); font-size: 11px; letter-spacing: .3em; color: #fff; opacity: .8; }
+@keyframes combo-pop { 0%{transform:scale(1)} 35%{transform:scale(1.4)} 100%{transform:scale(1)} }
+#combo.pop .n { animation: combo-pop 240ms ease-out; }
+
+/* ---------- 飄出來的傷害數字 ---------- */
+#floats { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.fx { position: absolute; font-family: var(--mono); font-weight: 800; white-space: nowrap;
+      text-shadow: 0 2px 10px rgba(0,0,0,.9); will-change: transform, opacity; }
+@keyframes fx-up {
+  0%   { transform: translate(-50%, 0) scale(.6); opacity: 0; }
+  14%  { transform: translate(-50%, -16px) scale(1.2); opacity: 1; }
+  30%  { transform: translate(-50%, -24px) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -78px) scale(.9); opacity: 0; }
+}
+.fx.dmg  { font-size: 34px; color: #fff; animation: fx-up 780ms ease-out forwards; }
+@keyframes fx-crit {
+  0%   { transform: translate(-50%, 0) scale(.3) rotate(-7deg); opacity: 0; }
+  12%  { transform: translate(-50%, -12px) scale(1.75) rotate(2deg); opacity: 1; }
+  26%  { transform: translate(-50%, -22px) scale(1.15) rotate(0); opacity: 1; }
+  100% { transform: translate(-50%, -92px) scale(1); opacity: 0; }
+}
+.fx.crit { font-size: 52px; color: var(--crit);
+  text-shadow: 0 0 26px rgba(255,210,63,.85), 0 2px 10px rgba(0,0,0,.9);
+  animation: fx-crit 900ms ease-out forwards; }
+.fx.miss { font-size: 26px; color: var(--red-hi); animation: fx-up 720ms ease-out forwards; }
+
+/* =========================================================
+   下段：題目與選項
+   ========================================================= */
+.qzone { flex: 0 0 auto; margin-top: 8px; }
+
+/* 分類標籤，置中掛在題目框上緣 */
+.qtag {
+  display: block; width: fit-content; margin: 0 auto -1px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .16em;
+  color: #fff; padding: 5px 16px;
+  background: linear-gradient(180deg, rgba(var(--hero-rgb), .9), rgba(var(--hero-rgb), .55));
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 100%, 0 100%);
+}
+
+.qbox {
+  position: relative; padding: 13px 18px;
+  background: rgba(8, 10, 18, .82);
+  box-shadow: inset 0 0 0 1px rgba(var(--hero-rgb), .42);
+  clip-path: var(--cut);
+  backdrop-filter: blur(3px);
+}
+/* 情境前言（素養題的新聞、實驗題的步驟）。
+ * 刻意跟題幹長得不一樣：靠左、字小一點、暗一階、左邊一條線。
+ * 兩段都置中同樣大小的話，學生會找不到「問句」在哪裡，
+ * 會考的素養題就是輸在這一關 —— 不是不會，是沒讀出重點。 */
+.qctx {
+  font-size: 13.5px; line-height: 1.85; color: var(--txt-dim); text-align: left;
+  padding: 2px 0 10px 12px; margin-bottom: 10px;
+  border-left: 2px solid rgba(var(--hero-rgb), .55);
+  border-bottom: 1px solid rgba(255, 255, 255, .07);
+}
+.qctx b { color: rgba(var(--hero-rgb), 1); }
+
+.qtext { font-size: 15.5px; line-height: 1.65; color: var(--txt-hi); text-align: center; }
+.qtext b { color: var(--crit); }
+
+/* 題型徽章。素養題與實驗題要讓學生一眼認出來 ——
+ * 這兩種就是會考的主菜，看到它要知道「這題不是背的，是想的」。 */
+.qzone[data-kind="ctx"] .qtag::before { content: '素養 '; opacity: .72; }
+.qzone[data-kind="exp"] .qtag::before { content: '實驗 '; opacity: .72; }
+
+/* 計時線。不做倒數數字 —— 數字會讓人盯著數字，
+ * 線只會讓人感覺到「要來不及了」。 */
+.timer { height: 3px; background: rgba(255,255,255,.1); margin-top: 7px; overflow: hidden; }
+.timer i { display: block; height: 100%; background: var(--hero); }
+.timer.warn i { background: var(--red); }
+
+/* ---------- 選項 A/B/C/D ---------- */
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
+/* 理化是數字，兩欄剛好；生物地科是整句敘述，擠成兩欄會各自折成三行，
+ * 四個選項高度還參差不齊。長選項改一欄一個。 */
+.opts.long { grid-template-columns: 1fr; }
+
+.opt {
+  position: relative; display: flex; align-items: center; gap: 11px;
+  appearance: none; border: 0; background: transparent;
+  font: inherit; font-size: 15px; font-weight: 500; color: var(--txt-hi);
+  padding: 11px 14px 11px 11px; cursor: pointer; text-align: left;
+  isolation: isolate;
+  transition: transform 80ms ease, filter 140ms ease;
+}
+.opt::before {            /* 邊框層 */
+  content: ''; position: absolute; inset: 0; z-index: -2;
+  background: linear-gradient(180deg, rgba(var(--hero-rgb), .85), rgba(var(--hero-rgb), .35));
+  clip-path: var(--cut);
+  transition: background 160ms ease;
+}
+.opt::after {             /* 內底層 */
+  content: ''; position: absolute; inset: 1.5px; z-index: -1;
+  background: linear-gradient(180deg, rgba(26,30,44,.94), rgba(10,12,20,.94));
+  clip-path: var(--cut-in);
+  transition: background 160ms ease;
+}
+.opt .k {
+  flex: 0 0 auto; width: 26px; height: 26px; display: grid; place-items: center;
+  font-family: var(--mono); font-weight: 800; font-size: 13px; color: #fff;
+  background: rgba(var(--hero-rgb), .9);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  transition: background 160ms ease;
+}
+.opt .v { flex: 1 1 auto; min-width: 0; }
+
+.opt:hover:not(:disabled) { filter: drop-shadow(0 0 12px rgba(var(--hero-rgb), .45)); }
+.opt:hover:not(:disabled)::after { background: linear-gradient(180deg, rgba(var(--hero-rgb), .25), rgba(10,12,20,.94)); }
+.opt:active:not(:disabled) { transform: scale(.98) translateY(1px); }
+.opt:disabled { cursor: default; }
+.opt:focus-visible { outline: 2px solid var(--crit); outline-offset: 3px; }
+
+.opt.ok::before { background: linear-gradient(180deg, #7bf0a9, #1f9d57); }
+.opt.ok::after  { background: rgba(74, 222, 128, .24); }
+.opt.ok .k { background: #1f9d57; }
+.opt.ng::before { background: linear-gradient(180deg, var(--red-hi), #8f1620); }
+.opt.ng::after  { background: rgba(230, 57, 70, .26); }
+.opt.ng .k { background: #8f1620; }
+.opt.dim { opacity: .3; }
+
+/* ---------- 解說 ---------- */
+.why {
+  margin-top: 7px; font-size: 12.5px; line-height: 1.6; color: var(--txt-dim);
+  min-height: 1px; text-align: center;
+}
+.why .mis { color: var(--red-hi); font-weight: 700; display: block; }
+
+/* =========================================================
+   通用按鈕（結算、選擇頁共用）
+   ========================================================= */
+.btn {
+  position: relative; appearance: none; border: 0; background: transparent;
+  font: inherit; font-size: 15px; font-weight: 600; color: var(--txt-hi);
+  padding: 14px 20px; cursor: pointer; isolation: isolate;
+  letter-spacing: .04em; text-decoration: none; display: inline-block; text-align: center;
+  transition: transform 80ms ease, filter 140ms ease;
+}
+.btn::before {
+  content: ''; position: absolute; inset: 0; z-index: -2;
+  background: linear-gradient(180deg, rgba(var(--hero-rgb), .95), rgba(var(--hero-rgb), .45));
+  clip-path: var(--cut);
+}
+.btn::after {
+  content: ''; position: absolute; inset: 1.5px; z-index: -1;
+  background: linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.02) 45%, rgba(0,0,0,.35)), var(--bg-2);
+  clip-path: var(--cut-in);
+  transition: background 140ms ease;
+}
+.btn:hover:not(:disabled) { filter: drop-shadow(0 0 12px rgba(var(--hero-rgb), .5)); }
+.btn:hover:not(:disabled)::after {
+  background: linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.04) 45%, rgba(0,0,0,.3)),
+              rgba(var(--hero-rgb), .16), var(--bg-2);
+}
+.btn:active:not(:disabled) { transform: scale(.97) translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--crit); outline-offset: 3px; }
+
+/* 主行動鈕用品牌紅＋金，不跟著英雄色走 ——
+ * 「再打一場」要在任何配色下都一樣顯眼。 */
+.btn-go::before { background: linear-gradient(180deg, var(--gold), var(--red)); }
+.btn-go::after  { background: linear-gradient(180deg, #ff6b76, var(--red) 55%, #b3202c); }
+.btn-go:hover:not(:disabled) { filter: drop-shadow(0 0 16px rgba(230,57,70,.6)); }
+.btn-go:hover:not(:disabled)::after { background: linear-gradient(180deg, #ff8189, var(--red-hi) 55%, #c82430); }
+
+.btn-ghost::before { background: var(--line); }
+.btn-ghost::after { background: rgba(255,255,255,.04); }
+.btn-lg { font-size: 17px; padding: 16px 26px; }
+
+/* =========================================================
+   結算
+   ========================================================= */
+#result { position: fixed; inset: 0; background: rgba(6,7,12,.94);
+          display: none; place-items: center; padding: 20px; z-index: 50; overflow: auto; }
+#result.on { display: grid; }
+.card {
+  width: 100%; max-width: 430px; padding: 26px; text-align: center;
+  position: relative; background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+}
+@keyframes grade-in { 0%{transform:scale(2.6);opacity:0;filter:blur(8px)} 60%{transform:scale(.92);opacity:1;filter:blur(0)} 100%{transform:scale(1)} }
+@keyframes banner-in { 0%{transform:translateY(-14px);opacity:0} 100%{transform:none;opacity:1} }
+
+/* 勝敗橫幅。橫幅本身就寫著 VICTORY／DEFEAT，
+ * 所以它要比評級先進場、也要比評級小聲 —— 主角是下面那顆評級。 */
+.banner { display: block; width: 100%; max-width: 330px; margin: -6px auto 2px;
+          animation: banner-in 320ms ease-out both; }
+
+/* 評級徽章。從天而降砸在卡片上 ——
+ * 這一下是整場戰鬥的收尾，不能只是淡入。 */
+.gradepic { display: block; width: 132px; height: 132px; object-fit: contain; margin: 2px auto 0;
+            filter: drop-shadow(0 6px 22px rgba(0,0,0,.6)); }
+.gradepic.in { animation: grade-in 480ms cubic-bezier(.2,.8,.3,1) both; }
+
+/* MVP 壓在評級右上角，像貼紙一樣。
+ * 排在流程裡會把卡片撐長，而它不是每場都有 —— 有無之間版面不該跳動。 */
+.mvp { position: absolute; top: 12px; right: 10px; width: 108px;
+       filter: drop-shadow(0 0 14px rgba(255,210,63,.45)); pointer-events: none; }
+.mvp[hidden] { display: none; }
+
+/* .btn 的 display 會蓋掉瀏覽器預設的 [hidden]，
+ * 所以藏不住 —— 這條是讓 hidden 這個屬性真的管用。 */
+.btn[hidden] { display: none; }
+
+.verdict { font-size: 12.5px; letter-spacing: .06em; color: var(--txt-dim); margin-top: 6px; }
+
+.stats { margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+         background: var(--line); box-shadow: 0 0 0 1px var(--line); }
+.stats div { background: var(--bg-2); padding: 11px 8px; }
+.stats .k { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; color: var(--txt-dim); }
+.stats .v { font-family: var(--mono); font-size: 21px; color: var(--txt-hi); margin-top: 2px; }
+
+.mislist { margin-top: 18px; text-align: left; }
+.mislist h4 { margin: 0 0 6px; font-size: 11px; font-family: var(--mono); letter-spacing: .18em; color: var(--txt-dim); }
+.mislist ul { margin: 0; padding-left: 18px; }
+.mislist li { font-size: 13px; color: var(--red-hi); line-height: 1.6; }
+
+/* =========================================================
+   窄螢幕
+   手機直式時立繪會被壓到很窄，改成只留頭像與血條，
+   立繪縮到兩側當背景的一部分。
+   ========================================================= */
+@media (max-width: 760px) {
+  #stage { padding: 8px 10px 12px; }
+  .fighter img { opacity: .9; }
+  .qtext { font-size: 14.5px; }
+  .opt { font-size: 14px; padding: 10px 10px 10px 9px; }
+  .face { width: 38px; height: 38px; }
+}
+@media (max-width: 560px) {
+  .opts { grid-template-columns: 1fr; gap: 6px; }
+  .field { grid-template-columns: 1fr auto 1fr; }
+  #combo .n { font-size: 40px; }
+  .gradepic { width: 104px; height: 104px; }
+  .mvp { width: 84px; }
+}
+/* 手機橫放：寬度夠但高度很緊。選項改成一排四個，
+ * 省下來的那一列高度全部還給立繪 —— 立繪被壓扁的話，
+ * 這就不是對戰畫面，只是一張有兩個小人的題目卡。 */
+@media (max-height: 460px) and (orientation: landscape) {
+  #stage { padding: 6px 12px 8px; }
+  .hpwrap .nm { font-size: 11px; }
+  .face { width: 36px; height: 36px; }
+  .qtext { font-size: 14px; }
+  .qbox { padding: 8px 14px; }
+  .opts { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .opt { font-size: 13px; padding: 8px 9px 8px 8px; gap: 8px; }
+  .opt .k { width: 22px; height: 22px; font-size: 12px; }
+  .why { font-size: 11.5px; margin-top: 5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #stage.sh-hit, #stage.sh-crit, #stage.sh-kill,
+  .fighter.hit img, .fighter.me.act img, #combo.pop .n,
+  .gradepic.in, .banner { animation: none; }
+  .fx { animation-duration: 400ms !important; }
+}

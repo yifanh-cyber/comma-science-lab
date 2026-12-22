@@ -1,0 +1,118 @@
+/* =========================================================
+   逗點 AI 自然科學競技場 — 科學路網
+   COMMA SCIENCE ARENA / network
+
+   這一頁只有一張 SVG。
+   難的不是畫線，是讓「已通車」和「還沒去」在一公尺外就分得出來 ——
+   所以亮起來的路段比暗的粗、比暗的亮，而且會發光。
+   ========================================================= */
+
+body.metro {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: var(--sans);
+  min-height: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.mwrap { width: 100%; max-width: 1240px; padding: 16px 18px 28px; }
+
+.mhead { display: flex; align-items: center; gap: 12px; }
+.mhead .mt { flex: 1; text-align: center; }
+.mhead .eyebrow {
+  margin: 0; font-family: var(--mono); font-size: 10px;
+  letter-spacing: .22em; color: var(--txt-dim);
+}
+.mhead h1 { margin: 3px 0 0; font-size: 21px; letter-spacing: .04em; color: var(--txt-hi); }
+
+/* 捷運圖是攤開來看的東西。
+ * 硬壓進手機寬度，每一站的字都會疊在一起 ——
+ * 寧可讓它超出畫面、用手指推，那是看地圖本來就會做的動作。 */
+.board {
+  margin-top: 14px; padding: 10px 0;
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  clip-path: var(--cut);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.board svg { display: block; width: 100%; min-width: 1080px; height: auto; }
+
+/* ---------- 路線 ---------- */
+.rail { stroke-width: 7; stroke-linecap: round; opacity: .22; }
+/* 通車的路段。粗一點、亮一點，並且發光。 */
+.rail.lit { stroke-width: 9; opacity: 1; filter: drop-shadow(0 0 7px currentColor); }
+
+.lbadge text {
+  font-family: var(--sans); font-size: 15px; font-weight: 700;
+  fill: #0b0c14; letter-spacing: .04em;
+}
+
+/* ---------- 站點 ---------- */
+.stn { cursor: pointer; }
+.stn .hit { fill: transparent; }
+.stn .dot {
+  fill: #0b0c14; stroke-width: 4;
+  transition: transform 160ms ease, filter 160ms ease;
+  transform-box: fill-box; transform-origin: center;
+}
+/* 字級改了就要同步改 metro.js 的 FS ——
+ * 避讓是用估算的字寬算的，兩邊對不上就會擠在一起。 */
+.stn .lb {
+  font-family: var(--sans); font-size: 12px; letter-spacing: 0;
+  fill: var(--txt-dim); pointer-events: none;
+}
+
+/* 來過但沒過關：圈變紅。
+ * 「我在這一站卡住了」要用看的就知道，不用寫字。 */
+.stn.st-damaged .dot { stroke: var(--red-hi) !important; }
+.stn.st-damaged .lb { fill: var(--red-hi); }
+
+/* 已通車：整顆填滿該線的顏色，打一個勾。 */
+.stn.st-won .dot { fill: var(--c); filter: drop-shadow(0 0 8px var(--c)); }
+.stn.st-won .lb { fill: var(--txt-hi); font-weight: 600; }
+.stn .tick { fill: none; stroke: #0b0c14; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+.stn:hover .dot, .stn:focus-visible .dot {
+  transform: scale(1.5); filter: drop-shadow(0 0 10px var(--c));
+}
+.stn:hover .lb, .stn:focus-visible .lb { fill: var(--txt-hi); }
+.stn:focus-visible { outline: none; }
+
+/* ---------- 中央轉運站 ---------- */
+.hub-o { fill: none; stroke: var(--crit); stroke-width: 4; }
+.hub-i { fill: rgba(255, 210, 63, .14); stroke: var(--crit); stroke-width: 2; }
+.hub-e { font-size: 24px; }
+.hub-l { font-size: 14px; font-weight: 700; fill: var(--crit); }
+.hub.st-won .hub-i { fill: rgba(255, 210, 63, .55); }
+.hub:not(.locked) { cursor: pointer; }
+.hub:not(.locked) .hub-o { filter: drop-shadow(0 0 10px rgba(255, 210, 63, .8)); }
+.hub.locked .hub-o, .hub.locked .hub-i { stroke: rgba(255, 255, 255, .24); }
+.hub.locked .hub-i { fill: rgba(255, 255, 255, .05); }
+.hub.locked .hub-l { fill: var(--txt-dim); }
+
+/* ---------- 說明與進度 ---------- */
+.mhint {
+  margin: 12px 0 0; text-align: center;
+  font-size: 12.5px; letter-spacing: .04em; color: var(--txt-dim);
+}
+.mhint b { color: var(--txt); font-weight: 600; }
+
+.legend { display: flex; gap: 10px; margin-top: 12px; }
+.lg {
+  flex: 1; display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+  background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line);
+  clip-path: var(--cut-in);
+  border-left: 3px solid var(--c);
+}
+.lg .i { font-size: 16px; }
+.lg .n { flex: 1; font-size: 13.5px; color: var(--txt); }
+.lg .p { font-family: var(--mono); font-size: 13px; color: var(--c); }
+
+@media (max-width: 760px) {
+  .mhead h1 { font-size: 17px; }
+}
+@media (max-width: 620px) {
+  .legend { flex-direction: column; gap: 6px; }
+}

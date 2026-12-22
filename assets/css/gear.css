@@ -1,0 +1,488 @@
+/* =========================================================
+   逗點 AI 自然科學競技場 — 裝備稀有度外觀
+   COMMA SCIENCE ARENA / gear skin
+
+   R → SR → SSR → UR，一階比一階炫。
+   每一階加的東西都是「疊上去」而不是「換掉」，
+   玩家回頭看才認得出自己走了多遠：
+
+     R    什麼都沒有。乾淨。
+     SR   背後開始發光，光會呼吸。
+     SSR  再加兩圈反向轉環、六顆上升粒子。
+     UR   再加第三圈、鍍金輪廓、斜向掃光。
+
+   戰鬥畫面跟工坊共用這一支，升級完的樣子跟實戰完全一致 ——
+   工坊看到的比戰場上好看，是最掃興的那種設計。
+   ========================================================= */
+
+[data-tier="R"]   { --t: #7c8aa6; --t-rgb: 124, 138, 166; }
+[data-tier="SR"]  { --t: #5ea0ff; --t-rgb: 94, 160, 255; }
+[data-tier="SSR"] { --t: #a855f7; --t-rgb: 168, 85, 247; }
+[data-tier="UR"]  { --t: #ffb347; --t-rgb: 255, 179, 71; }
+
+/* ---------- 稀有度徽章 ---------- */
+.rtag {
+  display: inline-block; vertical-align: middle;
+  font-family: var(--mono); font-weight: 800; font-size: 10px; letter-spacing: .1em;
+  padding: 2px 7px; margin-left: 6px; color: #fff;
+  background: linear-gradient(180deg, rgba(var(--t-rgb), .95), rgba(var(--t-rgb), .5));
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+  text-shadow: 0 1px 2px rgba(0,0,0,.6);
+}
+.rtag.UR {
+  background: linear-gradient(100deg, #ffd98a, #ffb347 35%, #ff8a3d 60%, #ffe6a8);
+  background-size: 220% 100%;
+  animation: rtag-holo 2.6s linear infinite;
+  color: #3a2200;
+  text-shadow: none;
+}
+@keyframes rtag-holo { to { background-position: 220% 0; } }
+
+/* =========================================================
+   戰鬥畫面：英雄身後的裝備光效
+   ========================================================= */
+.fighter img { position: relative; z-index: 1; }
+
+.aura {
+  position: absolute; left: 50%; bottom: 3%;
+  width: 96%; height: 78%;
+  transform: translateX(-50%);
+  pointer-events: none; z-index: 0; opacity: 0;
+}
+
+/* ---------- SR 起：背後的呼吸光 ---------- */
+@keyframes aura-breathe {
+  0%, 100% { opacity: .55; transform: translateX(-50%) scale(.94); }
+  50%      { opacity: .95; transform: translateX(-50%) scale(1.04); }
+}
+.fighter[data-tier="SR"] .aura,
+.fighter[data-tier="SSR"] .aura,
+.fighter[data-tier="UR"] .aura {
+  opacity: 1;
+  background: radial-gradient(ellipse at 50% 58%,
+              rgba(var(--t-rgb), .55) 0%, rgba(var(--t-rgb), .22) 38%,
+              rgba(var(--t-rgb), 0) 70%);
+  animation: aura-breathe 2.8s ease-in-out infinite;
+}
+.fighter[data-tier="UR"] .aura {
+  background: radial-gradient(ellipse at 50% 58%,
+              rgba(var(--t-rgb), .75) 0%, rgba(var(--t-rgb), .32) 40%,
+              rgba(var(--t-rgb), 0) 72%);
+}
+
+/* ---------- SSR 起：反向轉環 ----------
+ * 兩圈轉速不同、方向相反。同速同向會看起來像一張靜止的圖。 */
+.aura::before, .aura::after { content: ''; position: absolute; inset: 0; opacity: 0; }
+@keyframes ring-cw  { to { transform: rotate(360deg); } }
+@keyframes ring-ccw { to { transform: rotate(-360deg); } }
+
+.fighter[data-tier="SSR"] .aura::before,
+.fighter[data-tier="UR"]  .aura::before {
+  opacity: .85;
+  left: 8%; right: 8%; top: 14%; bottom: 6%;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: conic-gradient(from 0deg,
+              rgba(var(--t-rgb), 0) 0deg, rgba(var(--t-rgb), .9) 90deg,
+              rgba(var(--t-rgb), 0) 180deg, rgba(var(--t-rgb), .6) 300deg,
+              rgba(var(--t-rgb), 0) 360deg) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: ring-cw 7s linear infinite;
+}
+.fighter[data-tier="SSR"] .aura::after,
+.fighter[data-tier="UR"]  .aura::after {
+  opacity: .6;
+  left: 18%; right: 18%; top: 26%; bottom: 14%;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  background: conic-gradient(from 180deg,
+              rgba(var(--t-rgb), 0) 0deg, rgba(var(--t-rgb), .8) 120deg,
+              rgba(var(--t-rgb), 0) 240deg, rgba(var(--t-rgb), 0) 360deg) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: ring-ccw 4.4s linear infinite;
+}
+/* UR 的第三圈最大最慢，負責把整個人框起來 */
+.fighter[data-tier="UR"] .aura {
+  box-shadow: inset 0 0 0 1px rgba(var(--t-rgb), .25);
+  border-radius: 50%;
+}
+
+/* ---------- SSR 起：上升粒子 ---------- */
+.aura i {
+  position: absolute; bottom: 4%; width: 3px; height: 3px; border-radius: 50%;
+  background: rgba(var(--t-rgb), .95);
+  box-shadow: 0 0 8px rgba(var(--t-rgb), .9);
+  opacity: 0;
+}
+@keyframes spark-rise {
+  0%   { transform: translateY(0) scale(.6); opacity: 0; }
+  18%  { opacity: 1; }
+  100% { transform: translateY(-150px) scale(1.1); opacity: 0; }
+}
+.fighter[data-tier="SSR"] .aura i,
+.fighter[data-tier="UR"]  .aura i { animation: spark-rise 2.6s ease-out infinite; }
+.aura i:nth-child(1) { left: 16%; animation-delay: 0s;    }
+.aura i:nth-child(2) { left: 31%; animation-delay: .45s;  }
+.aura i:nth-child(3) { left: 46%; animation-delay: .9s;   }
+.aura i:nth-child(4) { left: 61%; animation-delay: 1.35s; }
+.aura i:nth-child(5) { left: 76%; animation-delay: 1.8s;  }
+.aura i:nth-child(6) { left: 89%; animation-delay: 2.2s;  }
+.fighter[data-tier="UR"] .aura i { width: 4px; height: 4px; }
+
+/* ---------- UR：鍍金輪廓 ＋ 斜向掃光 ---------- */
+.fighter[data-tier="UR"] img {
+  filter: drop-shadow(0 0 10px rgba(255, 179, 71, .55))
+          drop-shadow(0 0 26px rgba(255, 140, 40, .3));
+}
+.sweep-gold {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  opacity: 0; overflow: hidden;
+}
+.fighter[data-tier="UR"] .sweep-gold { opacity: 1; }
+.fighter[data-tier="UR"] .sweep-gold::before {
+  content: ''; position: absolute; top: -30%; bottom: -30%; width: 38%;
+  background: linear-gradient(100deg,
+              rgba(255,255,255,0), rgba(255, 234, 180, .42) 48%, rgba(255,255,255,0));
+  transform: skewX(-18deg);
+  animation: sweep-gold 3.4s cubic-bezier(.5,0,.5,1) infinite;
+}
+@keyframes sweep-gold {
+  0%   { left: -45%; }
+  55%  { left: 115%; }
+  100% { left: 115%; }
+}
+
+/* ---------- 結算畫面的結晶入帳 ---------- */
+.loot {
+  margin-top: 16px; padding: 11px 14px; display: flex; align-items: center;
+  gap: 7px; flex-wrap: wrap; justify-content: center;
+  font-size: 13px; color: var(--txt);
+  background: rgba(255, 210, 63, .07);
+  box-shadow: inset 0 0 0 1px rgba(255, 210, 63, .3);
+  clip-path: var(--cut);
+}
+/* 科學結晶。用畫好的圖，不用 clip-path 切假寶石 ——
+ * 這顆東西是整個經濟系統的單位，出現在結算、錢包、強化成本三個地方，
+ * 長得像「隨便一個紫色方塊」的話，賺它就沒有意義。
+ * 路徑相對於這支 CSS，不要搬到 var() 裡（var 代換後會變成相對 assets/css/）。 */
+.loot .gem, .purse .gem {
+  background: url('../img/ui/crystal.webp') center/contain no-repeat;
+  filter: drop-shadow(0 0 7px rgba(255, 179, 71, .55));
+}
+.loot .gem { width: 18px; height: 18px; }
+.loot b { font-family: var(--mono); font-size: 17px; color: var(--crit); }
+.loot .bal { color: var(--txt-dim); font-size: 12px; }
+.loot .hint { flex: 1 0 100%; text-align: center; font-size: 12px; color: var(--txt-dim); }
+.loot .hint.ok { color: var(--hp-self); }
+
+/* ---------- 收服的夥伴 ----------
+ * 掛在自己血條下面，小小一排。牠們不是裝飾 ——
+ * 上面那條血多出來的部分就是牠們給的。 */
+.pets { display: flex; gap: 3px; margin-top: 4px; }
+.pets img {
+  width: 26px; height: 26px; object-fit: contain;
+  filter: drop-shadow(0 0 5px rgba(var(--hero-rgb), .6));
+}
+
+/* ---------- 結算畫面的錯題魔獸 ---------- */
+.beastbox {
+  margin-top: 14px; padding: 11px 13px;
+  display: flex; align-items: center; gap: 13px; text-align: left;
+  background: rgba(255, 255, 255, .03);
+  box-shadow: inset 0 0 0 1px var(--line);
+  clip-path: var(--cut);
+}
+.beastbox[hidden] { display: none; }
+.beastbox img { width: 76px; height: 76px; object-fit: contain; flex: none; }
+.beastbox .t { flex: 1; min-width: 0; }
+.beastbox .k {
+  margin: 0; font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em;
+}
+.beastbox .n { margin: 3px 0 0; font-size: 17px; font-weight: 700; color: var(--txt-hi); }
+.beastbox .d { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--txt-dim); }
+
+/* 甦醒是壞消息、討伐成功是好消息，顏色要分得開 ——
+ * 同一個框講兩件相反的事，看久了就不會再看了。 */
+.beastbox.warn { background: rgba(230, 57, 70, .09); box-shadow: inset 0 0 0 1px rgba(255, 90, 103, .4); }
+.beastbox.warn .k { color: var(--red-hi); }
+.beastbox.warn img { filter: drop-shadow(0 0 10px rgba(255, 90, 103, .5)); }
+.beastbox.up { background: rgba(74, 222, 128, .08); box-shadow: inset 0 0 0 1px rgba(74, 222, 128, .38); }
+.beastbox.up .k { color: var(--hp-self); }
+.beastbox.up img { filter: drop-shadow(0 0 12px rgba(74, 222, 128, .55)); }
+.beastbox.down .k { color: var(--txt-dim); }
+
+@media (max-width: 560px) {
+  .beastbox { flex-wrap: wrap; }
+  .beastbox .btn { flex-basis: 100%; }
+}
+
+/* ---------- 結算畫面的紀念車票 ---------- */
+.tixget {
+  margin-top: 14px; padding: 12px 14px 14px;
+  background: rgba(255, 255, 255, .03);
+  box-shadow: inset 0 0 0 1px var(--line);
+  clip-path: var(--cut);
+}
+.tixget[hidden] { display: none; }
+.tixget .k {
+  margin: 0 0 9px; text-align: center;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .18em; color: var(--crit);
+}
+/* 票本身就是 canvas，寬度交給容器。
+ * 固定寬高會讓它在手機上被切掉右半邊，而右半邊正好是票號。 */
+.tixget .pic canvas { display: block; width: 100%; height: auto; }
+.tixget .act { display: flex; justify-content: center; gap: 8px; margin-top: 11px; }
+
+/* =========================================================
+   裝備工坊
+   ========================================================= */
+body.forge { overflow: auto; }
+
+.fwrap { position: relative; max-width: 1060px; margin: 0 auto; padding: 26px 20px 60px; }
+
+.fhead { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.fhead .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .24em; color: var(--txt-dim); margin: 0; }
+.fhead h1 { margin: 4px 0 0; font-size: 26px; color: var(--txt-hi); letter-spacing: .04em; }
+.fhead a.back { font-family: var(--mono); font-size: 11.5px; letter-spacing: .14em;
+                color: var(--txt-dim); text-decoration: none; }
+.fhead a.back:hover { color: var(--txt-hi); }
+
+/* 結晶存量。放在最顯眼的地方 ——
+ * 這是整個升級循環的唯一貨幣，看不到餘額就不會想去賺。 */
+.purse {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 16px; background: rgba(8,10,18,.8);
+  box-shadow: inset 0 0 0 1px rgba(255,210,63,.35);
+  clip-path: var(--cut);
+}
+.purse .gem { width: 22px; height: 22px; }
+.purse .n { font-family: var(--mono); font-weight: 800; font-size: 19px; color: var(--crit); }
+.purse .k { font-size: 11.5px; color: var(--txt-dim); }
+
+/* ---------- 左右：英雄清單 ＋ 裝備大卡 ---------- */
+.fgrid { display: grid; grid-template-columns: 190px 1fr; gap: 18px; margin-top: 22px; align-items: start; }
+
+.flist { display: flex; flex-direction: column; gap: 7px; }
+.frow {
+  position: relative; display: flex; align-items: center; gap: 10px;
+  padding: 9px 11px; cursor: pointer; isolation: isolate;
+  appearance: none; border: 0; background: transparent; font: inherit;
+  color: var(--txt); text-align: left; width: 100%;
+}
+.frow::before { content: ''; position: absolute; inset: 0; z-index: -2;
+                background: rgba(var(--t-rgb), .55); clip-path: var(--cut); }
+.frow::after  { content: ''; position: absolute; inset: 1.5px; z-index: -1;
+                background: rgba(14,16,26,.94); clip-path: var(--cut-in); }
+.frow:hover::after { background: rgba(var(--t-rgb), .16); }
+.frow.on::after { background: rgba(var(--t-rgb), .26); }
+.frow .pic { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; flex: 0 0 auto;
+             box-shadow: 0 0 0 2px rgba(var(--t-rgb), .9); }
+.frow .pic img { width: 100%; height: 100%; object-fit: cover; object-position: center 16%; }
+.frow .nm { font-size: 13.5px; color: var(--txt-hi); }
+.frow .tr { font-family: var(--mono); font-size: 10px; color: var(--t); letter-spacing: .08em; }
+
+/* ---------- 裝備大卡 ---------- */
+.fcard {
+  position: relative; padding: 0; overflow: hidden;
+  background: rgba(10,12,20,.86);
+  box-shadow: inset 0 0 0 1.5px rgba(var(--t-rgb), .6), 0 0 34px rgba(var(--t-rgb), .18);
+  clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+}
+
+/* 立繪展示區。戰鬥畫面上的光效原封不動搬過來。 */
+.fstage { position: relative; height: 340px; overflow: hidden;
+          background: radial-gradient(ellipse at 50% 72%, rgba(var(--t-rgb), .2), transparent 62%); }
+.fstage .fighter { position: absolute; inset: 0 36% 0 0; justify-content: center; }
+/* 跟戰鬥畫面同一個原則：去背圖用 contain ＋ drop-shadow。
+ * 羽化遮罩是給有背景的圖藏邊用的，套在去背圖上只會把臉削掉一半。 */
+.fstage .fighter img { height: 100%; width: 100%; object-fit: contain; object-position: center bottom;
+  filter: drop-shadow(0 6px 20px rgba(2, 10, 26, .7)); }
+
+/* 裝備浮在右側。它比立繪小，但有自己的光暈，視線會先掃到它 ——
+ * 這一頁強化的主角是武器，不是人。 */
+.fstage .gearpic {
+  position: absolute; right: 2%; top: 50%; width: 33%; max-height: 76%;
+  object-fit: contain; pointer-events: none;
+  filter: drop-shadow(0 0 20px rgba(var(--t-rgb), .55)) drop-shadow(0 10px 20px rgba(0, 0, 0, .55));
+  animation: gearFloat 4.5s ease-in-out infinite;
+}
+@keyframes gearFloat {
+  0%, 100% { transform: translateY(-50%); }
+  50% { transform: translateY(calc(-50% - 10px)); }
+}
+
+/* 大大的稀有度字樣壓在立繪後面 */
+.fstage .bigr {
+  position: absolute; top: 8px; left: 0; right: 0; text-align: center;
+  font-family: var(--mono); font-weight: 800; font-size: 86px; line-height: 1;
+  color: rgba(var(--t-rgb), .16); letter-spacing: .06em; pointer-events: none;
+}
+
+.fbody { padding: 18px 22px 22px; }
+.fslot { font-family: var(--mono); font-size: 10.5px; letter-spacing: .2em; color: var(--txt-dim); }
+.fname { margin: 4px 0 0; font-size: 23px; color: var(--txt-hi); letter-spacing: .03em; }
+.fflavor { margin: 9px 0 0; font-size: 13.5px; line-height: 1.75; color: var(--txt-dim); }
+
+.fstats { margin-top: 16px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px;
+          background: var(--line); box-shadow: 0 0 0 1px var(--line); }
+.fstats div { background: rgba(14,16,26,.9); padding: 10px 12px; }
+.fstats .k { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; color: var(--txt-dim); }
+.fstats .v { font-family: var(--mono); font-size: 18px; color: var(--t); margin-top: 2px; }
+.fstats .up { font-size: 11px; color: var(--hp-self); margin-left: 6px; }
+
+/* 進度條：R ● SR ● SSR ● UR */
+.ftrack { margin-top: 18px; display: flex; align-items: center; gap: 0; }
+.ftrack .node {
+  flex: 0 0 auto; font-family: var(--mono); font-size: 10px; font-weight: 800;
+  padding: 4px 9px; color: var(--txt-dim);
+  box-shadow: inset 0 0 0 1px var(--line);
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+.ftrack .node.done { color: #fff; box-shadow: none;
+  background: linear-gradient(180deg, rgba(var(--n-rgb), .95), rgba(var(--n-rgb), .5)); }
+.ftrack .node.now { outline: 2px solid var(--crit); outline-offset: 2px; }
+.ftrack .link { flex: 1 1 auto; height: 2px; background: var(--line); }
+.ftrack .link.done { background: rgba(var(--t-rgb), .8); }
+
+.fact { margin-top: 20px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.fcost { font-family: var(--mono); font-size: 12.5px; color: var(--txt-dim); }
+.fcost b { color: var(--crit); font-size: 15px; }
+.fcost.no b { color: var(--red-hi); }
+
+/* ---------- 升級演出 ----------
+ * 白爆 → 稀有度字樣砸下來 → 新裝備名浮出。
+ * 全長 1.5 秒。再長就變成在等動畫。 */
+#up {
+  position: fixed; inset: 0; z-index: 90; display: none;
+  place-items: center; background: rgba(4,5,10,.82);
+}
+#up.on { display: grid; }
+@keyframes up-flash { 0% { opacity: 0 } 6% { opacity: 1 } 100% { opacity: 0 } }
+#up .flash { position: absolute; inset: 0; background: #fff; animation: up-flash 620ms ease-out forwards; }
+
+@keyframes up-slam {
+  0%   { transform: scale(3.4) rotate(-6deg); opacity: 0; filter: blur(14px); }
+  45%  { transform: scale(.9) rotate(1deg);   opacity: 1; filter: blur(0); }
+  62%  { transform: scale(1.06) rotate(0);    opacity: 1; }
+  100% { transform: scale(1) rotate(0);       opacity: 1; }
+}
+#up .big {
+  position: relative; font-family: var(--mono); font-weight: 800; font-size: clamp(64px, 16vw, 148px);
+  line-height: 1; color: var(--t);
+  text-shadow: 0 0 50px rgba(var(--t-rgb), .8), 0 6px 24px rgba(0,0,0,.9);
+  animation: up-slam 760ms cubic-bezier(.2,.9,.3,1) both;
+}
+@keyframes up-rise { 0% { transform: translateY(16px); opacity: 0 } 100% { transform: translateY(0); opacity: 1 } }
+#up .sub { position: relative; margin-top: 14px; text-align: center;
+           animation: up-rise 420ms ease-out 560ms both; }
+#up .sub .n { font-size: 22px; color: var(--txt-hi); letter-spacing: .04em; }
+#up .sub .k { display: block; margin-top: 6px; font-family: var(--mono);
+              font-size: 11px; letter-spacing: .22em; color: var(--txt-dim); }
+
+/* 升級瞬間從中心射出的光束 */
+#up .rays { position: absolute; width: 2px; height: 46vh; transform-origin: 50% 100%;
+            background: linear-gradient(0deg, rgba(var(--t-rgb), .9), transparent); }
+@keyframes ray-out { 0% { opacity: 0; transform: rotate(var(--a)) scaleY(.2) } 30% { opacity: 1 } 100% { opacity: 0; transform: rotate(var(--a)) scaleY(1.4) } }
+
+@media (max-width: 760px) {
+  .fgrid { grid-template-columns: 1fr; }
+  .flist { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+  .frow { flex: 0 0 auto; width: auto; }
+  .frow .nm { white-space: nowrap; }
+  .fstage { height: 260px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aura, .aura::before, .aura::after, .aura i,
+  .sweep-gold::before, .rtag.UR, #up .big, #up .sub, #up .flash { animation: none; }
+  .aura { opacity: 1; }
+  .fstage .gearpic { animation: none; transform: translateY(-50%); }
+}
+
+/* =========================================================
+   知識卡 —— 作戰簡報（開打前）與戰後覆盤（結算後）
+   同一張卡出現兩次，所以樣式只有一份。
+   前面是提示、後面是統整，差別只在標題與那個「錯幾題」的小標。
+   ========================================================= */
+
+#brief {
+  position: fixed; inset: 0; z-index: 60;
+  display: grid; place-items: start center;
+  padding: 20px; overflow: auto;
+  background: rgba(6, 7, 12, .95);
+}
+#brief[hidden] { display: none; }
+#brief .card { max-width: 560px; text-align: left; }
+#brief .eyebrow {
+  margin: 0; font-family: var(--mono); font-size: 10px;
+  letter-spacing: .22em; color: var(--txt-dim);
+}
+#brief h3 { margin: 4px 0 0; font-size: 20px; letter-spacing: .04em; color: var(--txt-hi); }
+#brief .sub { margin: 7px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--txt-dim); }
+#brief #briefGo { width: 100%; margin-top: 18px; }
+
+/* 整條線隨機出題時只攤開範圍。給不了重點就別假裝給得了。 */
+.scope { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.scope span {
+  padding: 4px 9px; font-size: 12px; color: var(--txt);
+  background: var(--bg-3); box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.debrief { margin-top: 18px; text-align: left; }
+.debrief[hidden] { display: none; }
+.debrief .k {
+  margin: 0; font-family: var(--mono); font-size: 11px;
+  letter-spacing: .18em; color: var(--txt-dim);
+}
+.debrief .sub { margin: 5px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--txt-dim); }
+
+.notes { display: flex; flex-direction: column; gap: 10px; margin-top: 13px; }
+
+.note {
+  padding: 12px 14px 13px;
+  background: var(--bg-3);
+  box-shadow: inset 0 0 0 1px var(--line);
+  border-left: 3px solid var(--txt-dim);
+}
+/* 這一場失手的那幾張要一眼看出來 —— 覆盤的重點是「你哪裡漏了」。 */
+.note.bad { border-left-color: var(--red-hi); background: rgba(255, 90, 103, .07); }
+
+.note header { display: flex; align-items: baseline; gap: 8px; }
+.note h5 { margin: 0; font-size: 15px; letter-spacing: .03em; color: var(--txt-hi); }
+.note .tally {
+  margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--txt-dim);
+}
+.note.bad .tally { color: var(--red-hi); }
+
+.note ul { margin: 9px 0 0; padding-left: 17px; }
+.note li { font-size: 13px; line-height: 1.7; color: var(--txt); }
+
+.note table {
+  width: 100%; margin-top: 11px;
+  border-collapse: collapse; font-size: 12.5px;
+}
+.note th, .note td {
+  padding: 5px 8px; text-align: left; line-height: 1.5;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.note thead th {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em;
+  font-weight: 600; color: var(--txt-dim); background: rgba(255, 255, 255, .035);
+}
+.note tbody th { font-weight: 600; color: var(--txt-hi); background: rgba(255, 255, 255, .02); }
+.note tbody td { color: var(--txt); }
+
+.note .trap { margin: 11px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--txt-dim); }
+.note .trap b {
+  display: inline-block; margin-right: 7px; padding: 1px 7px;
+  font-size: 11px; font-weight: 600; color: #0b0c14; background: var(--red-hi);
+}
+
+@media (max-width: 560px) {
+  #brief .card { padding: 20px 16px; }
+  .note { padding: 11px 12px 12px; }
+  .note table { font-size: 11.5px; }
+  .note th, .note td { padding: 4px 6px; }
+}

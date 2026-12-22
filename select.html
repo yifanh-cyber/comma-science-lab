@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>選擇英雄 ｜ 逗點 AI 自然科學競技場</title>
+<meta name="theme-color" content="#0b0c14">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/css/arena.css">
+<link rel="stylesheet" href="assets/css/select.css">
+<link rel="stylesheet" href="assets/css/gear.css">
+</head>
+<body class="select">
+
+<div id="bg"></div>
+<div id="bg2"></div>
+<div id="scrim"></div>
+
+<div class="wrap">
+  <header class="head">
+    <p class="eyebrow">COMMA SCIENCE ARENA / HERO SELECT</p>
+    <h1>選擇你的英雄</h1>
+    <p>每個英雄專精一個科學領域，<strong>被動技能會真的改變戰鬥數值</strong>。挑一個合你打法的。</p>
+    <div class="headact">
+      <a class="btn btn-go" href="map.html">🗺 三路推塔</a>
+      <a class="btn btn-ghost" href="metro.html">🚇 科學路網</a>
+      <a class="btn btn-ghost" href="tickets.html">🎫 車票圖鑑</a>
+      <a class="btn btn-ghost" href="beast.html">👹 錯題魔獸</a>
+      <a class="btn btn-ghost" href="forge.html">⚒ 裝備工坊</a>
+    </div>
+  </header>
+
+  <div class="roster" id="roster"></div>
+</div>
+
+<!-- 轉場特效層 -->
+<div id="fxlayer"></div>
+
+<!-- 英雄介紹 -->
+<div id="detail">
+  <div class="dsheet">
+    <figure class="dpor" id="dPor">
+      <img id="dPorImg" alt="">
+    </figure>
+
+    <div class="dinfo" id="dInfo">
+      <p class="den" id="dEn">THUNDER</p>
+      <h2 class="dname" id="dName"></h2>
+      <div class="dtags" id="dTags"></div>
+
+      <p class="dquote" id="dQuote"></p>
+      <p class="ddesc" id="dDesc"></p>
+
+      <div class="dskill">
+        <div class="k">被動技能 / PASSIVE</div>
+        <div class="n" id="dSkillName"></div>
+        <div class="d" id="dSkillDesc"></div>
+      </div>
+
+      <p class="dfit" id="dFit"></p>
+
+      <div class="dstat" id="dStat"></div>
+
+      <div class="dact">
+        <button class="btn btn-go btn-lg" id="dGo" type="button">選定出戰 →</button>
+        <button class="btn btn-ghost" id="dBack" type="button">換一個</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/heroes.js"></script>
+<script src="assets/js/gear.js"></script>
+<script src="assets/js/select.js"></script>
+</body>
+</html>

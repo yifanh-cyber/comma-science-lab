@@ -1,0 +1,9 @@
+.DS_Store
+.playwright-mcp/
+
+# 原始素材。老闆自己畫的 PNG 原檔，830MB 以上 ——
+# 網站只需要轉好的 WebP，原檔留在本機就好。
+_ref/
+
+# 本機開發設定
+.claude/

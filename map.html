@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>三路推塔 ｜ 逗點 AI 自然科學競技場</title>
+<meta name="theme-color" content="#0b0c14">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/css/arena.css">
+<link rel="stylesheet" href="assets/css/map.css">
+</head>
+<body class="map">
+
+<div class="mapwrap">
+
+  <header class="maphead">
+    <a class="btn btn-ghost" href="select.html">◂ 換英雄</a>
+    <div class="mt">
+      <p class="eyebrow">COMMA SCIENCE ARENA / THREE LANES</p>
+      <h1>選一座塔，打下來</h1>
+    </div>
+    <a class="btn btn-ghost" href="metro.html">🚇 路網</a>
+    <a class="btn btn-ghost" href="tickets.html">🎫 車票</a>
+    <a class="btn btn-ghost" href="beast.html">👹 魔獸</a>
+    <a class="btn btn-ghost" href="forge.html">⚒ 工坊</a>
+  </header>
+
+  <!-- 地圖本體。塔、基地、BOSS 都用百分比定位疊在底圖上，
+       座標來自素材的 manifest，所以縮放時不會跑掉。 -->
+  <div class="board" id="board">
+    <img class="terrain" src="assets/img/map/lanes.webp" alt="三路推塔地圖">
+    <div class="pins" id="pins"></div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+</div>
+
+<script src="assets/js/heroes.js"></script>
+<script src="assets/js/gear.js"></script>
+<script src="assets/js/map.js"></script>
+</body>
+</html>

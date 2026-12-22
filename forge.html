@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-hero="thunder">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>裝備工坊 ｜ 逗點 AI 自然科學競技場</title>
+<meta name="theme-color" content="#0b0c14">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/css/arena.css">
+<link rel="stylesheet" href="assets/css/gear.css">
+</head>
+<body class="forge">
+
+<div id="scene"></div>
+
+<div class="fwrap">
+
+  <header class="fhead">
+    <div>
+      <p class="eyebrow">COMMA SCIENCE ARENA / FORGE</p>
+      <h1>裝備工坊</h1>
+    </div>
+    <div class="purse">
+      <span class="gem"></span>
+      <span class="n" id="cry">0</span>
+      <span class="k">科學結晶</span>
+    </div>
+    <a class="back" href="select.html">◂ 回英雄選擇</a>
+  </header>
+
+  <div class="fgrid">
+    <div class="flist" id="flist"></div>
+
+    <section class="fcard" id="fcard">
+      <div class="fstage">
+        <div class="bigr" id="bigR">R</div>
+        <figure class="fighter" id="fFig">
+          <div class="aura"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <img id="fImg" alt="">
+          <div class="sweep-gold"></div>
+        </figure>
+        <!-- 裝備本體。英雄立繪會跟著階級換圖，但那是「穿上去的樣子」，
+             這裡要單獨看到武器長什麼樣 —— 強化的主角是它。 -->
+        <img class="gearpic" id="fGear" alt="">
+      </div>
+
+      <div class="fbody">
+        <div class="fslot" id="fSlot">GAUNTLET ／ 拳套</div>
+        <h2 class="fname" id="fName">導電拳套<span class="rtag" id="fTag">R</span></h2>
+        <p class="fflavor" id="fFlavor"></p>
+
+        <div class="fstats">
+          <div><div class="k">傷害加成</div><div class="v" id="fAtk">+0%</div></div>
+          <div><div class="k">暴擊率加成</div><div class="v" id="fCrit">+0%</div></div>
+        </div>
+
+        <div class="ftrack" id="fTrack"></div>
+
+        <div class="fact">
+          <button class="btn btn-go btn-lg" id="fUp" type="button">強化到 SR</button>
+          <span class="fcost" id="fCost">需要 <b>120</b> 科學結晶</span>
+          <a class="btn btn-ghost" href="battle.html" id="fGo">帶它出戰 →</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 升級演出 -->
+<div id="up">
+  <div class="flash"></div>
+  <div class="big" id="upBig">SR</div>
+  <div class="sub">
+    <span class="n" id="upName"></span>
+    <span class="k" id="upEn">SUPER RARE</span>
+  </div>
+</div>
+
+<script src="assets/js/heroes.js"></script>
+<script src="assets/js/gear.js"></script>
+<script src="assets/js/sci-sfx.js"></script>
+<script src="assets/js/forge.js"></script>
+</body>
+</html>

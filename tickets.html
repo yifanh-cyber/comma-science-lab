@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>車票圖鑑 ｜ 逗點 AI 自然科學競技場</title>
+<meta name="theme-color" content="#0b0c14">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/css/arena.css">
+<link rel="stylesheet" href="assets/css/ticket.css">
+</head>
+<body class="tix">
+
+<div class="twrap">
+
+  <header class="thead">
+    <a class="btn btn-ghost" href="metro.html">◂ 回路網</a>
+    <div class="mt">
+      <p class="eyebrow">COMMA SCIENCE ARENA / TICKET COLLECTION</p>
+      <h1>車票圖鑑</h1>
+    </div>
+    <a class="btn btn-ghost" href="map.html">🗺 推塔</a>
+    <a class="btn btn-ghost" href="beast.html">👹 魔獸</a>
+    <a class="btn btn-ghost" href="forge.html">⚒ 工坊</a>
+  </header>
+
+  <!-- 暱稱會印在每一張票上，所以放在最上面、隨時能改。
+       改完要重畫已經打開的票，不然會存到舊名字。 -->
+  <div class="tbar">
+    <label class="nick">
+      <span>持票人暱稱</span>
+      <input id="nick" type="text" maxlength="10" placeholder="輸入你的名字" autocomplete="off">
+    </label>
+    <p class="tally" id="tally"></p>
+  </div>
+
+  <div id="shelf"></div>
+
+</div>
+
+<!-- 放大的票。點一站就在這裡排版、再存成圖片。 -->
+<div id="viewer" hidden>
+  <div class="vsheet">
+    <div class="vstage" id="vstage"></div>
+    <p class="vnote" id="vnote"></p>
+    <div class="vact">
+      <button class="btn btn-go btn-lg" id="vsave" type="button">⬇ 存成圖片</button>
+      <button class="btn btn-ghost" id="vclose" type="button">關閉</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/heroes.js"></script>
+<script src="assets/js/gear.js"></script>
+<script src="assets/js/sci-bank.js"></script>
+<script src="assets/js/sci-lit.js"></script>
+<script src="assets/js/sci-engine.js"></script>
+<script src="assets/js/ticket.js"></script>
+<script src="assets/js/tickets.js"></script>
+</body>
+</html>

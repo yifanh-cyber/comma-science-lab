@@ -1,0 +1,183 @@
+/* =========================================================
+   逗點 AI 自然科學競技場 — 三路推塔地圖
+   COMMA SCIENCE ARENA / map
+
+   整頁就一張圖加幾顆塔。
+   塔用百分比定位疊在底圖上，所以地圖縮放時塔不會跑掉 ——
+   這是這一頁唯一真正難的事，其他都是裝飾。
+   ========================================================= */
+
+body.map {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: var(--sans);
+  min-height: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.mapwrap { width: 100%; max-width: 1180px; padding: 16px 18px 28px; }
+
+.maphead { display: flex; align-items: center; gap: 12px; }
+.maphead .mt { flex: 1; text-align: center; }
+.maphead .eyebrow {
+  margin: 0; font-family: var(--mono); font-size: 10px;
+  letter-spacing: .22em; color: var(--txt-dim);
+}
+.maphead h1 { margin: 3px 0 0; font-size: 21px; letter-spacing: .04em; color: var(--txt-hi); }
+
+/* ---------- 地圖本體 ---------- */
+.board {
+  position: relative; margin-top: 14px;
+  clip-path: var(--cut);
+  box-shadow: 0 0 0 1px var(--line), 0 18px 50px rgba(0, 0, 0, .55);
+}
+.board .terrain { display: block; width: 100%; height: auto; }
+
+/* 塔與標記都掛在這一層。
+ * inset:0 跟著底圖撐滿，百分比座標才對得上 manifest 給的那組數字。 */
+.pins { position: absolute; inset: 0; }
+
+.pin {
+  position: absolute; transform: translate(-50%, -50%);
+  display: grid; place-items: center;
+  text-decoration: none; cursor: pointer;
+}
+
+/* 節點徽章。
+ * 底圖已經畫了塔，所以這一顆的任務不是「再畫一座塔」，
+ * 而是標出「這裡可以點」—— 有框、有底、有編號，才讀得出是 UI。 */
+.pin .badge {
+  position: relative; display: grid; place-items: center;
+  width: 58px; height: 58px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, rgba(20, 23, 38, .96), rgba(8, 9, 16, .96));
+  box-shadow: 0 0 0 2px rgba(var(--lane-rgb), .9),
+              0 0 0 5px rgba(8, 9, 16, .8),
+              0 6px 16px rgba(0, 0, 0, .7);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.pin .badge img {
+  width: 72%; height: 72%; object-fit: contain; display: block;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .8));
+}
+.pin .no {
+  position: absolute; right: -3px; bottom: -3px;
+  width: 19px; height: 19px; display: grid; place-items: center;
+  font-family: var(--mono); font-size: 11px; font-weight: 700; color: #0b0c14;
+  background: rgba(var(--lane-rgb), 1); border-radius: 50%;
+}
+
+/* 未攻破的節點要「在呼吸」。
+ * 六顆一模一樣的靜止徽章擺著，會被當成背景的一部分，
+ * 沒有人會意識到那是可以點的。 */
+@keyframes pin-pulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(var(--lane-rgb), .9),
+                         0 0 0 5px rgba(8, 9, 16, .8),
+                         0 0 0 5px rgba(var(--lane-rgb), .5),
+                         0 6px 16px rgba(0, 0, 0, .7); }
+  50%      { box-shadow: 0 0 0 2px rgba(var(--lane-rgb), 1),
+                         0 0 0 5px rgba(8, 9, 16, .8),
+                         0 0 0 14px rgba(var(--lane-rgb), 0),
+                         0 6px 16px rgba(0, 0, 0, .7); }
+}
+.pin.st-normal:not(.locked) .badge { animation: pin-pulse 2.4s ease-out infinite; }
+
+/* 受損：框變紅。
+ * 「我來過這裡而且沒贏」要用看的就知道，不用寫字。 */
+.pin.st-damaged .badge {
+  box-shadow: 0 0 0 2px var(--red-hi), 0 0 0 5px rgba(8, 9, 16, .8),
+              0 0 14px rgba(230, 57, 70, .55), 0 6px 16px rgba(0, 0, 0, .7);
+}
+.pin.st-damaged .no { background: var(--red-hi); }
+
+/* 已征服：整顆亮起該路線的顏色，不再脈動。
+ * 它的任務結束了，接下來要吸引目光的是下一顆。 */
+.pin.st-won .badge {
+  background: radial-gradient(circle at 50% 35%, rgba(var(--lane-rgb), .34), rgba(8, 9, 16, .96));
+  box-shadow: 0 0 0 2px rgba(var(--lane-rgb), 1), 0 0 0 5px rgba(8, 9, 16, .8),
+              0 0 20px rgba(var(--lane-rgb), .8), 0 6px 16px rgba(0, 0, 0, .7);
+}
+.pin.st-won .no::after { content: '✓'; font-size: 12px; }
+.pin.st-won .no { font-size: 0; }
+
+.pin:not(.locked):hover .badge, .pin:not(.locked):focus-visible .badge {
+  transform: scale(1.14); animation: none;
+  box-shadow: 0 0 0 2px rgba(var(--lane-rgb), 1), 0 0 0 5px rgba(8, 9, 16, .85),
+              0 0 26px rgba(var(--lane-rgb), .95), 0 8px 20px rgba(0, 0, 0, .75);
+}
+
+/* 鎖住的節點要看得到、但看得出來是暗的。
+ * 藏起來的話，學生不知道後面還有東西；
+ * 全亮著的話，他會先去點最遠那一顆然後被打爛。 */
+.pin.locked { cursor: default; }
+.pin.locked .badge {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .22), 0 0 0 5px rgba(8, 9, 16, .8),
+              0 6px 16px rgba(0, 0, 0, .7);
+}
+.pin.locked .badge img { filter: grayscale(.9) brightness(.45); }
+.pin.locked .no { background: rgba(255, 255, 255, .28); color: rgba(255, 255, 255, .6); }
+
+/* 三條路各自的色。塔的光暈與圖例共用這一組。 */
+.pin.lane-bio,   .lg.lane-bio   { --lane-rgb: 74, 222, 128; }
+.pin.lane-phy,   .lg.lane-phy   { --lane-rgb: 59, 130, 246; }
+.pin.lane-earth, .lg.lane-earth { --lane-rgb: 249, 115, 22; }
+
+/* ---------- 基地與 BOSS ---------- */
+.pin.base { cursor: default; }
+.pin.base .dot {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: rgba(var(--hero-rgb), 1);
+  box-shadow: 0 0 0 4px rgba(var(--hero-rgb), .25), 0 0 20px rgba(var(--hero-rgb), .8);
+}
+
+.pin.boss .crown {
+  display: grid; place-items: center; width: 54px; height: 54px;
+  font-size: 26px; line-height: 1; border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, rgba(255, 179, 71, .3), rgba(8, 9, 16, .95));
+  box-shadow: 0 0 0 2px var(--crit), 0 0 0 5px rgba(8, 9, 16, .8),
+              0 0 22px rgba(255, 210, 63, .7);
+}
+.pin.boss.locked .crown {
+  filter: grayscale(1) brightness(.55);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .22), 0 0 0 5px rgba(8, 9, 16, .8);
+}
+
+/* ---------- 提示氣泡 ---------- */
+.pin .tip {
+  position: absolute; bottom: 100%; left: 50%; transform: translate(-50%, -4px);
+  display: grid; gap: 1px; padding: 6px 10px; white-space: nowrap;
+  background: rgba(10, 12, 20, .94); box-shadow: inset 0 0 0 1px var(--line);
+  clip-path: var(--cut-in);
+  opacity: 0; pointer-events: none; transition: opacity 160ms ease;
+}
+.pin .tip b { font-size: 12.5px; color: var(--txt-hi); font-weight: 600; }
+.pin .tip i { font-style: normal; font-family: var(--mono); font-size: 10px;
+              letter-spacing: .14em; color: var(--txt-dim); }
+.pin:hover .tip, .pin:focus-visible .tip { opacity: 1; }
+
+/* ---------- 下方進度 ---------- */
+.legend { display: flex; gap: 10px; margin-top: 14px; }
+.lg {
+  flex: 1; display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+  background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line);
+  clip-path: var(--cut-in);
+  border-left: 3px solid rgba(var(--lane-rgb), .9);
+}
+.lg .i { font-size: 16px; }
+.lg .n { flex: 1; font-size: 13.5px; color: var(--txt); }
+.lg .p { font-family: var(--mono); font-size: 13px; color: rgba(var(--lane-rgb), 1); }
+
+@media (max-width: 760px) {
+  .maphead h1 { font-size: 17px; }
+  .pin .badge, .pin.boss .crown { width: 42px; height: 42px; }
+  .pin.boss .crown { font-size: 20px; }
+  .pin .no { width: 16px; height: 16px; font-size: 10px; }
+  .pin .tip { display: none; }
+}
+@media (max-width: 620px) {
+  .legend { flex-direction: column; gap: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pin.st-normal:not(.locked) .badge { animation: none; }
+}
