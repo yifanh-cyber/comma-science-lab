@@ -230,6 +230,29 @@ body {
 .fighter.cheer img { animation: f-cheer 560ms cubic-bezier(.2,.8,.3,1) forwards; }
 .fighter.cheer .aura { opacity: 1; }
 
+/* 對手的得意。跟 cheer 同一個動作，但光是打在對手自己的顏色上，
+ * 不能用 --hero-rgb —— 那是玩家的顏色，輸掉還發自己的光很奇怪。
+ * 也不能加 brightness —— 舞台這時已經套了灰階，白色系的對手（風暴女神）
+ * 再提亮就糊成一片白剪影。只留紅色輪廓光，暗底上反而更有壓迫感。 */
+@keyframes f-gloat {
+  0% { transform: scale(.98); }
+  55% { transform: scale(1.05); }
+  100% { transform: none; filter: drop-shadow(0 0 26px rgba(255, 72, 72, .75)); }
+}
+.fighter.foe.gloat img { animation: f-gloat 620ms cubic-bezier(.2,.8,.3,1) forwards; }
+.fighter.foe.gloat .aura { opacity: 1; }
+
+/* 戰敗的收場。整個舞台慢慢失去顏色、暗下去、往內縮一點，
+ * 像是鏡頭拉遠離開現場。1.4 秒是刻意的 —— 輸掉要有時間沉澱，
+ * 後面 finish() 等到 2 秒才蓋上結算卡，這段褪色才看得完整。 */
+#stage.wiped {
+  animation: stage-wipe 1400ms cubic-bezier(.4, 0, .2, 1) forwards;
+}
+@keyframes stage-wipe {
+  0%   { filter: none; transform: scale(1); }
+  100% { filter: grayscale(.85) brightness(.45) blur(1.5px); transform: scale(.975); }
+}
+
 /* COMBO 大字，置中偏上 */
 #combo {
   align-self: center; text-align: center; pointer-events: none;
@@ -503,6 +526,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   #stage.sh-hit, #stage.sh-crit, #stage.sh-kill,
   .fighter.hit img, .fighter.me.act img, #combo.pop .n,
-  .gradepic.in, .banner { animation: none; }
+  .gradepic.in, .banner, .fighter.foe.gloat img { animation: none; }
   .fx { animation-duration: 400ms !important; }
+  /* 戰敗褪色保留，但不要縮放與模糊 —— 顏色變化不會引發動暈。 */
+  #stage.wiped { animation: none; filter: grayscale(.85) brightness(.45); }
 }

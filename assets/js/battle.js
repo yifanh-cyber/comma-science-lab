@@ -556,12 +556,27 @@
     setTimeout(() => finish(true), 1100);
   }
 
+  /* 輸掉本來只給 700ms，倒地動畫自己就要 620ms —— 等於人還沒躺平，
+   * 結算卡就蓋上來了，看起來像當機而不是戰敗。
+   * 贏的時候有「敵人倒下 → 自己擺姿勢」兩拍，輸的時候也該有：
+   * 被打倒 → 對手站起來得意 → 畫面褪色沉下去。
+   * 輸掉需要時間消化，太快切走他只會覺得被系統打斷。 */
   function lose() {
     S.over = true;
+    shake('kill');
     fall(meImg, HERO.down);
     meFig.classList.add('die');
     if (window.SciSfx) window.SciSfx.lose();
-    setTimeout(() => finish(false), 700);
+    /* 畫面開始失溫。要等 shake 播完再加 —— 兩個都是 #stage 上的
+     * animation，早一步就會把抖動吃掉（shake 在 300ms 時自己收手）。 */
+    setTimeout(() => stage.classList.add('wiped'), 300);
+    /* 對手補上勝利姿勢 —— 要讓人知道自己是被誰打倒的。
+     * 討伐場沒有魔獸的勝利圖，就讓牠原地亮起來。 */
+    setTimeout(() => {
+      if (!BEAST && FOE.win) fall(foeImg, FOE.win);
+      foeFig.classList.add('gloat');
+    }, 340);
+    setTimeout(() => finish(false), 2000);
   }
 
   /* 評級。
@@ -814,7 +829,8 @@
   function start() {
     reset();
     $('#result').classList.remove('on');
-    foeFig.classList.remove('die');
+    stage.classList.remove('wiped');
+    foeFig.classList.remove('die', 'gloat');
     meFig.classList.remove('die', 'cheer');
     /* 再打一場要把倒地圖換回站姿，不然新的一場會從屍體開始。 */
     fall(meImg, G.evoImg(HERO.key) || HERO.action);
