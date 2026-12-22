@@ -449,6 +449,12 @@ body.forge { overflow: auto; }
 /* 這一場失手的那幾張要一眼看出來 —— 覆盤的重點是「你哪裡漏了」。 */
 .note.bad { border-left-color: var(--red-hi); background: rgba(255, 90, 103, .07); }
 
+/* 討伐場開頭那張「牠的迷思」。用魔獸的顏色，
+ * 跟後面的單元重點卡區隔 —— 那才是這一場真正要打的東西。 */
+.note.myth { border-left-color: var(--gold); background: rgba(255, 196, 92, .07); }
+.note.myth .tally { color: var(--gold); }
+.note.myth .trap b { background: var(--gold); color: #1a1406; }
+
 .note header { display: flex; align-items: baseline; gap: 8px; }
 .note h5 { margin: 0; font-size: 15px; letter-spacing: .03em; color: var(--txt-hi); }
 .note .tally {

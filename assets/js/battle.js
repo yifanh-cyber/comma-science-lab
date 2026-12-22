@@ -115,6 +115,28 @@
   const BPOOL = BEAST ? B.pool(BEAST) : null;
   const BSTAGE = BEAST ? B.state(BEAST).stage : null;
 
+  /* 討伐場換成牠的巢穴。打藤魔卻站在風暴台上，
+   * 「每一隻有自己的地盤」這句話就不成立。 */
+  if (BEAST && B.MAP[BEAST].scene) {
+    document.documentElement.style.setProperty(
+      '--scene', `url("${new URL(B.MAP[BEAST].scene, location.href).href}")`);
+  }
+
+  /* 純路線場（沒指定單元、也不是討伐）本來是整條線亂抽。
+   * 整條線十四站，開打前根本預告不了考什麼 —— 簡報就只能列站名。
+   * 所以這裡先抽定本場的五個單元：簡報有東西可講，這一場也才有主題。 */
+  const LPOOL = (() => {
+    if (BEAST || TOPIC) return null;
+    const all = (window.SciArena.byLane(LANE) || []).map((t) => t.id);
+    if (all.length <= 5) return all.length ? all : null;
+    const bag = all.slice();
+    const pick = [];
+    while (pick.length < 5 && bag.length) {
+      pick.push(bag.splice(Math.floor(Math.random() * bag.length), 1)[0]);
+    }
+    return pick;
+  })();
+
   $('#laneName').textContent = BEAST
     ? `👹 討伐 ${B.nameOf(BEAST)}`
     : TOPIC
@@ -300,8 +322,9 @@
      * 選了生命獵手卻一直考電路，「專精一個領域」就只是文案而已。 */
     /* 討伐場從魔獸的地盤抽題，而且抽過的單元權重照錯誤次數 ——
      * 池子已經在 SciBeast.pool() 裡算好了，這裡只要隨機取一個。 */
-    S.q = BPOOL
-      ? window.SciArena.question(BPOOL[Math.floor(Math.random() * BPOOL.length)])
+    const pool = BPOOL || LPOOL;
+    S.q = pool
+      ? window.SciArena.question(pool[Math.floor(Math.random() * pool.length)])
       : window.SciArena.question(TOPIC || LANE);
     S.locked = false;
     S.total++;
@@ -677,19 +700,24 @@
   const NOTE = window.SciNote;
   const IDX = window.SciArena.INDEX;
   const nameOf = (id) => (IDX[id] ? IDX[id].name : id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   /* 這一關開打前要先講哪幾個單元。
    * 一站一個單元；討伐場講牠吃最多的那幾個；整條線就只列範圍。 */
   function briefTopics() {
     if (TOPIC) return [TOPIC];
     if (BEAST) {
+      /* 討伐場：招牌迷思永遠排第一，後面接牠吃最多的那幾個。 */
+      const b = B.MAP[BEAST];
       const s = B.state(BEAST);
-      return Object.keys(s.topics)
-        .sort((a, b) => s.topics[b] - s.topics[a])
-        .filter((id) => NOTE.has(id))
-        .slice(0, 3);
+      const fed = Object.keys(s.topics)
+        .filter((id) => id !== b.core && b.topics.indexOf(id) >= 0)
+        .sort((a, b2) => s.topics[b2] - s.topics[a]);
+      return [b.core].concat(fed).filter(Boolean).slice(0, 3);
     }
-    return [];
+    /* 純路線場抽定的那五站。 */
+    return LPOOL ? LPOOL.slice() : [];
   }
 
   function showBrief(done) {
@@ -697,28 +725,34 @@
     if (!NOTE) { done(); return; }
 
     const ids = briefTopics().filter((id) => NOTE.has(id));
-    const lane = BEAST ? B.MAP[BEAST].lane : LANE;
 
-    if (!ids.length) {
-      /* 整條線隨機出題，沒辦法先講某一個單元 ——
-       * 那就誠實地把範圍攤開，至少讓他知道等一下會遇到什麼。 */
-      const all = window.SciArena.byLane(lane) || [];
-      if (!all.length) { done(); return; }
-      $('#briefTitle').textContent = '本場範圍';
-      $('#briefSub').textContent = '這一場會從下列單元隨機出題。想先看重點，可以回路網挑一站進來。';
-      $('#briefNotes').innerHTML =
-        `<div class="scope">${all.map((t) => `<span>${t.name}</span>`).join('')}</div>`;
+    if (!ids.length) { done(); return; }
+
+    if (BEAST) {
+      const b = B.MAP[BEAST];
+      $('#briefTitle').textContent = `討伐前複習 ・ ${B.nameOf(BEAST)}`;
+      $('#briefSub').textContent = `${b.place} ／ ${b.lesson}。牠就是靠這個誤解長大的，先看懂，再去把牠打回來。`;
+    } else if (TOPIC) {
+      $('#briefTitle').textContent = `${nameOf(ids[0])} ・ 上車前重點`;
+      $('#briefSub').textContent = '三件事記住就夠了，表格是最常考的對照，最後一行是最多人栽的地方。';
     } else {
-      $('#briefTitle').textContent = BEAST
-        ? `討伐前複習 ・ ${B.nameOf(BEAST)}`
-        : `${nameOf(ids[0])} ・ 上車前重點`;
-      $('#briefSub').textContent = BEAST
-        ? '牠吃最多的就是下面這幾個單元。先看懂，再去把牠打回來。'
-        : '三件事記住就夠了，表格是最常考的對照，最後一行是最多人栽的地方。';
-      /* 只有一張卡時，標題已經寫了單元名，卡片裡不用再寫一次。 */
-      $('#briefNotes').innerHTML = ids
-        .map((id) => NOTE.card(id, ids.length > 1 ? { name: nameOf(id) } : {})).join('');
+      $('#briefTitle').textContent = `本場範圍 ・ ${ids.length} 個單元`;
+      $('#briefSub').textContent = '這一場只考下面這幾站，開打前已經抽好了。每張卡三個重點，最後一行是最多人栽的地方。';
     }
+
+    /* 討伐場先掛一張「牠的迷思」—— 那是這一場真正要打的東西。 */
+    const head = BEAST ? (() => {
+      const b = B.MAP[BEAST];
+      return `<article class="note myth">
+        <header><h5>牠的迷思</h5><span class="tally">${esc(b.lesson)}</span></header>
+        <ul><li>${esc(b.clue)}</li></ul>
+        <p class="trap"><b>正解</b>${esc(b.truth)}</p>
+      </article>`;
+    })() : '';
+
+    /* 只有一張卡時，標題已經寫了單元名，卡片裡不用再寫一次。 */
+    $('#briefNotes').innerHTML = head + ids
+      .map((id) => NOTE.card(id, (ids.length > 1 || BEAST) ? { name: nameOf(id) } : {})).join('');
 
     box.hidden = false;
     $('#briefGo').addEventListener('click', () => { box.hidden = true; done(); }, { once: true });

@@ -48,7 +48,15 @@ body.lair {
 .bc .info { flex: 1; min-width: 0; }
 
 .bc .fd { margin: 0; font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; color: var(--c); }
+.bc .fd i { font-style: normal; margin-right: 8px; color: var(--txt-dim); }
 .bc h2 { margin: 4px 0 0; font-size: 21px; letter-spacing: .04em; color: var(--txt-hi); }
+/* 招牌迷思。這一行是整張卡唯一跟課本對得上的東西。 */
+.bc .myth { margin: 5px 0 0; font-size: 12.5px; color: var(--txt); }
+.bc .myth b {
+  display: inline-block; margin-right: 7px; padding: 1px 6px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .1em;
+  color: #0b0c14; background: var(--c);
+}
 .bc .st { margin: 5px 0 0; font-size: 12.5px; color: var(--txt-dim); }
 .bc .st b {
   display: inline-block; margin-right: 7px; padding: 1px 7px;

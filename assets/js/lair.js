@@ -53,8 +53,9 @@
     return `<article class="bc ${mood}" style="--c:${b.hex}">
       <figure><img src="${B.img(b.id, s.stage)}" alt="${esc(B.nameOf(b.id, s.stage))}"></figure>
       <div class="info">
-        <p class="fd">${esc(b.field)}</p>
+        <p class="fd"><i>NO.${esc(b.no)}</i>${esc(b.field)} ・ ${esc(b.place)}</p>
         <h2>${esc(B.nameOf(b.id, s.stage))}</h2>
+        <p class="myth"><b>招牌迷思</b>${esc(b.lesson)}</p>
         <p class="st"><b>${B.STAGE_TEXT[s.stage].k}</b>${B.STAGE_TEXT[s.stage].v}</p>
         <div class="bar">${bar}<span>${tamed ? '已收服' : `還要討伐 ${3 - i} 次`}</span></div>
         <p class="fl">${esc(b.flavor)}</p>
