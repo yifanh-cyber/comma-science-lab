@@ -361,9 +361,38 @@
   function pool(id) {
     const b = MAP[id];
     const s = state(id);
+    // 舊版存檔的錯題保留在原魔獸。改版後答錯的題目依目前的分配記錄。
+    const previous = {
+      "vine": [
+        "bio-resp",
+        "bio-digest",
+        "bio-circ",
+        "bio-nerve",
+        "bio-repro",
+        "bio-eco",
+        "bio-lit"
+      ],
+      "acid": [
+        "ph-exp"
+      ],
+      "gravity": [
+        "ph-buoy",
+        "ph-pressure"
+      ],
+      "rift": [
+        "ea-air",
+        "ea-front",
+        "ea-typhoon",
+        "ea-ocean",
+        "ea-moon",
+        "ea-eclipse",
+        "ea-star"
+      ]
+    };
+    const allowed = new Set([...b.topics, ...(previous[id] || [])]);
     const weighted = [];
     Object.keys(s.topics).forEach((t) => {
-      if (b.topics.indexOf(t) < 0) return;
+      if (!allowed.has(t)) return;
       for (let i = 0; i < Math.min(5, s.topics[t]); i++) weighted.push(t);
     });
     return weighted.length ? weighted : b.topics.slice();
@@ -393,4 +422,122 @@
     state, beastOf, stageIndex, awake, feed, settle,
     img, nameOf, pool, challenge, pets, awakened, bonusHP, reset,
   };
+  // 沿用原本的魔獸巢、戰鬥與存檔。預覽形態不參與戰鬥，也不會推進收服進度。
+  if (typeof document !== 'undefined') {
+    const petsRow = document.getElementById('pets');
+    if (petsRow) petsRow.style.flexWrap = 'wrap';
+    const pen = document.getElementById('pen');
+    if (pen) {
+      const css = document.createElement('style');
+      css.textContent = `
+body.lair {background:radial-gradient(ellipse at 48% -12%,#173042,transparent 65%),#080e19;background-attachment:fixed}
+.lair .lwrap {max-width:1140px}
+.lair .lhead{flex-wrap:wrap}
+.lair .lhint{color:#c6d3e0}
+.lair .pen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.lair .bc{position:relative;flex-direction:column;align-items:stretch;min-width:0;padding:0;gap:0;background:#101b2b;clip-path:none;border:1px solid #30425b;border-radius:15px;overflow:hidden}
+.lair .bc .info{padding:15px 19px 18px}
+.lair .bc figure{position:relative;isolation:isolate;width:100%;aspect-ratio:2.07/1;background-position:center;background-size:cover;display:grid;place-items:center}
+.lair .bc figure:before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#101b2b,transparent 29%,#0001 64%,#040d1dbf);z-index:-1}
+.lair .bc figure img{width:92%;height:93%;object-fit:contain;position:absolute}
+.lair .bc.sleep figure img{filter:drop-shadow(0 8px 9px #02071499)}
+.lair .bc.sleep h2,.lair .bc h2{color:#fff;font-size:23px}
+.lair .bc .fd{font-size:12px;letter-spacing:.09em}
+.lair .bc .st,.lair .bc .bar span,.lair .bc .zzz,.lair .bc .miss{color:#c0cde2}
+.lair .bc .fl{font-size:14px;line-height:1.6}
+.lair .bc .st b{background:color-mix(in srgb,var(--c),white 24%)}
+.lair .bc figure .inspect{cursor:pointer;position:absolute;inset:0;background:none;border:0;color:white}
+.lair .inspect span{position:absolute;right:12px;bottom:12px;font-size:13px;border-radius:22px;padding:7px 12px;background:#061120ca;border:1px solid #ffffff52}
+.lair .inspect:hover span{border-color:var(--c);color:var(--c)}
+.lair .inspect:focus-visible{outline:3px solid white;outline-offset:-5px}
+.lair .den-count{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-top:17px;color:#a4e8db;font-size:14px}
+.lair .den-count span{color:#d1d9eb;font-size:12px}
+#den-detail{width:min(580px,94vw);max-height:93dvh;overflow-y:auto;padding:0;color:#fff;border:1px solid var(--accent);border-radius:17px;background:#0d192b;box-shadow:0 14px 80px #000b}
+#den-detail::backdrop{background:#030811ca;backdrop-filter:blur(6px)}
+#den-detail header{display:flex;align-items:center;justify-content:space-between;padding:14px 19px}
+#den-detail small{color:var(--accent);letter-spacing:.09em}
+#den-detail h2{margin:3px 0 0;font-size:24px}
+#den-detail button{cursor:pointer;border:1px solid #405069;background:#152238;color:#e1ecfc;border-radius:9px;min-height:42px;font:600 14px var(--sans)}
+#den-detail .den-close{font-size:23px;min-width:42px}
+#den-detail .den-display{height:min(42dvh,380px);background:var(--bg) center/cover;display:grid;place-items:center;position:relative;isolation:isolate}
+#den-detail .den-display:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse,#080f1920 10%,#050e1a88 88%);z-index:-1}
+#den-detail .den-display img{width:95%;height:96%;object-fit:contain;position:absolute;filter:drop-shadow(0 4px 15px #07091b99)}
+#den-detail .den-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px}
+#den-detail button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#1c3046}
+#den-detail .den-clue{margin:4px 20px 10px;line-height:1.6;text-align:center;color:#edf6ff;font-size:15px}
+#den-detail .den-now{padding:0 17px 17px;text-align:center;line-height:1.6;color:#c2cfe0;font-size:13px}
+@media(prefers-reduced-motion:no-preference){#den-detail .den-display img{animation:den-unveil .42s ease both}@keyframes den-unveil{0%{opacity:0;transform:translateY(12px) scale(.84);filter:brightness(2.3)}70%{transform:translateY(-2px) scale(1.03)}100%{opacity:1;transform:none}}}
+@media(max-width:760px){.lair .pen{grid-template-columns:minmax(0,1fr)}.lair .lhead{justify-content:center;gap:8px}.lair .lhead .mt{order:-1;flex-basis:100%}.lair .lhead .btn{font-size:12px;padding:10px 12px}.lair .bc figure{aspect-ratio:1.8/1}.lair .lwrap{padding:12px 10px 35px}.lair .bc .info{padding:12px 16px 17px}}
+`;
+      document.head.appendChild(css);
+      const control = (tag, cls, text) => {
+        const el=document.createElement(tag);
+        if (cls) el.className=cls;
+        if (tag==='button') el.type='button';
+        if (text !== undefined) el.textContent=text;
+        return el;
+      };
+      function inspect(b) {
+        const dialog = control('dialog');
+        dialog.id='den-detail';
+        dialog.setAttribute('aria-labelledby','den-name');
+        dialog.style.setProperty('--accent',b.hex);
+        const header=control('header'),title=control('div'),name=control('h2');
+        name.id='den-name';
+        name.setAttribute('aria-live','polite');
+        title.append(control('small','',b.no+'　/　'+b.field),name);
+        const close=control('button','den-close','×');
+        close.setAttribute('aria-label','關閉圖鑑');
+        close.addEventListener('click',()=>dialog.close());
+        header.append(title,close);
+        const display=control('div','den-display'),tabs=control('div','den-tabs');
+        display.style.setProperty('--bg','url("'+b.scene+'")');
+        const current=state(b.id).stage;
+        const line=control('p','den-clue',b.clue);
+        const caption=control('div','den-now','目前進度為「'+STAGE_TEXT[current].k+'」。預覽其他形態不會改變進度。');
+        function show(st) {
+          name.textContent=nameOf(b.id,st);
+          const art=control('img');
+          art.src=img(b.id,st);
+          art.alt=name.textContent+'・'+STAGE_TEXT[st].k;
+          display.replaceChildren(art);
+          Array.from(tabs.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(STAGES[i]===st)));
+        }
+        STAGES.forEach((stage,i)=>{
+          const button=control('button','',['原型','虛弱','淨化','收服'][i]);
+          button.addEventListener('click',()=>show(stage));
+          tabs.append(button);
+        });
+        dialog.append(header,display,tabs,line,caption);
+        dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+        dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+        document.body.append(dialog);
+        show(current);
+        dialog.showModal();
+      }
+      function arrange() {
+        if (document.getElementById('den-total')) return;
+        const cards=Array.from(pen.querySelectorAll('.bc'));
+        if (cards.length!==LIST.length) return;
+        const count=control('div','den-count','已收服 '+pets().length+' / '+LIST.length+'　生命上限 +'+bonusHP());
+        count.id='den-total';
+        count.append(control('span','','點選魔獸，查看四種形態'));
+        pen.before(count);
+        cards.forEach((card,i)=>{
+          const b=LIST[i],figure=card.querySelector('figure');
+          if (!figure || !b) return;
+          card.style.order=awake(b.id)?'0':state(b.id).stage==='pet'?'3':Number(b.no)>=6?'1':'2';
+          figure.style.backgroundImage='url("'+b.scene+'")';
+          const button=control('button','inspect');
+          button.setAttribute('aria-label','查看'+b.name+'四階圖鑑');
+          button.setAttribute('aria-haspopup','dialog');
+          button.append(control('span','','四階圖鑑 ↗'));
+          button.addEventListener('click',()=>inspect(b));
+          figure.append(button);
+        });
+      }
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',arrange,{once:true});
+      else arrange();
+    }
+  }
 })(window);
