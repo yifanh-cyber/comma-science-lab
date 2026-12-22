@@ -339,11 +339,20 @@ body {
 .qzone[data-kind="myth"] .qctx { border-left-color: var(--gold); }
 .qzone[data-kind="myth"] .qbox { box-shadow: inset 0 0 0 1px rgba(255, 179, 71, .45); }
 
-/* 計時線。不做倒數數字 —— 數字會讓人盯著數字，
- * 線只會讓人感覺到「要來不及了」。 */
-.timer { height: 3px; background: rgba(255,255,255,.1); margin-top: 7px; overflow: hidden; }
+/* 計時線＋秒數。線負責「感覺快來不及」，秒數負責「還剩多久」，
+ * 只有線的時候學生看不出來該不該賭一下。 */
+.timerRow { display: flex; align-items: center; gap: 10px; margin-top: 7px; }
+.timer { flex: 1; height: 3px; background: rgba(255,255,255,.1); overflow: hidden; }
 .timer i { display: block; height: 100%; background: var(--hero); }
 .timer.warn i { background: var(--red); }
+/* 等寬字 + 固定寬度，數字跳動時整條線不會跟著位移。 */
+.timerSec {
+  flex: none; min-width: 3.6em; text-align: right;
+  font-family: var(--mono); font-size: 12.5px; font-weight: 600;
+  letter-spacing: .04em; color: var(--txt-dim);
+  font-variant-numeric: tabular-nums;
+}
+.timerRow:has(.timer.warn) .timerSec { color: var(--red-hi); }
 
 /* ---------- 選項 A/B/C/D ---------- */
 .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }

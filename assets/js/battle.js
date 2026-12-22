@@ -369,6 +369,8 @@
   function startTimer() {
     const bar = $('#timerBar');
     const line = bar.querySelector('i');
+    const secEl = $('#timerSec');
+    const total = CFG.qSec + S.extraSec;
     bar.classList.remove('warn');
     S.t0 = performance.now();
 
@@ -376,6 +378,9 @@
       const el = (performance.now() - S.t0) / 1000;
       const left = Math.max(0, 1 - el / (CFG.qSec + S.extraSec));
       line.style.width = (left * 100) + '%';
+      /* 最後五秒給到小數一位，讓人知道真的來不及了。 */
+      const restSec = Math.max(0, total - el);
+      if (secEl) secEl.textContent = (restSec <= 5 ? restSec.toFixed(1) : Math.ceil(restSec)) + 's';
       if (left < 0.3) bar.classList.add('warn');
       if (left <= 0) { timeout(); return; }
       S.raf = requestAnimationFrame(tick);

@@ -6,7 +6,7 @@
 <title>戰鬥 ｜ 逗點 AI 自然科學競技場</title>
 <meta name="theme-color" content="#0b0c14">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="assets/css/arena.css?v=64a">
+<link rel="stylesheet" href="assets/css/arena.css?v=65a">
 <link rel="stylesheet" href="assets/css/gear.css?v=63a">
 <link rel="stylesheet" href="assets/css/railway-theme.css">
 <link rel="icon" href="assets/img/metro/train-bio.webp" type="image/webp">
@@ -90,7 +90,11 @@
       <!-- 情境前言。素養題與實驗題才有，一般題目這一塊是空的。 -->
       <div class="qctx" id="qCtx" hidden></div>
       <div class="qtext" id="qText">載入中…</div>
-      <div class="timer" id="timerBar"><i></i></div>
+      <!-- 時間條只讓人「感覺」快沒了，旁邊補秒數，才知道實際還剩多久。 -->
+      <div class="timerRow">
+        <div class="timer" id="timerBar"><i></i></div>
+        <b class="timerSec" id="timerSec">—</b>
+      </div>
     </div>
     <div class="opts" id="opts"></div>
     <div class="why" id="why" aria-live="polite"></div>
