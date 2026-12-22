@@ -294,8 +294,8 @@ body {
 /* =========================================================
    下段：題目與選項
    ========================================================= */
-/* 舞台放到滿版後，題目區仍然收在中間；一行跨滿 1400px 會讀不下去。 */
-.qzone { flex: 0 0 auto; margin-top: 8px; width: 100%; max-width: 1180px; margin-inline: auto; }
+/* 跟著舞台一起滿版。 */
+.qzone { flex: 0 0 auto; margin-top: 8px; width: 100%; }
 
 /* 分類標籤，置中掛在題目框上緣 */
 .qtag {
@@ -350,6 +350,9 @@ body {
 /* 理化是數字，兩欄剛好；生物地科是整句敘述，擠成兩欄會各自折成三行，
  * 四個選項高度還參差不齊。長選項改一欄一個。 */
 .opts.long { grid-template-columns: 1fr; }
+/* 但螢幕夠寬時，一欄會讓一個選項橫跨一千多像素，眼睛要從最左掃到最右；
+ * 這時候兩欄反而好讀，每欄還有 600px 以上，長敘述也放得下。 */
+@media (min-width: 1180px) { .opts.long { grid-template-columns: 1fr 1fr; } }
 
 .opt {
   position: relative; display: flex; align-items: center; gap: 11px;
