@@ -39,7 +39,14 @@ body.select {
   transition: background 700ms ease;
 }
 
-.wrap { position: relative; max-width: 1180px; margin: 0 auto; padding: 32px 20px 56px; }
+/* 卡片是這一頁唯一的主角。容器放寬，整頁垂直置中，
+ * 讓五張立繪在大螢幕上佔到該有的份量，而不是浮在上面一小排。 */
+.wrap {
+  position: relative; width: 100%; max-width: 1420px; margin: 0 auto;
+  padding: 32px clamp(20px, 3vw, 44px) 48px;
+  min-height: 100vh; min-height: 100svh;
+  display: flex; flex-direction: column; justify-content: center;
+}
 
 .head { text-align: center; margin-bottom: 30px; }
 .head .eyebrow {
@@ -56,9 +63,12 @@ body.select {
 .headact { display: flex; gap: 10px; justify-content: center; margin-top: 14px; }
 
 /* ---------- 英雄卡 ---------- */
+/* 卡片寬度由容器決定，但不能讓它在矮螢幕上長到被切掉：
+ * 用可視高度反推一個上限（卡片比例 3/4.4，五張＋四個間距）。 */
 .roster {
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
-  margin-top: 26px;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px;
+  width: 100%; max-width: min(100%, calc((100svh - 292px) * 0.682 * 5 + 56px));
+  margin: 26px auto 0;
 }
 
 .hcard {
@@ -266,7 +276,9 @@ body.select {
 .dact { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
 
 @media (max-width: 920px) {
-  .roster { grid-template-columns: repeat(3, 1fr); }
+  /* 換成三欄之後，上面那條用五欄推出來的高度上限就不成立了，收掉。 */
+  .wrap { min-height: 0; display: block; }
+  .roster { grid-template-columns: repeat(3, 1fr); max-width: 100%; }
   .dsheet { grid-template-columns: 1fr; gap: 14px; padding-bottom: 22px; }
   .dpor { max-width: 200px; }
   .dname span { font-size: 34px; }
