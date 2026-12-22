@@ -179,7 +179,11 @@
   $('#dGo').addEventListener('click', () => {
     const key = $('#detail').dataset.hero;
     H.choose(key);
-    location.href = 'battle.html?hero=' + encodeURIComponent(key);
+    const params=new URLSearchParams(location.search);
+    if (params.get('back')==='metro') {
+      const ret=new URLSearchParams({station:params.get('station')||'',line:params.get('line')||'all'});
+      location.href='metro.html?'+ret;
+    } else location.href = 'battle.html?hero=' + encodeURIComponent(key);
   });
 
   document.addEventListener('keydown', (e) => {

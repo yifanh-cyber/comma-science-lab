@@ -1,0 +1,33 @@
+
+:root {--bg:#071326;--bg-2:#10223a;--bg-3:#172c44;--txt-dim:#afc0d8;--txt-hi:#fffbef;--gold:#ffda8e}
+body:is(.map,.lair,.tix){background:linear-gradient(#081325f2,#071329ed),url(../img/metro/sky.webp) center/cover fixed}
+header h1,#brief h3,.fhead h1{font-family:"Songti TC","Noto Serif TC",serif;letter-spacing:.08em}
+header .eyebrow,#brief .eyebrow{color:#efcf94!important;font-size:12px!important}
+header .btn,.dact .btn,.fhead a.back{font-size:15px;letter-spacing:.04em}
+.btn-go:not(:disabled){color:#2c1a07;text-shadow:none}
+.btn-go:not(:disabled)::before{background:#ffecb2}
+.btn-go:not(:disabled)::after,.btn-go:hover:not(:disabled)::after{background:linear-gradient(120deg,#eaba70,#ffe7ac 40%,#edbb69)}
+.btn-go:hover:not(:disabled){filter:drop-shadow(0 0 14px #ffd27245)}
+.btn-ghost::before{background:#afc4db5e}
+.btn-ghost::after{background:#0c1d32}
+.forge-nav,.brief-row{display:flex;align-items:center;gap:18px;justify-content:space-between}
+.forge-nav .back,#briefLeave,.topbar #leave{color:#ffe3a7;text-decoration:none;font-size:14px;letter-spacing:.03em;flex:none}
+#brief .card{background:linear-gradient(150deg,#11293f,#0a172a);border:1px solid #c3a46880}
+#brief h3{font-size:clamp(21px,2vw,28px);margin-top:12px}
+#brief .sub,.debrief .sub,#brief .note li,#brief .note table,#brief .note .trap {font-size:14px;line-height:1.65}
+#brief .card .notes{margin-top:12px}
+#brief .eyebrow{margin:0}
+#brief,#result{overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:960px){
+ header:is(.maphead,.thead,.lhead),.headact{flex-wrap:wrap;justify-content:center;gap:8px}
+ header:is(.maphead,.thead,.lhead) .mt{flex:1 1 100%;order:-1}
+ header .btn{font-size:14px;padding:11px 12px}
+}
+@media(max-width:540px){
+ .maphead .btn,.thead .btn,.lhead .btn{min-height:42px;padding:10px;letter-spacing:0}
+ .maphead,.thead,.lhead{gap:6px}
+ .topbar #leave{font-size:13px}
+ .fhead{justify-content:space-between}
+ .forge-nav{flex-basis:100%}
+ #brief .card{margin:auto}
+}

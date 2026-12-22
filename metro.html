@@ -1,47 +1,126 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
+<!doctype html>
+<html lang="zh-Hant-TW">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>科學路網 ｜ 逗點 AI 自然科學競技場</title>
-<meta name="theme-color" content="#0b0c14">
-<meta name="robots" content="noindex">
-<link rel="stylesheet" href="assets/css/arena.css">
-<link rel="stylesheet" href="assets/css/metro.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081528">
+  <meta name="robots" content="noindex">
+  <title>科學路網 ｜ 逗點 AI 自然科學競技場</title>
+  <link rel="stylesheet" href="assets/css/metro.css?v=57">
+<meta name="description" content="搭上三條科學列車，從 40 個國中自然單元選一站挑戰。先讀重點，再與對手交手，收集每站首通紀念票。">
+<link rel="icon" href="assets/img/metro/train-bio.webp" type="image/webp">
+<link rel="stylesheet" href="assets/css/study.css?v=57">
 </head>
 <body class="metro">
-
-<div class="mwrap">
-
-  <header class="mhead">
-    <a class="btn btn-ghost" href="select.html">◂ 換英雄</a>
-    <div class="mt">
-      <p class="eyebrow">COMMA SCIENCE ARENA / NETWORK</p>
-      <h1>挑一站下車</h1>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="i-map" viewBox="0 0 24 24"><path d="m2 5 6-2 8 3 6-2v15l-6 2-8-3-6 2zM8 3v15m8-12v15"/></symbol>
+      <symbol id="i-pass" viewBox="0 0 24 24"><path d="M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6zM15 5v2m0 4v2m0 4v2M7 10h4m-4 4h2"/></symbol>
+      <symbol id="i-beast" viewBox="0 0 24 24"><path d="m5 9-2 3v5l5 4h8l5-4v-5l-2-3c3-1 3-5 2-7l-5 5-4-2-4 2-5-5c-1 2-1 6 2 7zM7 12l2 2m8-2-2 2m-5 4h4"/></symbol>
+      <symbol id="i-forge" viewBox="0 0 24 24"><path d="m5 21-2-2L15 7l2 2zM9 4l4-2 8 8-3 3-6-6-2 1-3-3zM4 6l4 4m6 6 5 5 2-2-5-5"/></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+      <symbol id="i-go" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></symbol>
+      <symbol id="i-done" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" stroke-width="3"/></symbol>
+      <symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 4v6h6M4 10a8 8 0 1 1 2 8" stroke-width="2.5"/></symbol>
+      <symbol id="i-all" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M8 6h9a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h9"/></symbol>
+      <symbol id="i-bio" viewBox="0 0 24 24"><path d="M5 18C1 8 12 4 21 3c0 7-1 20-16 15ZM3 21 15 9m-5 5h5m-5 0v-4"/></symbol>
+      <symbol id="i-phy" viewBox="0 0 24 24"><path d="m14 1-11 13h8l-1 9 11-14h-8z"/></symbol>
+      <symbol id="i-earth" viewBox="0 0 24 24"><path d="m1 19 7-12 3 5 5-9 7 16zM8 18l3-6m2-3 3 2 3-2M6 11l3 2 1-1"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 0 2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 11h14M12 3v8M8 18l-3 4m11-4 3 4M7 21h10M8.5 14.5h.3m6.4 0h.3"/></symbol>
+      <symbol id="i-crown" viewBox="0 0 24 24"><path d="m2 6 5 5 5-8 5 8 5-5-3 11H5zm4 15h12"/></symbol>
+    </defs>
+  </svg>
+  <header>
+    <div class="top wrap">
+      <h1>
+        <svg class="crest" aria-hidden="true" viewBox="0 0 72 54" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 16 36 4l17 12v19L36 49 19 35ZM23 14 36 8l13 6M16 17 2 13l5 7 9 3m0 4-8-3 5 6 3 1m40-14 14-4-5 7-9 3m0 4 8-3-5 6-3 1"/>
+          <path d="m36 0 3 4-3 4-3-4zm0 44 3 5-3 5-3-5z" fill="currentColor" stroke="none"/>
+          <use href="#i-train" x="20" y="10" width="32" height="32"/>
+        </svg>
+        <span>科學路網<small lang="en">SCIENCE RAILWAY</small></span>
+      </h1>
+      <nav aria-label="競技場">
+        <a href="map.html"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg>推塔</a>
+        <a href="tickets.html"><svg class="ico" aria-hidden="true"><use href="#i-pass"/></svg>車票</a>
+        <a href="beast.html"><svg class="ico" aria-hidden="true"><use href="#i-beast"/></svg>魔獸</a>
+        <a href="forge.html"><svg class="ico" aria-hidden="true"><use href="#i-forge"/></svg>工坊</a>
+        <button id="openReview" type="button" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V4a2 2 0 0 1 2-2h13v16H7a2 2 0 0 0 0 4h13v-4M9 2v16M12 7h5m-5 4h3"/></svg><span>錯題<span class="book-long">本</span></span><span id="reviewCount" hidden></span></button>
+      </nav>
+      <a class="player" href="select.html?back=metro"><span class="face"><img id="avatar" alt=""></span><span>換英雄</span></a>
     </div>
-    <a class="btn btn-ghost" href="map.html">🗺 推塔</a>
-    <a class="btn btn-ghost" href="tickets.html">🎫 車票</a>
-    <a class="btn btn-ghost" href="beast.html">👹 魔獸</a>
-    <a class="btn btn-ghost" href="forge.html">⚒ 工坊</a>
   </header>
-
-  <!-- 路網。SVG 固定寬度、外層可以左右滑 ——
-       捷運圖本來就是攤開來看的東西，硬塞進手機寬度只會每一站都擠成一團。 -->
-  <div class="board" id="board"></div>
-
-  <p class="mhint">每一站就是一個單元。<b>打贏這一站會亮起來</b>，兩站都亮，中間那段路線就通了。</p>
-
-  <div class="legend" id="legend"></div>
-
-</div>
-
-<script src="assets/js/heroes.js"></script>
-<script src="assets/js/gear.js"></script>
-<script src="assets/js/sci-bank.js"></script>
-<script src="assets/js/sci-lit.js"></script>
-<script src="assets/js/sci-engine.js"></script>
-<script src="assets/js/ticket.js"></script>
-<script src="assets/js/metro.js"></script>
-<script src="assets/js/sci-rail.js"></script>
+  <main>
+    <section id="journey" data-line="bio" aria-labelledby="topic">
+      <img class="landscape" id="scenery" alt="" fetchpriority="high">
+      <div class="scene-shade"></div>
+      <div class="hero wrap">
+        <div class="exhibit" aria-hidden="true">
+          <div class="orbit"><b></b><b></b><b></b><b></b></div>
+          <img id="island" alt="" fetchpriority="high">
+        </div>
+        <div class="brief">
+          <div aria-live="polite" aria-atomic="true">
+            <div class="meta"><span id="routeCode"></span><span class="type" id="reason"></span></div>
+            <h2 id="topic"></h2>
+            <p id="prompt"></p>
+          </div>
+          <div class="actions">
+            <a id="depart" class="start"><svg class="ico" aria-hidden="true"><use href="#i-train"/></svg><span id="action"></span></a>
+            <button id="prev" aria-label="上一站">上一站</button>
+            <button id="next" aria-label="下一站">下一站</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="railway">
+      <div class="toolbar">
+        <div class="wrap tools">
+          <div id="filters" role="group" aria-label="選擇路線"></div>
+          <div class="key" aria-label="站點狀態">
+            <span><i></i>未挑戰</span>
+            <span><i class="won"><svg class="ico" aria-hidden="true"><use href="#i-done"/></svg></i>已通車</span>
+            <span><i class="damaged"><svg class="ico" aria-hidden="true"><use href="#i-retry"/></svg></i>待再戰</span>
+          </div>
+        </div>
+      </div>
+      <section class="wrap board" id="board" aria-label="挑一站下車">
+        <div id="routes"></div>
+        <a id="hub">
+          <svg class="merge" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true">
+            <path class="from-bio" d="M0 50H22Q32 50 38 60L76 140Q81 150 92 150H100"/>
+            <path class="from-earth" d="M0 250H22Q32 250 38 240L76 160Q81 150 92 150H100"/>
+            <path class="from-phy" d="M0 150H100"/>
+          </svg>
+          <span class="destination">
+            <span class="medal"><img id="city" alt=""><span id="gate"></span></span>
+            <span class="hub-info">
+              <strong>段考總複習</strong>
+              <span id="progress"></span>
+              <span id="requirement"></span>
+            </span>
+          </span>
+        </a>
+      </section>
+      <footer class="wrap">
+        <button type="button" class="tip" id="myPass"><svg class="ico" aria-hidden="true"><use href="#i-pass"/></svg><span>戰績票夾</span> ›</button>
+        <span class="help">每場都拿得到戰績票。首次獲勝可收藏本站紀念票，相鄰兩站通關就能點亮鐵道。</span>
+      </footer>
+    </div>
+    <div class="dock" id="dock" hidden><div><span id="dockLine"></span><strong id="dockTopic"></strong></div><a class="start" id="dockDepart"></a></div>
+  </main>
+  <noscript>請開啟 JavaScript 以查看選站路網。</noscript>
+  <script src="assets/js/heroes.js"></script>
+  <script src="assets/js/gear.js"></script>
+  <script src="assets/js/sci-bank.js"></script>
+  <script src="assets/js/sci-lit.js"></script>
+  <script src="assets/js/sci-engine.js"></script>
+  <script src="assets/js/ticket.js?v=57"></script>
+  <script src="assets/js/sci-rail.js?v=57"></script>
+  <script src="assets/js/station-guide.js?v=57"></script>
+  <script src="assets/js/study.js?v=57"></script>
+  <script src="assets/js/metro.js?v=57"></script>
 </body>
 </html>

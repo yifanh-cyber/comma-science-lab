@@ -102,11 +102,17 @@
   /* 進度節點。推塔記塔、路網記站，存的是同一張表 ——
    * 兩邊的 id 不會撞（bio-1 對 bio-cell），沒必要為此開第二個 key。 */
   const NODE = Q.get('node');
+  const BOSS = NODE === 'boss-final';
+  const STUDY = window.SciStudy;
   const BACK = Q.get('back') === 'metro' ? 'metro.html'
     : Q.get('back') === 'beast' ? 'beast.html' : 'map.html';
 
   /* 討伐錯題魔獸。對手不是英雄而是一隻魔獸，題目只從牠地盤裡出 ——
    * 這一場要打的是自己錯過的東西，不是隨機的新題。 */
+  for (const link of [document.getElementById('leave'),document.getElementById('briefLeave')]) {
+    link.href=STUDY.returnTo;
+    link.textContent=link.getAttribute('href')==='map.html'?'回推塔':link.getAttribute('href')==='beast.html'?'回魔獸巢':'回路網';
+  }
   const B = window.SciBeast;
   /* 所有戰鬥入口統一走這一道判定。
    * 魔獸巢的按鈕本來就看 awake()，但網址列與結算畫面的「再打一場」
@@ -139,14 +145,27 @@
    * 所以這裡先抽定本場的五個單元：簡報有東西可講，這一場也才有主題。 */
   const LPOOL = (() => {
     if (BEAST || TOPIC) return null;
+    const take = (bag, n) => {
+      const out = [];
+      while (out.length < n && bag.length) {
+        out.push(bag.splice(Math.floor(Math.random() * bag.length), 1)[0]);
+      }
+      return out;
+    };
+    /* 段考總複習是三科一起考。照 LANE 抽的話，LANE 在沒指定時會退回英雄的本命路，
+     * 生命獵手打完總複習就只被考了生物 —— 那不是段考，是第四條生物線。
+     * 所以這一場先在每一路各抓一站保底，再從剩下的補滿，三科一定都到齊。 */
+    if (BOSS) {
+      const seed = ['bio', 'phy', 'earth']
+        .map((k) => take((window.SciArena.byLane(k) || []).map((t) => t.id), 1)[0])
+        .filter(Boolean);
+      const rest = window.SciArena.TOPICS
+        .map((t) => t.id).filter((id) => !seed.includes(id));
+      return seed.concat(take(rest, 5 - seed.length));
+    }
     const all = (window.SciArena.byLane(LANE) || []).map((t) => t.id);
     if (all.length <= 5) return all.length ? all : null;
-    const bag = all.slice();
-    const pick = [];
-    while (pick.length < 5 && bag.length) {
-      pick.push(bag.splice(Math.floor(Math.random() * bag.length), 1)[0]);
-    }
-    return pick;
+    return take(all.slice(), 5);
   })();
 
   $('#laneName').textContent = BEAST
@@ -230,6 +249,7 @@
       wrongs: 0,
       hunt: 0,            /* 生命獵手：同主題連續答對的次數 */
       lastTopic: null,
+      review: [],
       mis: [],            /* 這一場踩到的迷思 */
       seen: {},           /* 這一場考到的單元：{ id: { n, wrong } } */
       woke: null,         /* 這一場餵醒了哪一隻錯題魔獸 */
@@ -365,6 +385,8 @@
       e.n++;
     }
 
+    $('#roundNo').textContent = '第 '+S.total+' 題';
+    $('.qzone').scrollTop=0;
     $('#qTag').textContent = S.q.topicName;
     $('#qText').innerHTML = S.q.q;
     $('#why').innerHTML = '';
@@ -471,6 +493,7 @@
   }
 
   function miss(chosen) {
+    window.SciNotebook.record(S.review,S.q,chosen);
     S.combo = 0;
     S.hunt = 0;
     S.wrongs++;
@@ -512,6 +535,7 @@
 
   function timeout() {
     if (S.locked) return;
+    window.SciNotebook.record(S.review,S.q,-1);
     stopTimer();
     S.combo = 0;
     S.hunt = 0;
@@ -645,7 +669,7 @@
         : `牠又吃掉了你兩題。現在身上還有 ${after.miss} 題。`;
       const go = box.querySelector('a');
       go.href = 'beast.html';
-      go.textContent = '回魔獸巢 ▸';
+      go.textContent = '回魔獸巢';
       /* 收服之後沒有「再打一場」—— 牠已經是夥伴了。
        * 留著按下去也只會被入口判定擋回魔獸巢，那不如不要出現。 */
       $('#again').hidden = after.stage === 'pet';
@@ -665,7 +689,7 @@
     box.querySelector('.d').textContent = B.MAP[id].flavor;
     const go = box.querySelector('a');
     go.href = `battle.html?beast=${id}&back=beast`;
-    go.textContent = '現在就討伐 ▸';
+    go.textContent = '現在就討伐';
   }
 
   function finish(won) {
@@ -701,8 +725,8 @@
       back.hidden = false;
       back.href = BACK;
       back.textContent = BACK === 'metro.html'
-        ? (won ? '回路網 ▸ 看這站亮起來' : '回路網')
-        : (won ? '回地圖 ▸ 看塔倒下' : '回地圖');
+        ? (won ? '回路網看進度' : '回路網')
+        : (won ? '回地圖看進度' : '回地圖');
     }
 
     $('#stAcc').textContent = acc + '%';
@@ -735,6 +759,7 @@
       box.style.display = 'none';
     }
 
+    STUDY.finish({won,review:S.review,ok:S.ok,total:S.total,beast:BEAST});
     $('#result').classList.add('on');
   }
 
@@ -782,7 +807,7 @@
       $('#briefSub').textContent = `${b.place} ／ ${b.lesson}。牠就是靠這個誤解長大的，先看懂，再去把牠打回來。`;
     } else if (TOPIC) {
       $('#briefTitle').textContent = `${nameOf(ids[0])} ・ 上車前重點`;
-      $('#briefSub').textContent = '三件事記住就夠了，表格是最常考的對照，最後一行是最多人栽的地方。';
+      $('#briefSub').textContent = '先讀三個重點，留意容易混淆的觀念。準備好了再開始計時。';
     } else {
       $('#briefTitle').textContent = `本場範圍 ・ ${ids.length} 個單元`;
       $('#briefSub').textContent = '這一場只考下面這幾站，開打前已經抽好了。每張卡三個重點，最後一行是最多人栽的地方。';
@@ -802,6 +827,7 @@
     $('#briefNotes').innerHTML = head + ids
       .map((id) => NOTE.card(id, (ids.length > 1 || BEAST) ? { name: nameOf(id) } : {})).join('');
 
+    STUDY.prepare({ids,lane:LANE,beast:BEAST});
     box.hidden = false;
     $('#briefGo').addEventListener('click', () => { box.hidden = true; done(); }, { once: true });
   }
@@ -837,6 +863,7 @@
   /* ---------- 開場 ---------- */
   function start() {
     reset();
+    stage.inert=false;
     $('#result').classList.remove('on');
     stage.classList.remove('wiped');
     foeFig.classList.remove('die', 'gloat');

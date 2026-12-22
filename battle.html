@@ -8,8 +8,11 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="assets/css/arena.css">
 <link rel="stylesheet" href="assets/css/gear.css">
+<link rel="stylesheet" href="assets/css/railway-theme.css">
+<link rel="icon" href="assets/img/metro/train-bio.webp" type="image/webp">
+<link rel="stylesheet" href="assets/css/study.css?v=57">
 </head>
-<body>
+<body class="battle-page">
 
 <!-- 場景。英雄選定後由 battle.js 換成該英雄的領域場景。 -->
 <div id="scene"></div>
@@ -17,7 +20,7 @@
 <div id="stage">
 
   <div class="topbar">
-    <a href="select.html" aria-label="回英雄選擇">◂ 換英雄</a>
+    <a href="metro.html" id="leave">回路網</a>
     <span id="laneName">理化</span>
     <span class="skill" id="skillChip"></span>
   </div>
@@ -66,7 +69,7 @@
 
   <!-- 下段：題目與選項 -->
   <div class="qzone">
-    <span class="qtag" id="qTag">—</span>
+    <div class="qtag"><span id="roundNo"></span><span id="qTag">—</span></div>
     <div class="qbox">
       <!-- 情境前言。素養題與實驗題才有，一般題目這一塊是空的。 -->
       <div class="qctx" id="qCtx" hidden></div>
@@ -74,40 +77,83 @@
       <div class="timer" id="timerBar"><i></i></div>
     </div>
     <div class="opts" id="opts"></div>
-    <div class="why" id="why"></div>
+    <div class="why" id="why" aria-live="polite"></div>
   </div>
 
 </div>
 
-<!-- 作戰簡報。上車前先把這一站的重點看過一遍 ——
-     打完才知道考什麼，那只是測驗；打之前知道，才是上課。 -->
+<!-- 開始作答前不計時，暖身解答不會寫入答題紀錄。 -->
 <div id="brief" hidden>
-  <div class="card">
-    <p class="eyebrow">COMMA SCIENCE ARENA / BRIEFING</p>
-    <h3 id="briefTitle">作戰簡報</h3>
-    <p class="sub" id="briefSub"></p>
-    <div class="notes" id="briefNotes"></div>
-    <button class="btn btn-go btn-lg" id="briefGo" type="button">看完了，出戰 ▸</button>
+  <div class="card lesson">
+    <section class="platform">
+      <div class="brief-row"><a href="metro.html" id="briefLeave">回路網</a><span class="platform-id" id="stationCode"></span></div>
+      <div class="station-art" aria-hidden="true"><i></i><img id="stationArt" alt=""></div>
+      <div class="ponder" id="warmup" hidden>
+        <p class="rail-kicker">上車前，想一想</p>
+        <h2 id="warmQ"></h2>
+        <details><summary><span>看解答</span><span>收起解答</span></summary><p id="warmA"></p></details>
+      </div>
+    </section>
+    <section class="syllabus">
+      <div class="syllabus-inner">
+        <div class="rail-kicker" id="introLabel">戰前重點</div>
+        <h3 id="briefTitle">作戰簡報</h3>
+        <p class="sub" id="briefSub"></p>
+        <div class="notes" id="briefNotes"></div>
+      </div>
+      <div class="launch"><button class="btn btn-go btn-lg" id="briefGo" type="button">開始戰鬥<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h19m-7-7 7 7-7 7"/></svg></button></div>
+    </section>
   </div>
 </div>
 
 <!-- 結算 -->
 <div id="result">
-  <div class="card">
-    <!-- 勝敗橫幅、評級徽章、MVP。三張都是去背圖，
-         MVP 只在全對時才出現，所以預設是收起來的。 -->
-    <img class="banner" id="verdictImg" alt="">
-    <img class="gradepic" id="gradeImg" alt="">
-    <img class="mvp" id="mvpImg" src="assets/img/result/mvp.webp" alt="MVP" hidden>
-    <div class="verdict" id="verdict"></div>
-
-    <div class="stats">
+  <div class="card report">
+    <section class="honors">
+      <div class="rail-kicker" id="resultLane">本場戰績</div>
+      <div class="emblems">
+        <img class="banner" id="verdictImg" alt="">
+        <img class="gradepic" id="gradeImg" alt="">
+        <img class="mvp" id="mvpImg" src="assets/img/result/mvp.webp" alt="MVP" hidden>
+      </div>
+      <div class="verdict" id="verdict"></div>
+    </section>
+    <section class="recap">
+      <div class="rail-kicker" id="scoreLabel"></div>
+      <h2 id="resultName"></h2>
+      <div class="stats">
       <div><div class="k">正確率</div><div class="v" id="stAcc">—</div></div>
       <div><div class="k">最高連擊</div><div class="v" id="stCombo">—</div></div>
       <div><div class="k">暴擊</div><div class="v" id="stCrit">—</div></div>
       <div><div class="k">耗時</div><div class="v" id="stTime">—</div></div>
     </div>
 
+      <div class="revisit"><span id="scoreNote"></span><button class="btn btn-ghost" type="button" id="reviewRound" hidden>重練錯題</button></div>
+    <!-- 錯題魔獸。一般場是「你剛剛餵大了誰」，討伐場是「牠變成什麼了」。 -->
+    <div class="beastbox" id="beastBox" hidden>
+      <img alt="">
+      <div class="t">
+        <p class="k"></p>
+        <p class="n"></p>
+        <p class="d"></p>
+      </div>
+      <a class="btn btn-ghost" href="beast.html">回魔獸巢</a>
+    </div>
+
+    <div class="loot" id="loot"></div>
+
+    <!-- 打贏一站就發一張紀念車票。票直接畫出來給他看 ——
+         寫「獲得車票一張」沒有人會去圖鑑確認，看到票才會想存。 -->
+    <div class="tixget" id="tixGet" hidden>
+      <p class="k">獲得紀念車票 ／ TICKET</p>
+      <div class="pic" id="tixPic"></div>
+      <div class="act">
+        <button class="btn btn-ghost" id="tixSave" type="button">存成圖片</button>
+        <a class="btn btn-ghost" href="tickets.html">車票圖鑑</a>
+      </div>
+    </div>
+
+      <details id="reportDetails"><summary>本場重點與解析</summary>
     <div class="mislist" id="misBox">
       <h4>本場踩到的迷思</h4>
       <ul></ul>
@@ -121,36 +167,14 @@
       <div class="notes" id="debriefNotes"></div>
     </div>
 
-    <!-- 錯題魔獸。一般場是「你剛剛餵大了誰」，討伐場是「牠變成什麼了」。 -->
-    <div class="beastbox" id="beastBox" hidden>
-      <img alt="">
-      <div class="t">
-        <p class="k"></p>
-        <p class="n"></p>
-        <p class="d"></p>
+      </details>
+      <div class="report-actions">
+        <a id="nextStop" class="btn btn-go btn-lg" hidden></a>
+        <button class="btn btn-go btn-lg" id="again" type="button">再打一場</button>
+        <a class="btn btn-ghost btn-lg" id="toMap" href="map.html" hidden>回地圖</a>
+        <a class="btn btn-ghost btn-lg" href="forge.html">裝備工坊</a>
       </div>
-      <a class="btn btn-ghost" href="beast.html">回魔獸巢 ▸</a>
-    </div>
-
-    <div class="loot" id="loot"></div>
-
-    <!-- 打贏一站就發一張紀念車票。票直接畫出來給他看 ——
-         寫「獲得車票一張」沒有人會去圖鑑確認，看到票才會想存。 -->
-    <div class="tixget" id="tixGet" hidden>
-      <p class="k">獲得紀念車票 ／ TICKET</p>
-      <div class="pic" id="tixPic"></div>
-      <div class="act">
-        <button class="btn btn-ghost" id="tixSave" type="button">⬇ 存成圖片</button>
-        <a class="btn btn-ghost" href="tickets.html">🎫 車票圖鑑</a>
-      </div>
-    </div>
-
-    <div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap">
-      <button class="btn btn-go btn-lg" id="again" type="button" style="flex:1">再打一場</button>
-      <!-- 只有從推塔地圖打過來才出現。 -->
-      <a class="btn btn-ghost btn-lg" id="toMap" href="map.html" hidden>回地圖</a>
-      <a class="btn btn-ghost btn-lg" href="forge.html">裝備工坊</a>
-    </div>
+    </section>
   </div>
 </div>
 
@@ -160,10 +184,12 @@
 <script src="assets/js/sci-lit.js"></script>
 <script src="assets/js/sci-engine.js"></script>
 <script src="assets/js/sci-sfx.js"></script>
-<script src="assets/js/sci-note.js"></script>
+<script src="assets/js/sci-note.js?v=57"></script>
 <script src="assets/js/beast.js"></script>
 <script src="assets/js/ticket.js"></script>
-<script src="assets/js/battle.js"></script>
-<script src="assets/js/sci-rail.js"></script>
+<script src="assets/js/sci-rail.js?v=57"></script>
+<script src="assets/js/station-guide.js?v=57"></script>
+<script src="assets/js/study.js?v=57"></script>
+<script src="assets/js/battle.js?v=57a"></script>
 </body>
 </html>
