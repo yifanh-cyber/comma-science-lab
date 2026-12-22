@@ -277,6 +277,7 @@
 
   function reset() {
     S = {
+      stars: window.StarBridge?.begin(TOPIC, trial),
       foeHP: CFG.foeHP,
       meHP: CFG.meHP,
       combo: 0,
@@ -460,6 +461,8 @@
 
   function lockOptions(chosen, correct) {
     S.locked = true;
+    // 按鈕、鍵盤和超時共用一次鎖答。後續必殺技及結算不再重算。
+    S.stars?.answer(S.q, chosen);
     [...$('#opts').children].forEach((b, i) => {
       b.disabled = true;
       if (i === correct) b.classList.add('ok');
@@ -843,6 +846,7 @@
     if (boss) boss.finish({won,seen:S.seen,hadGold});
     awake.finish(S.ok);
     honor.settle(won,S);
+    S.stars?.finish();
     $('#result').classList.add('on');
   }
 

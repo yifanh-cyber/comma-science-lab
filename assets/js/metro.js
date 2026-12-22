@@ -164,6 +164,7 @@
     selected=t;
     const changeHero=document.querySelector('.player');
     document.querySelector('#awakeLink').href='awake.html?back=metro&station='+encodeURIComponent(t.id)+'&line='+filter;
+    if($('atlasLink')) $('atlasLink').href='stars.html?station='+encodeURIComponent(t.id)+'&line='+filter;
     $('collectLink').href='collection.html?back=metro&station='+encodeURIComponent(t.id)+'&line='+filter;
     changeHero.href='select.html?back=metro&station='+encodeURIComponent(t.id)+'&line='+filter;
     for (const button of controls.values()) button.setAttribute('aria-pressed',String(button.dataset.id===t.id));

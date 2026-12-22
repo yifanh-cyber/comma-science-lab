@@ -6,13 +6,19 @@
   <meta name="theme-color" content="#081528">
   <meta name="robots" content="noindex">
   <title>科學路網 ｜ 逗點 AI 自然科學競技場</title>
-  <link rel="stylesheet" href="assets/css/metro.css?v=62a">
+  <link rel="stylesheet" href="assets/css/metro.css?v=63">
 <meta name="description" content="搭上三條科學列車，從 85 個國中自然單元選一站挑戰。先讀重點，再與對手交手，收集每站首通紀念票。">
 <link rel="icon" href="assets/img/metro/train-bio.webp" type="image/webp">
 <link rel="stylesheet" href="assets/css/study.css?v=57">
 <link rel="stylesheet" href="assets/css/boss.css?v=58a">
 <link rel="stylesheet" href="assets/css/awake-nav.css?v=59">
 <link rel="stylesheet" href="assets/css/honor-ui.css?v=60">
+<style>
+@media(min-width:736px){body.metro .top{gap:clamp(12px,2vw,38px)}body.metro .top nav{gap:clamp(10px,1.65vw,32px)}}
+@media(max-width:970px){body.metro .top nav{gap:10px}body.metro .top nav a,body.metro .top nav button{font-size:13px;letter-spacing:0}}
+@media(min-width:736px) and (max-width:870px){body.metro .top nav a,body.metro .top nav button{flex-direction:column;justify-content:center;gap:2px}}
+@media(max-width:735px){body.metro .top nav{gap:4px;justify-content:space-between}body.metro .top nav a,body.metro .top nav button{font-size:12px}}
+</style>
 </head>
 <body class="metro">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -51,6 +57,7 @@
         <a id="awakeLink" href="awake.html?back=metro"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6 7-3-3 10-7 7-7-7L2 5l7 3zM8 12l4 5 4-5-4-4z"/></svg>覺醒</a>
         <a id="collectLink" href="collection.html?back=metro"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 5-2 4 3 4-3 5 2-2 5 2 5-9 7-9-7 2-5Zm2 5 7 5 7-5m-7-4v9"/></svg>典藏</a>
         <a href="map.html"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg>推塔</a>
+        <a id="atlasLink" href="stars.html"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg>星圖</a>
         <a href="tickets.html"><svg class="ico" aria-hidden="true"><use href="#i-pass"/></svg>車票</a>
         <a href="beast.html"><svg class="ico" aria-hidden="true"><use href="#i-beast"/></svg>魔獸</a>
         <a href="forge.html"><svg class="ico" aria-hidden="true"><use href="#i-forge"/></svg>工坊</a>
@@ -154,7 +161,7 @@
   <script src="assets/js/sci-rail.js?v=62a"></script>
   <script src="assets/js/station-guide.js?v=62a"></script>
   <script src="assets/js/study.js?v=62a"></script>
-  <script src="assets/js/metro.js?v=62a"></script>
+  <script src="assets/js/metro.js?v=63"></script>
 <script src="assets/js/boss-book.js?v=62a"></script>
 </body>
 </html>
