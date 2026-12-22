@@ -1,132 +1,103 @@
-/* =========================================================
-   逗點 AI 自然科學競技場 — 車票圖鑑（頁面）
-   COMMA SCIENCE ARENA / ticket collection page
-   ========================================================= */
-
-(function () {
+/* 站票按固定 ID 收藏。查看、搜尋與換線不寫入戰績。 */
+(() => {
   'use strict';
-
-  const T = window.SciTicket;
-  const $ = (s) => document.querySelector(s);
-
-  const shelf = $('#shelf');
-  const viewer = $('#viewer');
-  const vstage = $('#vstage');
-  const vnote = $('#vnote');
-
-  const SECT = [
-    { lane: 'bio', title: '🌿 生物線', hex: T.LINE.bio.hex },
-    { lane: 'phy', title: '⚡ 理化線', hex: T.LINE.phy.hex },
-    { lane: 'earth', title: '🌋 地科線', hex: T.LINE.earth.hex },
-    { lane: 'gold', title: '🏆 段考總複習金票', hex: '#ffd23f' },
-  ];
-
-  let open = null;   /* 正在放大的那張票的 id */
-
-  function esc(s) {
-    return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const T=window.SciTicket, $=id=>document.getElementById(id);
+  const shelf=$('shelf'), viewer=$('viewer'), sections=['bio','phy','earth','gold'];
+  const cat=T.catalog(), byId=new Map(cat.map(t=>[t.id,t]));
+  const names={bio:'生物線',phy:'理化線',earth:'地科線',gold:'段考總複習金票'};
+  const lines={bio:'#77e3b7',phy:'#85caff',earth:'#ffb37b',gold:'#ffe197'};
+  const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const thumb=t=>'assets/img/ticket/pass/thumb/'+t.id+'.webp?v=62a';
+  const target=t=>'battle.html?'+new URLSearchParams({lane:t.lane,topic:t.id,node:t.id,back:'metro',line:t.lane});
+  let lane='all',fresh=false,request=0,selected=null;
+  function card(t,r){
+    const label=t.code+' '+t.name,metal=t.gold?' gold':'';
+    const a=r?'已收藏，檢視車票':t.gold?'開啟魔王圖鑑':'前往挑戰';
+    const tag=r||t.gold?'button':'a';
+    const link=r?'type="button" data-id="'+t.id+'" aria-haspopup="dialog"':t.gold?'type="button" aria-haspopup="dialog"':'href="'+esc(target(t))+'"';
+    return '<'+tag+' class="tk'+(r?'':' off')+metal+'" '+link+' aria-label="'+esc(label+'，'+a)+'">'
+       +'<img class="art" src="'+thumb(t)+'" loading="lazy" decoding="async" alt="">'
+       +'<div class="cap"><span class="t-code">'+t.code+'</span><span class="nm">'+esc(t.name)+'</span></div>'
+       +'<div class="t-sub"><span>'+(r?'LV.'+(t.gold?'MAX':T.island(r,false))+'　#'+esc(String(r.n).padStart(3,'0')):t.gold?'正式戰首勝可得':t.fresh?'新增站點':'主線站點')+'</span>'
+       +'<span class="t-action">'+(r?'檢視車票':t.gold?'魔王圖鑑':'前往挑戰')+' ›</span></div></'+tag+'>';
   }
-
-  /* 票面成品圖的縮圖。原圖一張 200 KB，這頁一次排 41 張 ——
-   * 全上原圖等於開頁就下載 8 MB，卡片會一格一格慢慢浮出來。
-   * 放大檢視與存檔才走原圖（ticket.js 的 render）。 */
-  const face = (id) => `assets/img/ticket/pass/thumb/${id}.webp`;
-
-  function stub(c) {
-    const rec = T.get(c.id);
-    const style = `--c:${c.hex}`;
-    const art = `<img class="art" src="${face(c.id)}" alt="${esc(c.name)}" loading="lazy" decoding="async">`;
-    if (!rec) {
-      /* 沒拿到就直接給一條去搭車的路。
-       * 圖鑑的空格如果只是空格，看完就關掉了。 */
-      if (c.gold) return `<button class="tk off gold" type="button" style="${style}" aria-haspopup="dialog">${art}`
-        + '<div class="cap"><p class="nm">正式戰首勝可得</p><span class="go">魔王圖鑑 ›</span></div></button>';
-      const href = `battle.html?lane=${c.lane}&topic=${c.id}&node=${c.id}&back=metro`;
-      return `<a class="tk off" style="${style}" href="${href}">${art}`
-        + `<div class="cap"><p class="nm">${esc(c.name)}</p>`
-        + '<span class="go">去搭這一站 ▸</span></div></a>';
-    }
-    const lv = T.island(rec, c.gold);
-    return `<button class="tk${c.gold ? ' gold' : ''}" style="${style}" type="button" data-id="${c.id}">${art}`
-      + `<div class="cap"><p class="nm">${esc(c.name)}</p>`
-      + `<p class="lv">${lv === 8 ? 'LV.MAX' : 'LV.' + lv} ・ #${String(rec.n).padStart(3, '0')}</p></div></button>`;
+  function summary(book){
+    const stops=cat.filter(t=>!t.gold),owned=stops.filter(t=>book[t.id]);
+    const latest=cat.filter(t=>book[t.id]).sort((a,b)=>book[b.id].n-book[a.id].n)[0];
+    const highlight=latest||stops.find(t=>t.fresh)||stops[0];
+    $('tally').innerHTML='站票 <b>'+owned.length+'</b> / '+stops.length+'<span>金票 '+(book[T.HUB_ID]?'1':'0')+' / 1</span>';
+    $('t-fill').style.width=owned.length/stops.length*100+'%';
+    $('t-feature').innerHTML='<button type="button" data-page="'+highlight.id+'" aria-haspopup="dialog" aria-label="放大 '+esc(highlight.code+' '+highlight.name)+'">'
+        +'<img src="assets/img/ticket/pass/'+highlight.id+'.webp?v=62a" alt="'+esc(highlight.name)+'">'
+        +'<span>'+(latest?'最新收藏':'新站樣票')+'　'+esc(highlight.code+' '+highlight.name)+'　↗</span></button>';
   }
-
-  function build() {
-    const cat = T.catalog();
-    const have = T.count();
-    $('#tally').innerHTML = `已收藏 <b>${have}</b> / ${cat.length} 張`;
-
-    shelf.innerHTML = SECT.map((s) => {
-      const items = cat.filter((c) => c.lane === s.lane);
-      const done = items.filter((c) => T.get(c.id)).length;
-      return `<section class="sec" style="--c:${s.hex}">`
-        + `<h2>${s.title}<span class="c">${done} / ${items.length}</span></h2>`
-        + `<div class="grid">${items.map(stub).join('')}</div></section>`;
-    }).join('');
+  function build(){
+    const book=T.all();
+    const word=$('t-query').value.trim().toLowerCase();
+    const status=$('t-status').value;
+    let count=0;
+    shelf.innerHTML=sections.map(key=>{
+      if(lane!=='all'&&key!==lane)return '';
+      const line=cat.filter(t=>t.lane===key);
+      const done=line.filter(t=>book[t.id]).length;
+      const result=line.filter(t=>(!fresh||t.fresh) && (status==='any'||(status==='have')===!!book[t.id])
+        && window.RailKeywords.match(t,word));
+      if(!result.length)return '';
+      count+=result.length;
+      return '<section class="sec" style="--c:'+lines[key]+'"><h2>'+names[key]+' <span class="c">已收藏 '+done+' / '+line.length+'</span></h2>'
+        +'<div class="grid">'+result.map(t=>card(t,book[t.id])).join('')+'</div></section>';
+    }).join('')||'<div class="t-none"><p>目前沒有符合條件的車票。</p><button type="button" id="t-clear">清除篩選</button></div>';
+    $('t-total').textContent='顯示 '+count+' 張';
   }
-
-  /* ---------- 放大 ---------- */
+  function route(key){
+    lane=key;
+    for(const b of $('t-routes').children)b.setAttribute('aria-pressed',String(key===b.dataset.route));
+    if(lane==='gold')fresh=false;
+    $('t-fresh').disabled=lane==='gold';
+    $('t-fresh').setAttribute('aria-pressed',String(fresh));build();
+  }
+  $('t-routes').addEventListener('click',e=>{const b=e.target.closest('[data-route]');if(b) route(b.dataset.route)});
+  $('t-query').addEventListener('input',build);
+  $('t-status').addEventListener('change',build);
+  $('t-fresh').addEventListener('click',()=>{fresh=!fresh;route(lane)});
   function show(id) {
-    open = id;
-    viewer.hidden = false;
-    vstage.innerHTML = '<p class="wait">排版中…</p>';
-    vnote.textContent = '';
-    T.render(id).then((cv) => {
-      if (open !== id) return;
-      vstage.innerHTML = '';
-      vstage.appendChild(cv);
-      const m = T.meta(id);
-      vnote.textContent = m.gold
-        ? '段考總複習首勝金票。路網和推塔共用這一張，重打會保留原票號。'
-        : '存下來的是 1600×700 的 PNG，可以直接丟群組。';
-    }).catch(() => {
-      vstage.innerHTML = '<p class="wait">浮島圖載入失敗，重新整理再試一次。</p>';
-    });
+    const t=byId.get(id),r=T.get(id);
+    if(!t||!r)return;
+    const now=++request;selected=id;
+    $('vtitle').textContent=t.code+'　'+t.name;
+    $('vstage').textContent='載入中…';$('vnote').textContent='';$('vsave').disabled=true;
+    if(!viewer.open)viewer.showModal();
+    T.render(id).then(cv=>{
+      if(request!==now||!viewer.open)return;
+      if(!cv)throw Error('無此車票');
+      cv.setAttribute('role','img');cv.setAttribute('aria-label',t.name+'紀念票');
+      $('vstage').replaceChildren(cv);$('vsave').disabled=false;
+      $('vnote').textContent='首勝 '+T.dateOf(r.t)+'　·　票號 #'+String(r.n).padStart(3,'0')+'　·　'+(t.gold?'魔王金票':'LV.'+T.island(r,false));
+    }).catch(()=>{if(request===now)$('vstage').textContent='車票暫時無法載入，請關閉後再試。'});
   }
-
-  function hide() {
-    open = null;
-    viewer.hidden = true;
-    vstage.innerHTML = '';
-  }
-
-  shelf.addEventListener('click', (e) => {
-    if (e.target.closest('.tk.off.gold')) {
-      if (window.SciBossBook) window.SciBossBook.open();
-      else location.href='metro.html';
-      return;
-    }
-    const b = e.target.closest('.tk[data-id]');
-    if (b) show(b.dataset.id);
+  shelf.addEventListener('click',e=>{
+    if(e.target.closest('#t-clear')){$('t-query').value='';$('t-status').value='any';fresh=false;route('all');return}
+    if(e.target.closest('.tk.off.gold')){if(window.SciBossBook)window.SciBossBook.open();else location.href='metro.html';return}
+    const b=e.target.closest('.tk[data-id]');if(b)show(b.dataset.id);
   });
-
-  $('#vclose').addEventListener('click', hide);
-  viewer.addEventListener('click', (e) => { if (e.target === viewer) hide(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) hide(); });
-
-  $('#vsave').addEventListener('click', () => {
-    if (open) T.save(open);
+  $('t-feature').addEventListener('click',e=>{
+    const id=e.target.closest('button')?.dataset.page;
+    if(id)T.get(id)?show(id):window.SciRail?.preview(id);
   });
-
-  /* ---------- 暱稱 ---------- */
-  const nick = $('#nick');
-  nick.value = T.nick();
-  nick.addEventListener('input', () => {
-    T.setNick(nick.value);
-    /* 打開中的票要跟著改名。存下去才發現印的是舊名字，
-     * 那張圖就白存了。 */
-    if (open) show(open);
-  });
-
+  $('vclose').addEventListener('click',()=>viewer.close());
+  viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()});
+  viewer.addEventListener('close',()=>{++request;selected=null;$('vstage').replaceChildren()});
+  $('vsave').addEventListener('click',()=>{if(selected)T.save(selected)});
+  const nick=$('nick');nick.value=T.nick();
+  nick.addEventListener('input',()=>T.setNick(nick.value));
   function refresh() {
-    build();
-    if (open && !T.get(open)) hide();
-    if (document.activeElement !== nick) nick.value = T.nick();
+    summary(T.all());build();
+    if(selected&&!T.get(selected))viewer.close();
+    if(document.activeElement!==nick)nick.value=T.nick();
   }
-  window.addEventListener('pageshow', e => { if (e.persisted) refresh(); });
-  window.addEventListener('storage', e => {
-    if (!e.key || e.key==='commaScienceArena.tickets' || e.key==='commaScienceArena.nick') refresh();
+  window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+  window.addEventListener('storage',e=>{
+    if(!e.key||e.key==='commaScienceArena.tickets'||e.key==='commaScienceArena.nick')refresh();
   });
-  build();
+  refresh();
 })();

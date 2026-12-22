@@ -367,7 +367,11 @@
   const ALL = BANK ? TOPICS.concat(BANK.TOPICS) : TOPICS;
 
   const INDEX = Object.create(null);
-  ALL.forEach((t) => { INDEX[t.id] = t; });
+  ALL.forEach((t) => {
+    const stop=global.SciStations?.get(t.id);
+    if (stop) t.name=stop.name;
+    INDEX[t.id] = t;
+  });
 
   function byLane(lane) { return ALL.filter((t) => t.lane === lane); }
 

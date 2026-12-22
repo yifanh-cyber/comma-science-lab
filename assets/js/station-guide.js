@@ -82,3 +82,10 @@ window.SciGuide = { questions: {
   "ea-lit": "例如某地明天下午的降雨機率是 30%，表示在預報的那段時間內，該地有三成機會出現可測得的降雨。",
   "ea-exp": "眼睛要放在代表地球的位置。讓燈固定，把代表月球的球繞著自己移動，觀察從地球看得見多少受光面。"
 } };
+
+/* 擴站新增的站，戰前重點跟著自己的題庫檔一起來（bank-*.js 寫進 SciGuideExt）。
+ * 那些檔案比這一支先載入，所以在這裡把兩邊併成同一份，前端只認得 SciGuide。 */
+if (window.SciGuideExt) {
+  Object.assign(window.SciGuide.questions, window.SciGuideExt.questions);
+  Object.assign(window.SciGuide.answers, window.SciGuideExt.answers);
+}

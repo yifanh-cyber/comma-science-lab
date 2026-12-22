@@ -54,7 +54,10 @@
     return m && typeof m === 'object' ? m : {};
   }
   function get(id) { return all()[id] || null; }
-  function count() { return Object.keys(all()).length; }
+  function count() {
+    const receipts = all();
+    return catalog().filter(t => receipts[t.id]).length;
+  }
 
   function nick() {
     const s = read(K_N, '');
@@ -69,8 +72,9 @@
    * 重打同一站就換一個號碼的話，這本圖鑑就沒有先後可言了。 */
   function award(id) {
     const m = all();
-    if (m[id]) return null;
-    m[id] = { n: Object.keys(m).length + 1, t: Date.now() };
+    if (m[id] || !meta(id)) return null;
+    const last = Object.values(m).reduce((n,r) => Number.isSafeInteger(r?.n) ? Math.max(n,r.n) : n,0);
+    m[id] = { n: last + 1, t: Date.now() };
     write(K_T, m);
     return m[id];
   }
@@ -82,24 +86,15 @@
   }
   const cityImg = (lv) => `assets/img/city/city-0${lv}.webp`;
 
-  /* ---------- 目錄 ----------
-   * 票的清單直接從題庫長出來，不另外維護一張表 ——
-   * 新增一個單元就會自動多一張票，不會有「有站沒票」的狀況。 */
+  /* 以固定站碼為準。轉乘共用同一 ID，收藏 85 張站票另加 1 張金票。 */
   function catalog() {
-    const A = global.SciArena;
-    const out = [];
-    Object.keys(LINE).forEach((key) => {
-      A.byLane(key).forEach((t) => {
-        out.push({
-          id: t.id, name: t.name, lane: key,
-          hex: LINE[key].hex, icon: LINE[key].icon,
-          lineName: LINE[key].name, laneName: LINE[key].lane,
-          gold: false,
-        });
-      });
-    });
+    const out = global.SciStations.LIST.map(t => ({
+      id:t.id, code:t.code, name:t.name, lane:t.lane, subject:t.subject,
+      fresh:!!t.fresh, via:t.via, kp:t.kp, hex:LINE[t.lane].hex,
+      icon:LINE[t.lane].icon, lineName:LINE[t.lane].name, laneName:LINE[t.lane].lane, gold:false
+    }));
     out.push({
-      id: HUB_ID, name: GOLD.name, lane: 'gold',
+      id: HUB_ID, code: 'EX', name: GOLD.name, lane: 'gold',
       hex: GOLD.hex, icon: GOLD.icon,
       lineName: GOLD.lineName, laneName: GOLD.lane,
       gold: true,
@@ -121,7 +116,7 @@
    * 能收集、能存檔，但不假裝自己是美術稿。 */
   /* 關卡票面成品。老闆已經把代號、站名、提問、浮島全部畫進去了，
    * 一個 id 一張 —— 這裡只負責找到檔案。 */
-  const PASS = (id) => `assets/img/ticket/pass/${id}.webp`;
+  const PASS = (id) => `assets/img/ticket/pass/${id}.webp?v=62a`;
 
   const TPL = {
     bio: 'assets/img/ticket/bio.webp',

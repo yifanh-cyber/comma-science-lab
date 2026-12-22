@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#081528">
   <meta name="robots" content="noindex">
   <title>科學路網 ｜ 逗點 AI 自然科學競技場</title>
-  <link rel="stylesheet" href="assets/css/metro.css?v=57">
-<meta name="description" content="搭上三條科學列車，從 40 個國中自然單元選一站挑戰。先讀重點，再與對手交手，收集每站首通紀念票。">
+  <link rel="stylesheet" href="assets/css/metro.css?v=62a">
+<meta name="description" content="搭上三條科學列車，從 85 個國中自然單元選一站挑戰。先讀重點，再與對手交手，收集每站首通紀念票。">
 <link rel="icon" href="assets/img/metro/train-bio.webp" type="image/webp">
 <link rel="stylesheet" href="assets/css/study.css?v=57">
 <link rel="stylesheet" href="assets/css/boss.css?v=58a">
@@ -33,6 +33,8 @@
       <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 0 2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z" fill="currentColor" stroke="none"/></symbol>
       <symbol id="i-train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 11h14M12 3v8M8 18l-3 4m11-4 3 4M7 21h10M8.5 14.5h.3m6.4 0h.3"/></symbol>
       <symbol id="i-crown" viewBox="0 0 24 24"><path d="m2 6 5 5 5-8 5 8 5-5-3 11H5zm4 15h12"/></symbol>
+      <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5.5 5.5"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 2.3 6.4L21 11l-6.7 2.6L12 20l-2.3-6.4L3 11l6.7-2.6zM19 2v4m-2-2h4"/></symbol>
     </defs>
   </svg>
   <header>
@@ -90,6 +92,18 @@
             <span><i class="damaged"><svg class="ico" aria-hidden="true"><use href="#i-retry"/></svg></i>待再戰</span>
           </div>
         </div>
+        <div class="wrap finder">
+          <label class="find">
+            <svg class="ico" aria-hidden="true"><use href="#i-find"/></svg>
+            <input id="search" type="search" placeholder="搜尋站名、站碼或知識點" autocomplete="off" aria-label="搜尋站點">
+          </label>
+          <label class="pick">
+            <span>科目</span>
+            <select id="subject" aria-label="依科目篩選"><option value="all">全部科目</option></select>
+          </label>
+          <button id="onlyNew" type="button" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg>只看新站</button>
+          <span id="found" class="found" aria-live="polite"></span>
+        </div>
       </div>
       <section class="wrap board" id="board" aria-label="挑一站下車">
         <div id="routes"></div>
@@ -120,14 +134,27 @@
   <noscript>請開啟 JavaScript 以查看選站路網。</noscript>
   <script src="assets/js/heroes.js"></script>
   <script src="assets/js/gear.js"></script>
+  <script src="assets/js/sci-stations.js?v=62a"></script>
+<script src="assets/js/rail-keywords.js?v=62a"></script>
   <script src="assets/js/sci-bank.js"></script>
   <script src="assets/js/sci-lit.js"></script>
-  <script src="assets/js/sci-engine.js"></script>
-  <script src="assets/js/ticket.js?v=58a"></script>
-  <script src="assets/js/sci-rail.js?v=58"></script>
-  <script src="assets/js/station-guide.js?v=57"></script>
-  <script src="assets/js/study.js?v=58"></script>
-  <script src="assets/js/metro.js?v=60"></script>
-<script src="assets/js/boss-book.js?v=58a"></script>
+  <script src="assets/js/bio-bank.js?v=62a"></script>
+<script src="assets/js/bank-bio.js?v=62a"></script>
+<script src="assets/js/bank-phy-a.js?v=62a"></script>
+<script src="assets/js/bank-phy-b.js?v=62a"></script>
+<script src="assets/js/bank-phy-c.js?v=62a"></script>
+<script src="assets/js/bank-chem-a.js?v=62a"></script>
+<script src="assets/js/bank-chem-b.js?v=62a"></script>
+<script src="assets/js/bank-chem-c.js?v=62a"></script>
+<script src="assets/js/bank-chem-d.js?v=62a"></script>
+<script src="assets/js/bank-earth.js?v=62a"></script>
+<script src="assets/js/bank-cross.js?v=62a"></script>
+<script src="assets/js/sci-engine.js?v=62a"></script>
+  <script src="assets/js/ticket.js?v=62a"></script>
+  <script src="assets/js/sci-rail.js?v=62a"></script>
+  <script src="assets/js/station-guide.js?v=62a"></script>
+  <script src="assets/js/study.js?v=62a"></script>
+  <script src="assets/js/metro.js?v=62a"></script>
+<script src="assets/js/boss-book.js?v=62a"></script>
 </body>
 </html>

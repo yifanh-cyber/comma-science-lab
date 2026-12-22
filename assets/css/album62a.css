@@ -1,0 +1,88 @@
+body.tix{height:auto;min-height:100vh;background:#071425;color:#f2f5ff;overflow-y:visible;line-height:1.5}
+.tix .twrap{max-width:1320px;width:94%;padding:0 0 64px;margin-inline:auto}
+.tix button:not(.btn),.tix select,.tix input{font:inherit;color:inherit}
+.tix .twrap button:not(.btn,.tk),.t-nav a{background:none;border:0;padding:0 4px;cursor:pointer;text-decoration:none;color:#dbe9f9}
+.tix .twrap button:not(.tk):hover,.t-nav a:hover{color:#ffdc97}
+.tix .twrap :is(a,button,input,select):focus-visible{outline:2px solid #ffe3a1;outline-offset:3px}
+.t-nav,.t-nav nav,.t-back,.t-account,.t-routes,.t-tools,.t-search,.tix #myPass,.t-progress{display:flex;align-items:center}
+.t-nav{justify-content:space-between;gap:16px;padding:10px 0;font-size:15px}
+.t-nav nav{gap:22px}.t-nav a,.t-back,.tix .t-nav .boss-open{display:flex;align-items:center;min-height:43px;gap:7px}
+.t-nav .boss-open{color:#ffde95!important;font-size:inherit}
+.t-back svg,.t-search svg,#myPass svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.t-back{color:#ffe3ab!important}
+.t-mast{isolation:isolate;position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px clamp(25px,4vw,60px);overflow:hidden;background:#102442 url(../img/metro/expansion/scene/hub.webp) center 46%/cover;border:1px solid #b792555c;border-radius:18px}
+.t-mast:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#041327f0 1%,#05162fd1 28%,#08173033 67%),linear-gradient(0deg,#050f20bd,transparent 68%)}
+.t-kicker{font:650 12px/1.6 ui-monospace,monospace;color:#f3cf8c;letter-spacing:.2em}
+.t-heading h1{font:700 clamp(36px,4vw,58px)/1.25 'Songti TC','Noto Serif TC',serif;color:#fff4d9;letter-spacing:.1em;margin:8px 0 16px;text-shadow:1px 3px 8px #03101c}
+.t-progress{gap:12px;font-size:16px;font-variant-numeric:tabular-nums}
+.t-progress b{font-size:28px;color:#fff;border:0;font-variant-numeric:tabular-nums}
+.t-progress span{padding-left:22px;margin-left:10px;border-left:1px solid #f6ce9173;color:#ffe199}
+.t-track{background:#ffffff35;width:min(325px,100%);height:4px;border-radius:10px;margin:6px 0 13px}
+.t-track i{display:block;height:100%;background:#ffdc90;border-radius:inherit}
+.t-hint{color:#ccddf0;font-size:14px;margin:0;text-wrap:pretty}
+.t-feature{flex:0 0 min(43%,445px);text-align:center}
+.t-feature button{width:100%;display:block}
+.t-feature img{width:100%;display:block;filter:drop-shadow(1px 7px 10px #020916b0);transition:transform .25s}
+.t-feature button:hover img{transform:translateY(-4px) rotate(-2deg)}
+.t-feature span{display:inline-block;font-size:14px;font-weight:600;color:#fff1d4;letter-spacing:.065em;text-shadow:0 1px 4px #030d1e}
+.t-account{justify-content:space-between;padding:16px 2px;gap:16px}
+.tix .nick{min-width:0;max-width:355px}.tix .nick span{font-size:14px;color:#b2c6db}
+.tix .nick input,.t-search,.t-tools select,.tix .t-tools #t-fresh,.tix .t-account #myPass,.tix #t-clear{min-height:44px;background:#102238;clip-path:none;box-shadow:none;border:1px solid #2c455f;border-radius:10px;padding:7px 14px;color:#eaf4ff;cursor:pointer}
+.tix .nick input{min-width:50px;cursor:text;width:100%}
+.tix #myPass{gap:8px;color:#ffdd98!important;border-color:#775f37!important;white-space:nowrap}
+.t-routes{gap:clamp(15px,3vw,42px);border-bottom:1px solid #30445d}
+.t-routes [data-route]{--accent:#ffe098;display:block;min-height:50px;border-bottom:3px solid transparent!important;padding:0 5px!important;font-weight:600!important;letter-spacing:.04em;white-space:nowrap}
+.t-routes [data-route=bio]{--accent:#80e9bc}.t-routes [data-route=phy]{--accent:#8aceff}.t-routes [data-route=earth]{--accent:#ffad7d}
+.t-routes [aria-pressed=true]{border-bottom-color:var(--accent)!important;color:var(--accent)!important}
+.t-tools{gap:12px;margin-top:19px}
+.t-search{gap:10px;width: min(350px,36%);cursor:text}.t-search input{background:none;width:100%;min-width:0;border:none;outline:none;padding:0;cursor:text}
+.tix .t-search input:focus-visible{outline:none}.t-search:focus-within{border-color:#eec989}
+.tix input::placeholder{color:#98abc5}.t-search svg{color:#a4bddb;flex:none}
+.t-tools select{color-scheme:dark}
+.tix .t-tools #t-fresh[aria-pressed=true]{color:#86f4ca;border-color:#5ecca6;background:#133a3d}
+.tix .t-tools #t-fresh:disabled{opacity:.45;cursor:default}
+#t-total{margin-left:auto;color:#bdcde0;white-space:nowrap;font-size:14px}
+.tix .sec{margin-top:27px}.tix .sec h2{font-size:21px;gap:12px;margin-bottom:14px}
+.tix .sec h2:before{background:var(--c);height:22px;border-radius:3px}
+.tix .sec h2 .c{font:500 14px/1.5 system-ui,sans-serif;letter-spacing:0;color:var(--c)}
+.tix .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tix .tk{padding:11px 13px 13px;display:block;background:linear-gradient(160deg,#1a304b,#0e1d32);border-color:#29435d}
+.tix .tk.off .art{filter:saturate(.67) brightness(.79)}
+.tix .tk .art{background:none}
+.tix .tk:hover,.tix .tk:focus-visible{border-color:var(--c)}
+.tix .tk:hover .art,.tix .tk:focus-visible .art{filter:none}
+.tix .tk:not(.off){border-color:color-mix(in srgb,var(--c) 65%,#0b1329)}
+.tix .tk .cap{align-items:center;gap:10px;padding:5px 5px 3px!important;flex-wrap:nowrap!important}
+.tix .tk .nm{font-size:17px;line-height:1.45;font-weight:650;color:#f3f7ff}
+.t-code{font:700 14px/1.4 ui-monospace,monospace;color:var(--c);letter-spacing:.03em}
+.t-sub{display:flex;justify-content:space-between;color:#a4b7d0;padding:4px 5px 0;font-size:13px}.t-action{color:var(--c)}
+.t-none{margin:10vh auto;text-align:center;color:#c6d6ef}
+body:has(#viewer[open]){overflow:hidden}
+.tix #viewer:not([open]){display:none}
+.tix dialog#viewer{padding:0;color:inherit;background:#0c1b30;border:1px solid #435f82;border-radius:18px;max-width:none;width:min(94vw,990px);max-height:94dvh;overflow:auto;margin:auto}
+.tix #viewer[open]{display:block}.tix #viewer::backdrop{background:#020815da;backdrop-filter:blur(8px)}
+.tix .vsheet{width:auto;padding:18px}.vsheet h2{text-align:center;font-size:21px;color:#ffe4ad;margin:0 0 8px}
+.tix .vnote{font-size:15px;color:#bfd1e7}
+@media(max-width:980px){
+.tix .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.t-mast{gap:13px;padding:25px}.t-hint{max-width:23em}
+.t-feature{flex-basis:46%}.t-feature span{font-size:13px}
+}
+@media(max-width:720px){
+.t-nav{font-size:14px;gap:10px;flex-wrap:wrap;justify-content:center}.t-nav nav{gap:12px}
+.t-mast{flex-direction:column;align-items:stretch;padding:20px 18px 13px;gap:8px;background-position:75% center}
+.t-mast:before{background:linear-gradient(115deg,#061221ee,#0713266b 75%),linear-gradient(0deg,#02122cef,transparent)}
+.t-kicker{font-size:10px}.t-heading h1{margin:5px 0 6px;font-size:35px}
+.t-feature{flex:auto;width:min(100%,345px);align-self:center}
+.t-progress{gap:8px;font-size:15px}.t-progress b{font-size:24px}.t-progress span{padding-left:14px}
+.t-track{margin:4px 0 10px}.t-hint{max-width:none;font-size:13px}
+.t-tools{flex-wrap:wrap;gap:9px}.tix .t-tools .t-search{width:100%}
+.t-routes{justify-content:space-between;gap:0}.t-routes [data-route]{font-size:15px!important;letter-spacing:normal;padding:0 3px!important;min-height:43px}
+.tix .t-account{flex-wrap:wrap;gap:10px}.tix .nick{flex:1 1 100%;max-width:none}
+.tix .t-account #myPass{margin-inline:auto;justify-content:center;width:100%}
+.tix .t-tools #t-fresh,.tix .t-tools select{padding:6px 9px;font-size:15px}
+.tix #t-total{font-size:13px}
+.tix .grid{gap:13px}.tix .sec{margin-top:17px}.tix .sec h2{font-size:18px;margin-bottom:10px}.tix .tk .nm{font-size:16px}
+}
+@media(max-width:585px){.tix .grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:465px){.t-nav{display:grid;grid-template-columns:auto 1fr;padding:6px 0}.t-nav nav{display:contents}.t-nav{grid-template-columns:repeat(4,auto);justify-content:space-between;gap:0}.t-nav a{justify-content:center;min-height:36px}.t-nav .boss-open{grid-column:1/-1;justify-content:center;min-height:37px}}
+@media(prefers-reduced-motion:reduce){.t-feature img,.tix .tk,.tix .tk .art{transition:none}.t-feature button:hover img,.tix .tk:hover,.tix .tk:hover .art{transform:none}}

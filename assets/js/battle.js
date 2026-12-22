@@ -51,6 +51,21 @@
   const H = window.SciHeroes;
   const Q = new URLSearchParams(location.search);
   const boss = window.SciBoss;
+  // 選站連結必須指向實際可出題的同一站，避免抽錯題仍能拿票。
+  const topicParam=Q.get('topic'), nodeParam=Q.get('node');
+  const station=window.SciStations?.get(topicParam || nodeParam);
+  const entry=topicParam || window.SciStations?.get(nodeParam) ||
+    (Q.get('back')==='metro' && nodeParam && nodeParam!=='boss-final');
+  const mixedBattle=Q.has('beast') && (!!nodeParam || !!boss);
+  if (mixedBattle || entry && (!station || !topicParam || (nodeParam && nodeParam!==topicParam)
+    || (Q.get('lane') && Q.get('lane')!==station.lane) || Q.has('beast') || !!boss
+    || !window.SciArena?.INDEX?.[station.id] || (station.fresh && !window.SciBank?._byTopic?.[station.id]?.length))) {
+    const warning=document.createElement('main');
+    warning.style.cssText='padding:12vh 6vw;text-align:center;background:#101e32;color:#fff1d0;min-height:100vh';
+    warning.innerHTML='<h1>這一站尚未準備好</h1><p>請回路網重新選站。本場尚未開始，不會記錄成績。</p><a class="btn btn-go" href="metro.html">回到路網</a>';
+    stage.replaceWith(warning);
+    return;
+  }
   if (!boss && (Q.get('node')==='boss-final'||Q.get('lane')==='boss')) {
     stage.hidden = true;
     const notice = document.createElement('main');
@@ -110,7 +125,7 @@
    * 英雄的本命路只是沒指定時的預設 —— 否則熔岩泰坦就永遠只能打地科，
    * 但他想去攻生物塔的時候應該要攻得成。 */
   const LANES = { bio: '🌿 上路 生物', phy: '⚡ 中路 理化', earth: '🌋 下路 地科' };
-  const LANE = LANES[Q.get('lane')] ? Q.get('lane') : HERO.laneKey;
+  const LANE = station?.lane || (LANES[Q.get('lane')] ? Q.get('lane') : HERO.laneKey);
 
   /* topic 指定單一單元（科學路網的一站），沒給就整條路隨機（推塔）。
    * SciArena.question() 本來就兩種都吃，所以這裡只要把參數傳下去。 */
@@ -122,7 +137,7 @@
 
   /* 進度節點。推塔記塔、路網記站，存的是同一張表 ——
    * 兩邊的 id 不會撞（bio-1 對 bio-cell），沒必要為此開第二個 key。 */
-  const NODE = boss ? 'boss-final' : Q.get('node');
+  const NODE = boss ? 'boss-final' : (station?.id || Q.get('node'));
   const STUDY = window.SciStudy;
   const BACK = Q.get('back') === 'metro' ? 'metro.html'
     : Q.get('back') === 'beast' ? 'beast.html' : 'map.html';

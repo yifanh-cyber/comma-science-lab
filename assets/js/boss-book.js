@@ -31,7 +31,11 @@
     return {fresh,n:s.wins[b.key],temporary:!!local};
   }
   function eligible(map){
-    const ids=['bio','phy','earth'].flatMap(k=>map?[k+'-1',k+'-2']:SciArena.byLane(k).map(t=>t.id));
+    // 舊主線 40 站與 6 座塔各自保留通關資格，新增站不更動門檻。
+    const lanes=['bio','phy','earth'];
+    const ids=map ? lanes.flatMap(k=>[k+'-1',k+'-2'])
+      : window.SciStations ? SciStations.LIST.filter(t=>!t.fresh).map(t=>t.id)
+      : lanes.flatMap(k=>SciArena.byLane(k).map(t=>t.id));
     return ids.length===(map?6:40) && ids.every(id=>SciGear.towerState(id)==='won');
   }
   function pick(){
@@ -87,7 +91,7 @@
       alternate.hidden=!unlocked;
       if(unlocked) start(alternate,!practice);
       else alternate.removeAttribute('href');
-      $('.bc-tip').textContent=unlocked?'試戰不存紀錄，正式挑戰才計入收藏。':'通過 40 站或攻下 6 座塔後可正式挑戰。';
+      $('.bc-tip').textContent=unlocked?'試戰不存紀錄，正式挑戰才計入收藏。':'通過原主線 40 站或攻下 6 座塔後可正式挑戰。';
       $('.bc-top span').textContent='已收藏 '+count()+' / 5';
       const wins=state().wins;
       card.forEach((x,i)=>{

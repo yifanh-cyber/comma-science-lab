@@ -201,12 +201,11 @@
   if (!$('brief')) return;
   const q = new URLSearchParams(location.search);
   const lines = {bio:['生物線','G'],phy:['理化線','B'],earth:['地科線','O']};
-  const all=Object.keys(lines).flatMap(lane => SciArena.byLane(lane).map((t,i) => ({
-    id:t.id,name:t.name,lane,code:lines[lane][1]+String(i+1).padStart(2,'0')
-  })));
+  const all=window.SciStations.LIST;
   const here=all.find(t=>t.id===q.get('topic'));
   const rail=q.get('back')==='metro', boss=q.get('node')==='boss-final'||q.get('lane')==='boss';
-  const filter=here && here.lane===q.get('line') ? here.lane : 'all';
+  const origin=q.get('line');
+  const filter=here && (here.lane===origin || here.via?.includes(origin)) ? origin : 'all';
   const back = q.get('back')==='beast'||q.has('beast') ? 'beast.html'
     : q.get('back')==='map'||q.get('lane')==='boss' ? 'map.html'
     : here ? 'metro.html?station='+encodeURIComponent(here.id)+'&line='+filter : 'metro.html';

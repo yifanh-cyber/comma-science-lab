@@ -9,9 +9,73 @@
    * 51 張票 11 MB 全塞進 HTML，開一次路網就要等它整包下載完。
    * 這裡只改「圖從哪裡來」，其餘流程原封不動照圖鑑檔。 */
   const base='assets/img/ticket/pass/';
-  const stations = [{"id":"bio-cell","name":"細胞與顯微鏡","lane":"bio","code":"G01"},{"id":"bio-diffuse","name":"擴散與滲透","lane":"bio","code":"G02"},{"id":"bio-photo","name":"光合作用","lane":"bio","code":"G03"},{"id":"bio-resp","name":"呼吸作用","lane":"bio","code":"G04"},{"id":"bio-transport","name":"植物的運輸","lane":"bio","code":"G05"},{"id":"bio-digest","name":"消化與吸收","lane":"bio","code":"G06"},{"id":"bio-circ","name":"循環與呼吸","lane":"bio","code":"G07"},{"id":"bio-nerve","name":"神經與激素","lane":"bio","code":"G08"},{"id":"bio-repro","name":"細胞分裂與生殖","lane":"bio","code":"G09"},{"id":"bio-gene","name":"遺傳","lane":"bio","code":"G10"},{"id":"bio-evo","name":"演化與分類","lane":"bio","code":"G11"},{"id":"bio-eco","name":"生態系與能量流動","lane":"bio","code":"G12"},{"id":"bio-lit","name":"生活與時事","lane":"bio","code":"G13"},{"id":"bio-exp","name":"實驗與設計","lane":"bio","code":"G14"},{"id":"ph-density","name":"密度","lane":"phy","code":"B01"},{"id":"ph-conc","name":"濃度","lane":"phy","code":"B02"},{"id":"ph-dilute","name":"稀釋","lane":"phy","code":"B03"},{"id":"ph-speed","name":"速度與平均速率","lane":"phy","code":"B04"},{"id":"ph-heat","name":"熱量與比熱","lane":"phy","code":"B05"},{"id":"ph-power","name":"功與功率","lane":"phy","code":"B06"},{"id":"ph-pressure","name":"壓力","lane":"phy","code":"B07"},{"id":"ph-buoy","name":"浮力","lane":"phy","code":"B08"},{"id":"ph-ohm","name":"歐姆定律","lane":"phy","code":"B09"},{"id":"ph-circuit","name":"串聯與並聯","lane":"phy","code":"B10"},{"id":"ph-lit","name":"生活與時事","lane":"phy","code":"B11"},{"id":"ph-exp","name":"變因與操作","lane":"phy","code":"B12"},{"id":"ea-layer","name":"地球的構造","lane":"earth","code":"O01"},{"id":"ea-plate","name":"板塊與地震","lane":"earth","code":"O02"},{"id":"ea-rock","name":"岩石與礦物","lane":"earth","code":"O03"},{"id":"ea-erode","name":"風化與侵蝕","lane":"earth","code":"O04"},{"id":"ea-air","name":"大氣與氣壓","lane":"earth","code":"O05"},{"id":"ea-front","name":"氣團與鋒面","lane":"earth","code":"O06"},{"id":"ea-typhoon","name":"颱風與季風","lane":"earth","code":"O07"},{"id":"ea-ocean","name":"海水與洋流","lane":"earth","code":"O08"},{"id":"ea-moon","name":"月相與潮汐","lane":"earth","code":"O09"},{"id":"ea-eclipse","name":"日食與月食","lane":"earth","code":"O10"},{"id":"ea-earthmove","name":"地球的運動與四季","lane":"earth","code":"O11"},{"id":"ea-star","name":"太陽系與星體","lane":"earth","code":"O12"},{"id":"ea-lit","name":"生活與時事","lane":"earth","code":"O13"},{"id":"ea-exp","name":"觀測與模型","lane":"earth","code":"O14"},{"id":"bio-1","name":"生命之樹 1","lane":"bio","code":"GT1"},{"id":"bio-2","name":"生命之樹 2","lane":"bio","code":"GT2"},{"id":"duel-bio","name":"生物線自由對戰","lane":"bio","code":"G00"},{"id":"phy-1","name":"電磁反應塔 1","lane":"phy","code":"BT1"},{"id":"phy-2","name":"電磁反應塔 2","lane":"phy","code":"BT2"},{"id":"duel-phy","name":"理化線自由對戰","lane":"phy","code":"B00"},{"id":"earth-1","name":"火山岩塔 1","lane":"earth","code":"OT1"},{"id":"earth-2","name":"火山岩塔 2","lane":"earth","code":"OT2"},{"id":"duel-earth","name":"地科線自由對戰","lane":"earth","code":"O00"},{"id":"boss-final","name":"段考總複習","lane":"hub","code":"EX"}];
+  // 站表只讀本線資料，跨線轉乘不另建一張票。
+  const mainStops = window.SciStations.LIST.map(({id,name,lane,code}) => ({id,name,lane,code}));
+  const specials = [
+    {
+      "id": "bio-1",
+      "name": "生命之樹 1",
+      "lane": "bio",
+      "code": "GT1"
+    },
+    {
+      "id": "bio-2",
+      "name": "生命之樹 2",
+      "lane": "bio",
+      "code": "GT2"
+    },
+    {
+      "id": "duel-bio",
+      "name": "生物線自由對戰",
+      "lane": "bio",
+      "code": "G00"
+    },
+    {
+      "id": "phy-1",
+      "name": "電磁反應塔 1",
+      "lane": "phy",
+      "code": "BT1"
+    },
+    {
+      "id": "phy-2",
+      "name": "電磁反應塔 2",
+      "lane": "phy",
+      "code": "BT2"
+    },
+    {
+      "id": "duel-phy",
+      "name": "理化線自由對戰",
+      "lane": "phy",
+      "code": "B00"
+    },
+    {
+      "id": "earth-1",
+      "name": "火山岩塔 1",
+      "lane": "earth",
+      "code": "OT1"
+    },
+    {
+      "id": "earth-2",
+      "name": "火山岩塔 2",
+      "lane": "earth",
+      "code": "OT2"
+    },
+    {
+      "id": "duel-earth",
+      "name": "地科線自由對戰",
+      "lane": "earth",
+      "code": "O00"
+    },
+    {
+      "id": "boss-final",
+      "name": "段考總複習",
+      "lane": "hub",
+      "code": "EX"
+    }
+  ];
+  const stations = mainStops.concat(specials);
   const collection = new Map(stations.map(t => [t.id, t]));
-  const stops = new Map(stations.filter(t=>/^([GBO])([0-9]{2})$/.test(t.code) && !t.code.endsWith("00")).map(t=>[t.id,t]));
+  const stops = new Map(mainStops.map(t=>[t.id,t]));
   const lines = {
     bio:   ['生物線', '翠羽森光號', 'G', '#67f5bf', '#0b4941', '生命之樹'],
     phy:   ['理化線', '電弧飛梭號', 'B', '#75ceff', '#153e77', '電磁反應塔'],
@@ -51,6 +115,10 @@
     const node = q.get('node') || '';
     if (node === 'boss-final' || q.get('lane') === 'boss') {
       return { id:'boss-final', name:'段考總複習', lane:'hub', code:'EX' };
+    }
+    if (q.has('beast')) {
+      const line = hero?.laneKey || 'phy';
+      return {...collection.get('duel-'+line)};
     }
     const unit = q.get('topic');
     const found = stops.get(unit) || stops.get(node);
@@ -105,7 +173,7 @@
       img.onload=()=>resolve(img); img.onerror=()=>resolve(null);
       /* 圖鑑檔走 source[key]（內嵌 data URI），正式站走真實檔案。
        * 兩邊都留著 —— 這支程式也可能被離線圖鑑引用。 */
-      img.src = source[key] || base+key+'.webp';
+      img.src = source[key] || base+key+'.webp?v=62a';
     });
     cache.set(key,promise);
     promise.then(img=>{if (!img) cache.delete(key)});
@@ -267,12 +335,12 @@
       if (!result.classList.contains('on')) {
         issued=false; reward?.remove(); reward=null; return;
       }
-      if (result.dataset.practice==='true') return;
+      if (result.dataset.practice==='true' || window.SciBoss?.trial) return;
       const verdict=byId('verdictImg').alt;
       if (issued || !['VICTORY','DEFEAT'].includes(verdict)) return;
       issued=true;
       const t=issue(verdict==='VICTORY');
-      if (t.won && stops.has(t.id) && legacy && !legacy.get(t.id)) legacy.award(t.id);
+      if (t.won && stops.has(t.id) && legacy && !legacy.get(t.id)) legacy.award(t.id); // 正式戰首勝保底。
       // Only the per-round ticket is shown. Existing first-clear data remains untouched.
       if(byId('tixGet')) byId('tixGet').hidden=true;
       reward=button('',()=>show(t),'sr-reward');
