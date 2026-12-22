@@ -103,8 +103,12 @@
     boss.style.left = BOSS[0] + '%';
     boss.style.top = BOSS[1] + '%';
     if (open) boss.href = 'battle.html?lane=boss';
+    /* 寫出在等的是哪一隻，皇冠才不只是一個「最後一關」的泛稱。
+     * 還沒清塔也看得到名字 —— 下面有試戰與圖鑑可以先去認人。 */
+    const waiting = window.SciBossBook?.pick().name;
     boss.innerHTML = `<span class="crown">${ico('crown')}</span>`
-      + `<span class="tip"><b>段考總複習 BOSS</b><i>${open ? '六座塔已清，上' : '六座塔全部征服後開啟'}</i></span>`;
+      + `<span class="tip"><b>段考總複習${waiting ? ' · ' + waiting : ' BOSS'}</b>`
+      + `<i>${open ? '六座塔已清，上' : '六座塔全部征服後開啟'}</i></span>`;
     pins.appendChild(boss);
 
     legend();

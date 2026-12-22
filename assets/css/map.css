@@ -200,6 +200,19 @@ body.map {
 .lg .n { flex: 1; font-size: 13.5px; color: var(--txt); }
 .lg .p { font-family: var(--mono); font-size: 13px; color: rgba(var(--lane-rgb), 1); }
 
+/* ---------- 魔王入口 ---------- */
+.mapfoot {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 18px; margin-top: 12px;
+}
+.mapfoot .boss-open {
+  background: none; border: 0; padding: 0;
+  font-family: inherit; cursor: pointer;
+}
+.mapfoot .help { font-size: 13px; color: var(--txt-dim); text-align: right; }
+.mapfoot .boss-try { color: #ffb491; text-decoration: none; }
+.mapfoot .boss-links > *:hover { color: #fff; }
+
 @media (max-width: 760px) {
   .maphead h1 { font-size: 17px; }
   .pin .badge, .pin.boss .crown { width: 42px; height: 42px; }
@@ -209,6 +222,9 @@ body.map {
 }
 @media (max-width: 620px) {
   .legend { flex-direction: column; gap: 6px; }
+  .mapfoot { flex-direction: column; align-items: stretch; gap: 6px; }
+  .mapfoot .boss-links { justify-content: space-between; gap: 12px; }
+  .mapfoot .help { text-align: left; }
 }
 
 @media (prefers-reduced-motion: reduce) {

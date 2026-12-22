@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="assets/css/arena.css">
 <link rel="stylesheet" href="assets/css/map.css">
 <link rel="stylesheet" href="assets/css/railway-theme.css">
+<link rel="stylesheet" href="assets/css/boss.css?v=58">
 </head>
 <body class="map">
 
@@ -53,10 +54,24 @@
 
   <div class="legend" id="legend"></div>
 
+  <!-- 跟科學路網同一組魔王入口：沒清完六座塔也能先看圖鑑、先試戰，
+       不然地圖最右上角那顆皇冠在六座塔倒完之前都只是一個灰點。 -->
+  <footer class="mapfoot">
+    <div class="boss-links">
+      <button class="boss-open" type="button" aria-haspopup="dialog">魔王圖鑑</button>
+      <a class="boss-try" href="battle.html?lane=boss&amp;trial=1">魔王試戰 ›</a>
+    </div>
+    <span class="help">六座塔全部征服後開啟段考總複習。</span>
+  </footer>
+
 </div>
 
 <script src="assets/js/heroes.js"></script>
 <script src="assets/js/gear.js"></script>
+<script src="assets/js/sci-bank.js"></script>
+<script src="assets/js/sci-lit.js"></script>
+<script src="assets/js/sci-engine.js"></script>
+<script src="assets/js/boss-book.js?v=58"></script>
 <script src="assets/js/map.js"></script>
 </body>
 </html>

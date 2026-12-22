@@ -39,7 +39,8 @@
     return beasts.find(b=>!s.wins[b.key])||beasts[(beasts.findIndex(b=>b.key===s.last)+1)%beasts.length];
   }
   const params=new URLSearchParams(location.search);
-  const mapRoute=params.get('lane')==='boss';
+  // 從推塔地圖開圖鑑時也算推塔路線，否則兩邊都通關的人會被送回路網。
+  const mapRoute=params.get('lane')==='boss'||/\/map\.html$/.test(location.pathname);
   const count=()=>Object.keys(state().wins).length;
   const badge='<svg viewBox="0 0 28 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2 6l7 5 5-9 5 9 7-5-3.5 14h-17zM6 24h16M5 16h18"/><path fill="currentColor" stroke="none" d="M14 8l2.5 4-2.5 3-2.5-3z"/></svg>';
   function refresh(){
