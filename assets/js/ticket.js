@@ -126,17 +126,23 @@
     gold: 'assets/img/ticket/gold.webp',
   };
 
-  /* 疊字的位置。等原圖進來，只要調這幾個數字。 */
+  /* 疊字的位置。全部是比例，換尺寸不用改程式。
+   * max 是這一格的寬度上限 —— 「生態系與能量流動」這種長站名
+   * 不壓一下會直接壓過撕票線。 */
   const SLOT = {
-    line:    { x: 0.065, y: 0.20, size: 0.055, weight: 700, align: 'left' },
-    name:    { x: 0.065, y: 0.46, size: 0.145, weight: 800, align: 'left' },
-    id:      { x: 0.065, y: 0.545, size: 0.038, weight: 500, align: 'left', mono: true },
-    who:     { x: 0.065, y: 0.80, size: 0.082, weight: 700, align: 'left' },
-    date:    { x: 0.065, y: 0.885, size: 0.038, weight: 500, align: 'left' },
-    serial:  { x: 0.855, y: 0.26, size: 0.082, weight: 700, align: 'center', mono: true },
-    city:    { x: 0.855, y: 0.50, size: 0.060, weight: 700, align: 'center', mono: true },
-    cityName:{ x: 0.855, y: 0.57, size: 0.040, weight: 600, align: 'center' },
+    line:    { x: 0.065, y: 0.20, size: 0.055, weight: 700, align: 'left', max: 0.623 },
+    name:    { x: 0.065, y: 0.46, size: 0.145, weight: 800, align: 'left', max: 0.633 },
+    id:      { x: 0.065, y: 0.545, size: 0.038, weight: 500, align: 'left', max: 0.600, mono: true },
+    who:     { x: 0.065, y: 0.80, size: 0.082, weight: 700, align: 'left', max: 0.397 },
+    date:    { x: 0.065, y: 0.885, size: 0.038, weight: 500, align: 'left', max: 0.396 },
+    serial:  { x: 0.855, y: 0.26, size: 0.082, weight: 700, align: 'center', max: 0.190, mono: true },
+    city:    { x: 0.855, y: 0.50, size: 0.060, weight: 700, align: 'center', max: 0.187, mono: true },
+    cityName:{ x: 0.855, y: 0.57, size: 0.040, weight: 600, align: 'center', max: 0.187 },
   };
+
+  /* 票根上的浮島開窗。票面原圖在這一塊是透明的，
+   * 所以順序是「先畫浮島 → 再蓋票面 → 最後印字」。 */
+  const WINDOW = { x: 574 / 1200, y: 336 / 560, w: 270 / 1200, h: 160 / 560 };
 
   /* ---------- 暫代票面 ---------- */
   const W = 1200, H = 560;
@@ -202,36 +208,51 @@
     const who = nick() || '無名旅客';
     const key = m.gold ? 'gold' : m.lane;
 
-    return img(TPL[key])
-      .then((tpl) => drawOn(tpl, m, rec, lv, who))
+    return Promise.all([img(TPL[key]), img(cityImg(lv))])
+      .then(([tpl, city]) => drawOn(tpl, city, m, rec, lv, who))
       .catch(() => img(cityImg(lv)).then((im) => drawPlain(im, m, rec, lv, who)));
   }
 
-  /* 老闆的票面原圖 + 疊字。這支函式只做排版，不畫任何圖形。 */
-  function drawOn(tpl, m, rec, lv, who) {
+  /* 老闆的票面原圖 + 浮島 + 疊字。這支函式只做排版，不畫任何圖形。 */
+  function drawOn(tpl, city, m, rec, lv, who) {
     const cv = document.createElement('canvas');
     cv.width = tpl.naturalWidth;
     cv.height = tpl.naturalHeight;
     const ctx = cv.getContext('2d');
-    ctx.drawImage(tpl, 0, 0);
 
-    const ink = m.gold ? '#2a1d00' : '#f2f5ff';
-    const put = (slot, s, fill) => {
+    /* 浮島先畫進票根的開窗，再讓票面蓋上去 ——
+     * 票面那一塊是透明的，蓋上去才會有壓在玻璃底下的樣子。 */
+    const win = {
+      x: WINDOW.x * cv.width, y: WINDOW.y * cv.height,
+      w: WINDOW.w * cv.width, h: WINDOW.h * cv.height,
+    };
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(win.x, win.y, win.w, win.h);
+    ctx.clip();
+    cover(ctx, city, win.x, win.y, win.w, win.h);
+    ctx.restore();
+
+    ctx.drawImage(tpl, 0, 0, cv.width, cv.height);
+
+    const ink = m.gold ? '#2a1d00' : '#ffffff';
+    ctx.textBaseline = 'alphabetic';
+    const put = (slot, s) => {
       if (!s) return;
       const f = SLOT[slot];
       const px = Math.round(f.size * cv.height);
       ctx.font = `${f.weight} ${px}px ${f.mono ? MONO : SANS}`;
-      ctx.fillStyle = fill || ink;
+      ctx.fillStyle = ink;
       ctx.textAlign = f.align;
-      ctx.fillText(s, f.x * cv.width, f.y * cv.height);
+      ctx.fillText(s, f.x * cv.width, f.y * cv.height, f.max * cv.width);
     };
 
-    put('line', `${m.icon} ${m.lineName}${m.gold ? '' : ' ／ ' + m.laneName}`, m.hex);
+    put('line', `${m.icon} ${m.lineName}${m.gold ? '' : ' ／ ' + m.laneName}`);
     put('name', m.name);
     put('id', m.id.toUpperCase());
     put('who', who);
     put('date', `${dateOf(rec.t)} ・ ${m.gold ? '三線通車紀念金票' : '單程紀念票'}`);
-    put('serial', '#' + String(rec.n).padStart(3, '0'), m.hex);
+    put('serial', '#' + String(rec.n).padStart(3, '0'));
     put('city', lv === 8 ? 'LV.MAX' : 'LV.' + lv);
     put('cityName', CITY[lv - 1]);
 
