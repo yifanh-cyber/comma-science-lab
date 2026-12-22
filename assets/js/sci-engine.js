@@ -151,11 +151,11 @@
   };
 
   /* 歐姆定律（單一電阻）。三個量抽一個問。 */
-  G['ph-ohm'] = () => {
+  G['ph-ohm'] = (variant) => {
     const I = pick([0.2, 0.5, 1, 1.5, 2, 2.5, 3]);
     const Rr = pick([4, 5, 6, 8, 10, 12, 20, 25]);
     const V = I * Rr;
-    const 問 = pick(['V', 'I', 'R']);
+    const 問 = ['V','I','R'][variant] || pick(['V', 'I', 'R']);
 
     if (問 === 'V') {
       return mc({
@@ -187,7 +187,7 @@
   /* 串並聯總電阻。
    * 並聯直接相加是這個單元的頭號迷思，而且學生常覺得
    * 「並聯之後電阻變大」—— 所以干擾項裡一定要有 R1+R2。 */
-  G['ph-circuit'] = () => {
+  G['ph-circuit'] = (variant) => {
     /* 電阻值是成對抽的，不是各抽各的。
      * 並聯總電阻要是整數，不然正確答案會長成 6.667 Ω ——
      * 四個選項裡唯一有小數的那個，不用會算也知道是答案。 */
@@ -195,7 +195,7 @@
       [3, 6], [4, 12], [6, 12], [5, 20], [10, 15], [12, 24], [9, 18], [20, 30],
       [2, 2], [4, 4], [6, 6], [10, 10], [20, 20],
     ]).slice());
-    const 串 = Math.random() < 0.5;
+    const 串 = variant==null ? Math.random() < 0.5 : variant===0;
     const 串值 = a + b;
     const 並值 = (a * b) / (a + b);
 
@@ -401,7 +401,9 @@
       const lane = byLane(id);
       id = drawFrom(lane.length ? lane : ALL).id;
     }
+    if (global.SciDeck) return global.SciDeck.draw(id);
     const q = G[id] ? G[id]() : BANK.question(id);
+    if(!q)return null;
     q.topic = id;
     q.topicName = INDEX[id].name;
     q.lane = INDEX[id].lane;

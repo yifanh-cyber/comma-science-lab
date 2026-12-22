@@ -27,7 +27,7 @@
         const kp = q.kp ?? w.StarLegacy?.lookup(q);
         if (typeof kp !== 'string' || !station.kp.includes(kp)) return;
         const ok = chosen === q.ans;
-        const rec = w.StarCore.record(kp, ok, 'bank:' + q.topic + ':' + q.q, 'battle');
+        const rec = w.StarCore.record(kp, ok, q.proofKey || 'bank:' + q.topic + ':' + q.q, 'battle');
         if (!rec) return;
         if (!rec.saved) unsaved = true;
         last = { station: station.id, kp };

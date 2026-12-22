@@ -277,6 +277,7 @@
 
   function reset() {
     S = {
+      deck: window.SciDeck.fight(trial),
       stars: window.StarBridge?.begin(TOPIC, trial),
       foeHP: CFG.foeHP,
       meHP: CFG.meHP,
@@ -388,37 +389,49 @@
   }
 
   /* ---------- 出題 ---------- */
-  function nextQuestion() {
-    if (S.over) return;
-
-    /* 出題限定在英雄的路線裡。
-     * 選了生命獵手卻一直考電路，「專精一個領域」就只是文案而已。 */
-    /* 討伐場從魔獸的地盤抽題，而且抽過的單元權重照錯誤次數 ——
-     * 池子已經在 SciBeast.pool() 裡算好了，這裡只要隨機取一個。 */
-    if (boss) {
-      S.q = window.SciArena.question(boss.quiz.next());
-      boss.question(S.q);
-    } else if (CHAL && !chalUsed) {
-      chalUsed = true;
-      const b = B.MAP[BEAST];
-      S.q = {
-        topic: b.core,
-        topicName: `迷思判定 ・ ${b.lesson}`,
-        ctx: b.clue,
-        q: CHAL.q,
-        opts: CHAL.o.slice(),
-        ans: CHAL.a,
-        why: CHAL.why,
-        mis: [],
-        kind: 'myth',
-        explain: true,   /* 答對也要看解說 —— 這一題的重點是那句正解 */
-      };
-    } else {
-      const pool = BPOOL || LPOOL;
-      S.q = pool
-        ? window.SciArena.question(pool[Math.floor(Math.random() * pool.length)])
-        : window.SciArena.question(TOPIC || LANE);
+  function noNew(ids){
+    const dlg=document.createElement('dialog');
+    dlg.className='empty-questions';
+    dlg.setAttribute('aria-labelledby','emptyTitle');
+    dlg.innerHTML='<small>科學路網　／　出題紀錄</small><h2 id="emptyTitle">這個範圍的新題已用完</h2>'+
+      '<p>已保留作答紀錄。你可以換站找新題，或自行選擇複習，這一場出過的題目仍會跳過。</p>'+
+      '<div><a href="metro.html">換站找新題</a><button type="button">複習已做題</button></div>';
+    const revisit=S.deck.canReview(ids);
+    if(!revisit){
+      dlg.querySelector('p').textContent='本場可用的不同題目都已出完。這場不判輸贏，也不會發獎。';
+      dlg.querySelector('button').remove();
+    }else dlg.querySelector('button').onclick=()=>{
+      dlg.close();dlg.remove();S.deck.allowReview();nextQuestion(ids);
+    };
+    dlg.addEventListener('cancel',e=>{e.preventDefault();location.assign(STUDY.returnTo)});
+    document.body.append(dlg);dlg.showModal();
+  }
+  async function nextQuestion(retry) {
+    if(S.over||S.drawing)return;
+    const game=S;
+    game.drawing=true;game.locked=true;
+    let ids=Array.isArray(retry)?retry:null,challenge=null;
+    if(!ids){
+      if(boss){
+        const first=boss.quiz.next(),lane=window.SciArena.INDEX[first].lane;
+        ids=[first,...boss.quiz.ids.filter(id=>id!==first&&window.SciArena.INDEX[id].lane===lane)];
+      }else{
+        const pool=BPOOL||LPOOL;
+        ids=pool?.length?[pool[Math.floor(Math.random()*pool.length)],...pool]:
+          TOPIC?[TOPIC]:window.SciArena.byLane(LANE).map(t=>t.id);
+        if(CHAL&&!chalUsed){
+          chalUsed=true;
+          const b=B.MAP[BEAST];
+          challenge={topic:b.core,topicName:'迷思判定 ・ '+b.lesson,ctx:b.clue,q:CHAL.q,
+            opts:CHAL.o.slice(),ans:CHAL.a,why:CHAL.why,mis:[],kind:'myth',explain:true};
+        }
+      }
     }
+    try{game.q=await window.SciDeck.lock(()=>game===S&&!game.over?game.deck.draw(ids,challenge):null)}
+    finally{game.drawing=false}
+    if(game!==S||game.over)return;
+    if(!game.q)return noNew(ids);
+    if(boss)boss.question(S.q);
     S.locked = false;
     S.total++;
 
@@ -431,7 +444,7 @@
 
     $('#roundNo').textContent = '第 '+S.total+' 題';
     $('.qzone').scrollTop=0;
-    $('#qTag').textContent = (boss ? boss.subject(S.q) + ' ・ ' : '') + S.q.topicName;
+    $('#qTag').textContent = (boss ? boss.subject(S.q) + ' ・ ' : '')  + S.q.topicName + (S.q.revisited?' ・ 自選複習':'') + (window.SciDeck.temporary()?' ・ 紀錄暫存':'');
     $('#qText').innerHTML = S.q.q;
     $('#why').innerHTML = '';
 

@@ -20,7 +20,7 @@
     if(new Set(opts).size!==4||opts.includes(''))continue;
     source.get(id).push({key:'bank:'+it.t+':'+it.q,kind:'觀念應用',stem:plain(it.q),ctx:plain(it.ctx),opts,why:plain(it.why)||D[id].concept});
   }
-  function choose(id,old=w.StarCore.get(id)){
+  function compose(id,old,mode){
     const data=D[id], station=owner.get(id);
     if(!station)return null;
     // 同一正誤題的兩種敘述共用一個證據，不能只靠反覆猜對錯升級。
@@ -30,9 +30,13 @@
     const others=mix(groups.get(station.subject).filter(k=>owner.get(k)!==station&&D[k].unit!==data.unit));
     const chosen=others.length>=3?others:mix([...owner.keys()].filter(k=>owner.get(k).subject!==station.subject));
     const match={key:'match:'+id,kind:'觀念配對',ctx:'下列四個說法各有主題，請找出最符合指定觀念的一項。',stem:'哪一項最能說明「'+data.title+'」？',opts:[data.concept,...chosen.slice(0,3).map(k=>D[k].concept)],why:data.concept};
-    const list=[...mix(source.get(id)),judge,match], q=list.find(t=>t.key!==old.last&&!old.proof.includes(t.key))||list.find(t=>t.key!==old.last);
+    const list=mode?[mode==='judge'?judge:match]:[...mix(source.get(id)),judge,match], q=list.find(t=>t.key!==old.last&&!old.proof.includes(t.key))||list.find(t=>t.key!==old.last);
     const opts=q.fixed?['正確','有誤']:mix(q.opts);
     return {...q,id,opts,ans:opts.indexOf(q.opts[0])};
   }
-  w.StarPractice=Object.freeze({choose,owner,bankCount:id=>source.get(id)?.length||0});
+  function choose(id,old=w.StarCore.get(id)){
+    return w.SciDeck?w.SciDeck.practice(id):compose(id,old);
+  }
+  function concept(id,mode){return compose(id,{last:'',proof:[]},mode)}
+  w.StarPractice=Object.freeze({choose,concept,plain,owner,bankCount:id=>source.get(id)?.length||0});
 })(window);

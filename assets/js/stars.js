@@ -123,13 +123,32 @@
    if(find){$('query').addEventListener('input',fill);$('query').focus()}
    fill();
  }
- function lesson(k,from=''){
+ const reviewRun=new Set();
+ let loading=false;
+ async function lesson(k,from='',review=false){
+   if(loading)return;
+   loading=true;
+   try{await ask(k,from,review)}finally{loading=false}
+ }
+ async function ask(k,from,review){
    if(!P.owner.has(k))return;
    queue=from;
    go(P.owner.get(k),k);
-   const data=D[k],r=records.get(k),q=question=P.choose(k,r);
+   const deck=window.SciDeck,data=D[k];
+   const q=question=await deck.lock(()=>deck.practice(k,review,reviewRun));
+   if(!q){
+     const other=byNeed(station.kp.filter(p=>p!==k&&deck.left(p)>0))[0];
+     modal('quiz',data.title,station.code+'　'+station.name,
+       '<h3 id="stem">這個觀念目前沒有新題</h3><p class="context">已出過的題目和今天列車預留的題目都會跳過。你可以先練另一個觀念，或自行選擇複習。</p>'+
+       '<div id="quizActions"><button data-exit="1" class="sub">回星圖</button>'+
+       (!review?'<button data-replay="'+k+'" class="sub">複習已做題</button>':'')+
+       (other?'<button class="gold" data-continue="'+other+'">換觀念練新題</button>':'<button class="gold" data-nextstation="1">探索下一站</button>')+'</div>');
+     return;
+   }
+   if(review)reviewRun.add(q.deckId);
+   q.review=review;
    modal('quiz',data.title,station.code+'　'+station.name+'　/　'+k,
-     '<div class="qMeta"><span>'+q.kind+'</span><small id="stateHint">'+caption(k)+'</small></div>'+
+     '<div class="qMeta"><span>'+(review?'自選複習　':'')+q.kind+(deck.temporary()?'・暫存':'')+'</span><small id="stateHint">'+caption(k)+'</small></div>'+
      (q.ctx?'<p class="context">'+esc(q.ctx)+'</p>':'')+'<h3 id="stem">'+esc(q.stem)+'</h3><div id="answers" class="'+(q.opts.length===2?'binary':'')+'">'+
      q.opts.map((a,i)=>'<button data-answer="'+i+'"><b>'+String.fromCharCode(65+i)+'</b><span>'+esc(a)+'</span></button>').join('')+'</div>'+
      '<div id="explain" role="status"></div><div id="quizActions"><span>星圖練習不消耗血量，也不發車票或結晶。</span></div>');
@@ -149,12 +168,12 @@
    $('stateHint').textContent=caption(k);
    const result=st(k),feedback=$('explain');
    const progress=reviews.get(k).level>before?'跨日複習成功！':'答對了，已掌握這個觀念！';
-   feedback.innerHTML='<h3 class="'+(ok?'good':'again')+'">'+(ok?(result==='mastered'?'<span class="burst">'+icon('star')+'</span>'+progress:'答對了，再挑戰一道不同題目！'):'再想一想，正解是 '+String.fromCharCode(65+q.ans))+'</h3>'+
+   feedback.innerHTML='<h3 class="'+(ok?'good':'again')+'">'+(ok?(result==='mastered'?'<span class="burst">'+icon('star')+'</span>'+progress:window.SciDeck.left(k)?'答對了，再挑戰一道不同題目！':'答對了！這個觀念目前沒有其他新題。'):'再想一想，正解是 '+String.fromCharCode(65+q.ans))+'</h3>'+
      (detail(k)?'<p class="schedule">'+detail(k)+'</p>':'')+'<p>'+esc(q.why)+'</p>'+(logged?.saved?'':'<p class="again">未能儲存，離開本頁後紀錄可能消失。</p>');
    const queued=queue&&byNeed(all.filter(p=>p!==k&&visual(p)===queue))[0];
    const next=queued||byNeed(station.kp.filter(p=>p!==k&&(st(p)!=='mastered'||reviews.get(p).due)))[0];
    const target=result!=='mastered'?k:next;
-   const label=!ok?'換一道再試':result!=='mastered'?'再練一題':queued?(queue==='weak'?'下一個弱點':'下一個待複習觀念'):'下一個觀念';
+   const label=target&&!window.SciDeck.left(target)?'查看練習選項':!ok?'換一道再試':result!=='mastered'?'再練一題':queued?(queue==='weak'?'下一個弱點':'下一個待複習觀念'):'下一個觀念';
    $('quizActions').innerHTML='<button data-exit="1" class="sub">回星圖</button>'+(target?'<button class="gold" data-continue="'+target+'">'+label+icon('next')+'</button>':'<button class="gold" data-nextstation="1">探索下一站'+icon('next')+'</button>');
    const primary=$('quizActions').querySelector('.gold');primary.focus({preventScroll:true});
    requestAnimationFrame(()=>{if(dlg.open&&q===question)inside.scrollTop=inside.scrollHeight});
@@ -183,9 +202,10 @@
    if(d.train)lesson(d.train,view==='weak'||view==='due'?view:'');
    if(d.answer!=null)submit(Number(d.answer));
    if(d.continue)lesson(d.continue,queue);
+   if(d.replay)lesson(d.replay,queue,true);
    if(d.nextstation){dlg.close();const a=own(active);go(a[(a.indexOf(station)+1)%a.length])}
  });
- dlg.addEventListener('close',()=>{question=null;view='';if(focus){const b=$('rows').querySelector('.here');if(b)b.focus({preventScroll:true})}});
+ dlg.addEventListener('close',()=>{reviewRun.clear();question=null;view='';if(focus){const b=$('rows').querySelector('.here');if(b)b.focus({preventScroll:true})}});
  document.addEventListener('keydown',e=>{if(!dlg.open&&e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();finder('find')}});
  function refresh(){sync();render();if(dlg.open&&(view==='weak'||view==='due'))finder(view)}
  function checkDay(){if(today!==C.day())refresh()}

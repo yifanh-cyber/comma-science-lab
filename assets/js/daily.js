@@ -54,8 +54,8 @@
    $('owned').textContent=preview?(locked?'預覽　·　累計 '+E.levels[i]+' 天解鎖':'已收藏　·　列車回顧'):'目前搭乘';
    $('trainName').textContent=E.names[i];
    $('training').textContent=preview?['點亮第一盞車燈，從雲端車站啟程。','雷光裝甲展開，穿越風暴山脈。','展開星光雙翼，在星河間穿梭。','金龍守護航線，直抵銀河深處。'][i]:
-     row.ticket?'今日已抵達終點，明天再來一趟！':row.a.length?'進度已保留，從第 '+(row.a.length+1)+' 題繼續。':row.plan[0].kind==='intro'?'從細胞到水循環，開啟你的第一趟旅程。':'依照你的星圖，選出今天最值得練的三站。';
-   $('goText').textContent=preview?'返回我的列車':row.ticket?'查看今日車票':row.a.length?'繼續特訓':'出發特訓';
+     row.ticket?'今日已抵達終點，明天再來一趟！':row.a.length?'進度已保留，從第 '+(row.a.length+1)+' 題繼續。':row.plan.length<3?'要有三站各兩道新題才能發車。今天先到星圖練習吧。':row.plan[0].kind==='intro'?'從細胞到水循環，開啟你的第一趟旅程。':'依照你的星圖，選出今天最值得練的三站。';
+   $('goText').textContent=preview?'返回我的列車':row.ticket?'查看今日車票':row.plan.length<3?(offline?'特訓說明':'前往星圖'):row.a.length?'繼續特訓':'出發特訓';
    for(const b of $('ranks').children)b.setAttribute('aria-pressed',String(b.dataset.rank===r));
  }
  function paint(r=E.today()){
@@ -88,7 +88,7 @@
  function help(){
    modal('help','DAILY EXPRESS　／　01','特訓說明',
     '<div class="guide">'+(offline?'<p class="callout">這是離線試玩版，進度與正式站分開。使用同一個瀏覽器、同一個檔案才能延續進度。</p>':'')+
-    '<h3>三站、六題，完成就有票</h3><p>每站練同一個觀念的兩道題。首航走訪三科，之後優先安排弱點、到期複習與新觀念。出發後題目固定，中途離開可在當天繼續。</p>'+
+    '<h3>三站、六題，完成就有票</h3><p>每站練同一個觀念的兩道新題。已出題目不重抽，若該觀念剩不到兩題，會安排別的觀念。首航走訪三科，之後優先安排弱點、到期複習與新觀念。出發後題目固定，中途離開可在當天繼續。</p>'+
     '<h3>讓星星變成鑽石</h3><p>連續答對兩道不同題目，星圖就會點亮。從掌握當天起算，第 1、3、7、14 天回來複習。到期答對可升一級，四次都完成就有鑽石星芒。答錯後重新練習。</p>'+
     '<h3>每天收藏一張</h3><p>台灣時間午夜換日。每日票與七日獎勵各領一次，不影響車站首勝、戰績票或魔王。進度存在這台裝置的瀏覽器，清除網站資料會一併清除進度。</p></div>'+
     '<button class="gold full" id="rules">查看升階規則 '+icon('next')+'</button>');
@@ -117,6 +117,7 @@
    if(busy)return;
    if(row.day!==E.day())return changed(E.today());
    if(row.ticket)return ticket(row.ticket);
+   if(row.plan.length<3)return offline?help():location.assign($('atlas').href);
    busy=true;
    try{
      const out=await E.begin(row);if(out.changed||out.row.ticket)return changed(out.row);
@@ -125,6 +126,7 @@
    finally{busy=false}
  }
  function question(){
+
    const i=row.a.length,p=row.plan[Math.floor(i/2)],q=row.quiz[i],t=S.get(p.station);
    modal('quiz','第 '+(Math.floor(i/2)+1)+' 站　／　'+t.code+' '+t.name+'　 ·　'+(i+1)+' / 6',D[p.id].title,
     '<div class="bar">'+Array.from({length:6},(_,j)=>'<i class="'+(j<i?'on':j===i?'at':'')+'"></i>').join('')+'</div>'+
@@ -146,7 +148,19 @@
        fb.innerHTML='<strong>'+(out.ok?'答對了！':'正解是 '+String.fromCharCode(65+q.ans))+'</strong><p>'+escape(q.why)+'</p>'+
         '<small>'+(!out.progress?.saved?'星圖進度未能儲存':state[out.progress.state]+(review.level===4?'　◆ 鑽石星芒':review.next?'　·　下次複習 '+review.next.replaceAll('-','.'):'') )+'</small>';
        advance.hidden=false;advance.innerHTML=(i===5?'查看限定車票':i%2?'前往下一站':'下一題')+icon('next');
-       advance.onclick=()=>{if(E.day()!==row.day)changed(E.today());else if(row.ticket)ticket(row.ticket);else question()};
+       advance.onclick=async()=>{
+         if(advance.disabled)return;
+         advance.disabled=true;
+         if(E.day()!==row.day)return changed(E.today());
+         if(row.ticket)return ticket(row.ticket);
+         // begin 與其他頁的出題共用同一把鎖。續答前核對進度，保留舊版未完的題目順序。
+         try{
+           const res=await E.begin(row);
+           if(seq!==token)return;
+           if(res.changed||res.row.ticket||res.row.a.length!==row.a.length)return changed(res.row);
+           row=res.row;question();
+         }catch{advance.disabled=false;toast('進度未能確認，請再試一次。')}
+       };
        advance.focus({preventScroll:true});advance.scrollIntoView({block:'nearest'});
      }catch(e){toast('這題未能確認，請重新開啟特訓。');console.error(e)}
      finally{busy=false}

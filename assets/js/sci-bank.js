@@ -674,12 +674,12 @@
     /* ---- 大氣與氣壓 ---- */
     {
       t: 'ea-air',
-      q: '大氣層中，氣溫隨高度增加而「下降」的是哪一層？',
+      q: '最靠近地表、氣溫通常隨高度增加而下降的是哪一層大氣？',
       a: '對流層',
       w: [
         ['平流層', '以為越高一定越冷'],
-        ['中氣層以上都會上升', null],
-        ['所有分層都一樣是下降', '不知道大氣是依溫度變化趨勢分層的'],
+        ['中氣層', '中氣層的氣溫也會隨高度上升而下降，但它並不緊鄰地表'],
+        ['增溫層', '忽略題目要求最靠近地表的分層'],
       ],
       why: '對流層的熱來自地面，所以越高越冷；平流層有臭氧吸收紫外線，'
         + '反而越高越熱。大氣分層就是依這個溫度趨勢的轉折點來切的。',
@@ -1017,18 +1017,15 @@
     };
   }
 
-  /* recent 是最近出過的題目，用來避免連續重複。
-   * 題庫還不大，不擋的話同一題一場裡會出現兩三次。 */
-  const recent = [];
-  const MEMORY = 12;
-
+  // 互動頁交由共用題庫管理。單獨掛載本模組也不會在抽完後自動重抽。
+  const seen=new Set();
   function question(topicId) {
-    const pool = BY_TOPIC[topicId] || ITEMS;
-    const fresh = pool.filter((it) => !recent.includes(it));
-    const item = pick(fresh.length ? fresh : pool);
-    recent.push(item);
-    while (recent.length > MEMORY) recent.shift();
-    return build(item);
+    if(global.SciDeck&&global.SciArena?.INDEX?.[topicId])return global.SciDeck.draw(topicId);
+    const pool=BY_TOPIC[topicId]||ITEMS;
+    const id=it=>JSON.stringify([it.ctx||'',it.q]).normalize('NFKC').replace(/<[^>]*>|\s/g,'');
+    const fresh=pool.filter(it=>!seen.has(id(it)));
+    if(!fresh.length)return null;
+    const item=pick(fresh);seen.add(id(item));return build(item);
   }
 
   /* 讓別的檔案把題目掛進同一個題庫。
@@ -1042,5 +1039,5 @@
     });
   }
 
-  global.SciBank = { TOPICS, ITEMS, question, add, _byTopic: BY_TOPIC };
+  global.SciBank = { TOPICS, ITEMS, question, build, add, _byTopic: BY_TOPIC };
 }(window));

@@ -37,6 +37,7 @@
       throw new RangeError('請使用 YYYY-MM-DD 格式的台灣日期。');
     const serial=ms/86400000,stations=w.SciStations.LIST,C=w.StarCore;
     const pools={weak:[],review:[],learn:[],new:[],refresh:[]};
+    const enough=w.SciDeck?.pairCheck()||(()=>true);
     let seen=false;
     for(const t of stations){
       let latest=0;
@@ -45,6 +46,7 @@
         const rec=C.get(id),state=C.state(rec);
         if(state!=='new')seen=true;
         latest=Math.max(latest,rec.at);
+        if(!enough(id))continue;
         const review=state==='mastered'?C.review(rec,day):null;
         const kind=review ? (review.due?'review':'refresh') : state==='learning'?'learn':state;
         // 弱點看最近一次失手，複習看最早到期日，其他舊觀念先練最久沒碰的。
@@ -56,7 +58,7 @@
       if(best.new)best.new.rank=latest;
       for(const c of Object.values(best))pools[c.kind].push(c);
     }
-    if(!seen)return intro.map(([id,reason])=>({id,station:stations.find(t=>t.kp.includes(id)).id,kind:'intro',reason}));
+    if(!seen&&intro.every(([id])=>enough(id)))return intro.map(([id,reason])=>({id,station:stations.find(t=>t.kp.includes(id)).id,kind:'intro',reason}));
     for(const pool of Object.values(pools)){
       // 用台灣日輪替同分站點，不受瀏覽器時區或隨機抽題影響。
       pool.forEach((c,i)=>{c.turn=(i-serial%pool.length+pool.length)%pool.length});

@@ -77,17 +77,25 @@
     const d=day();
     if(prior.day!==d)return {changed:true,row:today()};
     let row=read(d);
-    if(row)return {row};
+    if(row){w.SciDeck?.showDaily(row);return {row}}
+    if(w.SciDeck){
+      const fresh=w.SciDeck.pairCheck();
+      if(!planOK(prior.plan)||!prior.plan.every(t=>fresh(t.id)))return {changed:true,row:today()};
+    }
     row={day:d,hero:w.SciHeroes.current().key,plan:prior.plan,a:[],quiz:[],wasWeak:[]};
     if(!planOK(row.plan))throw Error('無法建立路線');
-    for(const {id} of row.plan){
+    if(w.SciDeck){
+      row.quiz=w.SciDeck.planQuiz(row.plan);
+      if(!row.quiz)return {changed:true,row:today()};
+      row.wasWeak=row.plan.map(({id})=>C.state(C.get(id))==='weak');
+    }else for(const {id} of row.plan){
       const old=C.get(id), first=P.choose(id,old);
       const second=P.choose(id,{last:first.key,proof:[first.key]});
       if(!second||first.key===second.key)throw Error('缺少第二題');
       row.quiz.push(first,second);row.wasWeak.push(C.state(old)==='weak');
     }
     if(!validSession(row,d))throw Error('路線題目異常');
-    write(row);return {row};
+    write(row);w.SciDeck?.showDaily(row);return {row};
    });
  }
  function makeTicket(row){
@@ -124,6 +132,7 @@
     const q=row.quiz[index];
     if(!Number.isInteger(chosen)||chosen<0||chosen>=q.opts.length)throw Error('請重新選擇');
     const ok=chosen===q.ans;
+    w.SciDeck?.showDaily(row);
     row.a.push(chosen);
     if(index===5){
       row.ticket=makeTicket(row);
@@ -144,5 +153,5 @@
     return {row,ok,progress,saved};
   });
  }
- w.DailyEngine=Object.freeze({today,tickets,begin,answer,rank,ranks,names,gifts,levels,giftNo,prefix,day,temporary:()=>disabled||memory.size>0||unreadable.has(day())||C.temporary()});
+ w.DailyEngine=Object.freeze({today,tickets,begin,answer,rank,ranks,names,gifts,levels,giftNo,prefix,day,temporary:()=>disabled||memory.size>0||unreadable.has(day())||C.temporary()||!!w.SciDeck?.temporary()});
 })(window);
