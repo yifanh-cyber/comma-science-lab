@@ -119,6 +119,10 @@
    *
    * 原圖還沒進來之前走 drawPlain()：純文字的暫代票，
    * 能收集、能存檔，但不假裝自己是美術稿。 */
+  /* 關卡票面成品。老闆已經把代號、站名、提問、浮島全部畫進去了，
+   * 一個 id 一張 —— 這裡只負責找到檔案。 */
+  const PASS = (id) => `assets/img/ticket/pass/${id}.webp`;
+
   const TPL = {
     bio: 'assets/img/ticket/bio.webp',
     phy: 'assets/img/ticket/phy.webp',
@@ -208,9 +212,24 @@
     const who = nick() || '無名旅客';
     const key = m.gold ? 'gold' : m.lane;
 
-    return Promise.all([img(TPL[key]), img(cityImg(lv))])
-      .then(([tpl, city]) => drawOn(tpl, city, m, rec, lv, who))
-      .catch(() => img(cityImg(lv)).then((im) => drawPlain(im, m, rec, lv, who)));
+    /* 這一站有成品票面就直接用。代號、站名、提問、浮島全都已經畫在圖上，
+     * 程式再疊任何字都只會蓋掉他排好的版 —— 所以這條路不疊字，整張滿版。
+     * 載不起來（新開的站還沒有票面）才退回「空白票面＋疊字」那條舊路。 */
+    return img(PASS(m.id))
+      .then(flat)
+      .catch(() => Promise.all([img(TPL[key]), img(cityImg(lv))])
+        .then(([tpl, city]) => drawOn(tpl, city, m, rec, lv, who))
+        .catch(() => img(cityImg(lv)).then((im) => drawPlain(im, m, rec, lv, who))));
+  }
+
+  /* 成品票面原樣進 canvas。還是走 canvas 而不是直接給 <img>，
+   * 是因為「存成圖片」要靠 toBlob —— 兩邊共用同一條出口。 */
+  function flat(im) {
+    const cv = document.createElement('canvas');
+    cv.width = im.naturalWidth;
+    cv.height = im.naturalHeight;
+    cv.getContext('2d').drawImage(im, 0, 0);
+    return cv;
   }
 
   /* 老闆的票面原圖 + 浮島 + 疊字。這支函式只做排版，不畫任何圖形。 */

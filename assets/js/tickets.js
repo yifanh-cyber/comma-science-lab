@@ -27,28 +27,29 @@
     return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   }
 
+  /* 票面成品圖的縮圖。原圖一張 200 KB，這頁一次排 41 張 ——
+   * 全上原圖等於開頁就下載 8 MB，卡片會一格一格慢慢浮出來。
+   * 放大檢視與存檔才走原圖（ticket.js 的 render）。 */
+  const face = (id) => `assets/img/ticket/pass/thumb/${id}.webp`;
+
   function stub(c) {
     const rec = T.get(c.id);
     const style = `--c:${c.hex}`;
+    const art = `<img class="art" src="${face(c.id)}" alt="${esc(c.name)}" loading="lazy" decoding="async">`;
     if (!rec) {
       /* 沒拿到就直接給一條去搭車的路。
        * 圖鑑的空格如果只是空格，看完就關掉了。 */
       const href = c.gold
         ? 'metro.html'
         : `battle.html?lane=${c.lane}&topic=${c.id}&node=${c.id}&back=metro`;
-      return `<a class="tk off${c.gold ? ' gold' : ''}" style="${style}" href="${href}">`
-        + `<p class="ln">${c.lineName}</p>`
-        + `<p class="nm">${esc(c.name)}</p>`
-        + `<p class="lv">尚未取得</p>`
-        + `<span class="go">${c.gold ? '三線通車才發 ▸' : '去搭這一站 ▸'}</span></a>`;
+      return `<a class="tk off${c.gold ? ' gold' : ''}" style="${style}" href="${href}">${art}`
+        + `<div class="cap"><p class="nm">${esc(c.name)}</p>`
+        + `<span class="go">${c.gold ? '三線通車才發 ▸' : '去搭這一站 ▸'}</span></div></a>`;
     }
     const lv = T.island(rec, c.gold);
-    return `<button class="tk${c.gold ? ' gold' : ''}" style="${style}" type="button" data-id="${c.id}">`
-      + `<span class="art" style="background-image:url('${T.cityImg(lv)}')"></span>`
-      + `<p class="ln">${c.icon} ${c.lineName}</p>`
-      + `<p class="nm">${esc(c.name)}</p>`
-      + `<p class="lv">${lv === 8 ? 'LV.MAX' : 'LV.' + lv} ${T.CITY[lv - 1]} ・ ${T.dateOf(rec.t)}</p>`
-      + `<span class="no">#${String(rec.n).padStart(3, '0')}</span></button>`;
+    return `<button class="tk${c.gold ? ' gold' : ''}" style="${style}" type="button" data-id="${c.id}">${art}`
+      + `<div class="cap"><p class="nm">${esc(c.name)}</p>`
+      + `<p class="lv">${lv === 8 ? 'LV.MAX' : 'LV.' + lv} ・ #${String(rec.n).padStart(3, '0')}</p></div></button>`;
   }
 
   function build() {
@@ -78,7 +79,7 @@
       const m = T.meta(id);
       vnote.textContent = m.gold
         ? '三線全部通車才有的金票。浮島是最後一階，只在這張票上。'
-        : '存下來的是 1200×560 的 PNG，可以直接丟群組。';
+        : '存下來的是 1600×700 的 PNG，可以直接丟群組。';
     }).catch(() => {
       vstage.innerHTML = '<p class="wait">浮島圖載入失敗，重新整理再試一次。</p>';
     });
