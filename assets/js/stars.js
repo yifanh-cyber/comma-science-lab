@@ -149,7 +149,7 @@
    q.review=review;
    modal('quiz',data.title,station.code+'　'+station.name+'　/　'+k,
      '<div class="qMeta"><span>'+(review?'自選複習　':'')+q.kind+(deck.temporary()?'・暫存':'')+'</span><small id="stateHint">'+caption(k)+'</small></div>'+
-     (q.ctx?'<p class="context">'+esc(q.ctx)+'</p>':'')+'<h3 id="stem">'+esc(q.stem)+'</h3><div id="answers" class="'+(q.opts.length===2?'binary':'')+'">'+
+     (q.ctx?'<span class="context data66">'+(window.SciFigure.chart(q)||esc(q.ctx))+'</span>':'')+'<h3 id="stem">'+esc(q.stem)+'</h3><div id="answers" class="'+(q.opts.length===2?'binary':'')+'">'+
      q.opts.map((a,i)=>'<button data-answer="'+i+'"><b>'+String.fromCharCode(65+i)+'</b><span>'+esc(a)+'</span></button>').join('')+'</div>'+
      '<div id="explain" role="status"></div><div id="quizActions"><span>星圖練習不消耗血量，也不發車票或結晶。</span></div>');
    $('close').focus({preventScroll:true});

@@ -131,7 +131,7 @@
    modal('quiz','第 '+(Math.floor(i/2)+1)+' 站　／　'+t.code+' '+t.name+'　 ·　'+(i+1)+' / 6',D[p.id].title,
     '<div class="bar">'+Array.from({length:6},(_,j)=>'<i class="'+(j<i?'on':j===i?'at':'')+'"></i>').join('')+'</div>'+
     '<div class="kind">'+escape(q.kind)+'　·　'+escape(labels[p.kind]||'主題練習')+'</div>'+
-    (q.ctx?'<p class="context">'+escape(q.ctx)+'</p>':'')+'<h3 id="stem">'+escape(q.stem)+'</h3>'+
+    (q.ctx?'<span class="context data66">'+(window.SciFigure.chart(q)||escape(q.ctx))+'</span>':'')+'<h3 id="stem">'+escape(q.stem)+'</h3>'+
     '<div id="options" class="'+(q.opts.length===2?'two':'')+'">'+q.opts.map((v,j)=>'<button data-opt="'+j+'"><b>'+String.fromCharCode(65+j)+'</b>'+escape(v)+'</button>').join('')+'</div>'+
     '<div id="feedback" role="status" hidden></div><button id="advance" class="gold full" hidden></button>');
    const choices=[...panel.querySelectorAll('[data-opt]')],seq=token;

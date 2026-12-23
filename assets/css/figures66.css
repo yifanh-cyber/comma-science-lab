@@ -1,0 +1,13 @@
+.data66 {display:block;white-space:pre-line;min-width:0;overflow-wrap:anywhere}
+.data66[hidden]{display:none}
+.chart66,.scene66,.set66{display:block;min-width:0}
+.chart66{white-space:normal;line-height:1.45;font-variant-numeric:tabular-nums;}
+.set66{border:1px solid #769fcf40;border-radius:7px;overflow:hidden;background:#0b1935;color:#f2f8ff;margin-top:6px;font-size:14px;}
+.head66,.read66{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:center;padding:4px 10px}
+.head66{color:#b2e9ff;background:#203958;font-weight:600}
+.read66+.read66{border-top:1px solid #6d95ce30}
+.head66 span:last-child,.read66 span:last-child{text-align:right}
+.bar66 .read66{grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) minmax(4.7em,auto)}
+.bar66 i{overflow:hidden;background:#1b3653;height:8px;border-radius:3px}
+.bar66 i b{display:block;height:100%;background:linear-gradient(90deg,#438bd9,#65efd7);border-radius:3px}
+@media(max-width:540px){.set66{font-size:13px}.read66,.head66{padding:3px 6px;gap:6px}.bar66 .read66{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(3.2em,auto)}}

@@ -449,14 +449,15 @@
 
     $('#roundNo').textContent = '第 '+S.total+' 題';
     $('.qzone').scrollTop=0;
-    $('#qTag').textContent = (boss ? boss.subject(S.q) + ' ・ ' : '')  + S.q.topicName + (S.q.revisited?' ・ 自選複習':'') + (window.SciDeck.temporary()?' ・ 紀錄暫存':'');
+    $('#qTag').textContent = (boss ? boss.subject(S.q) + ' ・ ' : '')  + S.q.topicName + (S.q.form?' ・ '+S.q.form:'') + (S.q.revisited?' ・ 自選複習':'') + (window.SciDeck.temporary()?' ・ 紀錄暫存':'');
     $('#qText').innerHTML = S.q.q;
     $('#why').innerHTML = '';
 
     /* 情境前言。素養題與實驗題才有，一般題目要把這一塊收起來，
      * 不然會留一條空白的灰框在題幹上面。 */
     const ctx = $('#qCtx');
-    ctx.innerHTML = S.q.ctx || '';
+    ctx.innerHTML = window.SciFigure.chart(S.q) || S.q.ctx || '';
+    ctx.classList.toggle('data66',!!S.q.qid);
     ctx.hidden = !S.q.ctx;
     $('.qzone').setAttribute('data-kind', S.q.kind || 'base');
 

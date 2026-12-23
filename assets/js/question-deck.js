@@ -1,4 +1,4 @@
-/* V65。三個入口共用同一份出題紀錄。不把選項位置、重新登入英雄或日曆換日當成新題。 */
+/* V66。三個入口共用同一份出題紀錄。不把選項位置、重新登入英雄或日曆換日當成新題。 */
 ((w)=>{
  'use strict';
  const C=w.StarCore,P=w.StarPractice,S=w.SciStations,B=w.SciBank;
@@ -10,19 +10,27 @@
  const canonical=(ctx,q)=>{const k=raw(ctx,q);return same.get(k)||k};
  const pick=xs=>xs[Math.floor(Math.random()*xs.length)];
 
+ // 以情境＋題幹核對錯題本，另用短題號保存新題，降低本機紀錄容量。
+ const indexed=new Map();
+ for(const it of B.ITEMS)if(it.qid&&!same.has(raw(it.ctx,it.q)))same.set(raw(it.ctx,it.q),it.qid);
  const dayOwner=new Map(),groups=new Map(),points=new Map(),signals=new Map(),hist=new Map(),trialSeen=new Set();
  const evidence=(t,q)=>'bank:'+t+':'+q;
+ const lastShown=[];
  let broken=false,cache;
  function add(m,k,c){if(!m.has(k))m.set(k,[]);m.get(k).push(c)}
  function register(c){
    add(groups,c.station,c);
+   indexed.set(c.uid,c);
+   c.family=c.item?.case66||'';
+   c.form=c.item?.form||c.item?.kind||c.mode;
+   c.task=c.item?.task||'';
    if(c.kp){add(points,c.kp,c);if(!dayOwner.has(c.uid))dayOwner.set(c.uid,c.kp)}
    if(c.key)add(signals,c.key,c.uid);
  }
  for(const it of B.ITEMS){
    const t=S.get(it.t);if(!t)continue;
    const kp=it.kp||w.StarLegacy?.lookup(it);
-   register({station:it.t,kp:t.kp.includes(kp)?kp:null,item:it,mode:'bank',key:evidence(it.t,it.q),uid:canonical(it.ctx,it.q)});
+   register({station:it.t,kp:t.kp.includes(kp)?kp:null,item:it,mode:'bank',key:it.qid||evidence(it.t,it.q),uid:canonical(it.ctx,it.q)});
  }
  // 原題修正文義後，保留舊站星圖與錯題本的識別。
  const oldAir='大氣層中，氣溫隨高度增加而「下降」的是哪一層？';
@@ -47,6 +55,7 @@
  function known(key){
    if(typeof key!=='string'||!key)return [];
    if(signals.has(key))return signals.get(key);
+   if(key.startsWith('q66:'))return [];
    if(key.startsWith('calc:'))return [key];
    const m=/^bank:(ph-[^:]+):([\s\S]+)$/.exec(key);
    if(!m)return [];
@@ -65,13 +74,13 @@
    try{
      const rows=JSON.parse(s);
      if(!Array.isArray(rows)||!rows.every(x=>typeof x==='string'))throw Error();
-     for(const id of rows)if(!hist.has(id))hist.set(id,hist.size);
+     for(const id of rows)if(!hist.has(id)){hist.set(id,hist.size);lastShown.push(id)}
    }catch{broken=true}
  }
  function mark(ids){
    refresh();
    let changed=false;
-   for(const id of ids)if(id&&!hist.has(id)){hist.set(id,hist.size);changed=true}
+   for(const id of ids)if(id&&!hist.has(id)){hist.set(id,hist.size);lastShown.push(id);changed=true}
    if(!changed||broken)return;
    try{const s=JSON.stringify([...hist.keys()]);w.localStorage.setItem(key,s);cache=s}catch{broken=true}
  }
@@ -86,7 +95,7 @@
    const list=JSON.parse(read(ns+'review.v1')||'[]');
    if(Array.isArray(list))for(const r of list)if(r?.topic&&typeof r.q==='string'){
      importId(canonical(r.ctx,r.q));
-     if(!signals.has(evidence(r.topic,r.q)))known(evidence(r.topic,r.q)).forEach(importId);
+     if(!canonical(r.ctx,r.q).startsWith('q66:')&&!signals.has(evidence(r.topic,r.q)))known(evidence(r.topic,r.q)).forEach(importId);
    }
  }catch{}
  // 當天列車的未答題保留給原班次。只有已顯示或作答的題才永久排除。
@@ -109,8 +118,49 @@
  function candidates(kp,ctx,exclude=new Set(),review=false){
    return distinct((points.get(kp)||[]).filter(c=>available(c,ctx,review)&&!exclude.has(c.uid)));
  }
- function chooseCard(cards,last,review=false){
+ // 依實際出題順序拉開同一組資料，保留不同的解題任務。
+ function space(cards,local=[]){
+   if(cards.length<2)return cards;
+   const recent=[],sameCase=new Set(),tasks=new Set(),lastTypes=new Set();
+   let lastPoint;
+   function addRecent(c){
+     if(!c||recent.length>=8)return;
+     if(!recent.length){lastTypes.add(c.form);lastPoint=c.kp}
+     if(c.task&&c.task!=='獨立四選一'&&recent.length<4)tasks.add(c.task);
+     if(c.family)sameCase.add(c.family);
+     recent.push(c.uid);
+   }
+   for(const id of [...local].reverse())addRecent(indexed.get(id));
+   // 同一分頁也可接續上一場及每日列車。每次僅需回看最接近的八筆。
+   for(let i=lastShown.length-1;i>=0&&recent.length<8;i--){
+     const id=lastShown[i];if(!recent.includes(id))addRecent(indexed.get(id))
+   }
+   let pool=cards;
+   const prefer=fn=>{const a=pool.filter(fn);if(a.length)pool=a};
+   const used=new Set([...local].map(id=>indexed.get(id)?.family).filter(Boolean));
+   prefer(c=>!c.family||!used.has(c.family));
+   prefer(c=>!c.family||!sameCase.has(c.family));
+   if(pool.every(c=>c.family&&sameCase.has(c.family))){
+     const ages=new Map();
+     recent.forEach((id,i)=>{const f=indexed.get(id)?.family;if(f&&!ages.has(f))ages.set(f,i)});
+     const max=Math.max(...pool.map(c=>ages.get(c.family)));
+     prefer(c=>ages.get(c.family)===max);
+   }
+   const answeredTasks=new Set([...local].map(id=>indexed.get(id)?.task).filter(t=>t&&t!=='獨立四選一'));
+   prefer(c=>!answeredTasks.has(c.task));
+   prefer(c=>!tasks.has(c.task));
+   prefer(c=>!lastTypes.has(c.form));
+   prefer(c=>c.kp!==lastPoint);
+   const feature=pool.find(c=>c.task==='本站精選');
+   if(feature&&pool.some(c=>c.family)){
+     // 每站有多種圖表，先保留需要科學推論的那一題作為該組入口。
+     pool=pool.filter(c=>c.family!==feature.family||c===feature);
+   }
+   return pool;
+ }
+ function chooseCard(cards,last,review=false,local=[]){
    if(!cards.length)return null;
+   if(!review)cards=space(cards,local);
    const diff=cards.filter(c=>c.uid!==last&&c.kp!==last);
    if(diff.length)cards=diff;
    if(review){
@@ -124,7 +174,7 @@
    let q;
    if(c.item){
      const it=c.item,raw=B.build(it),plain=P.plain;
-     q={key:c.key,kind:'觀念應用',ctx:plain(it.ctx),stem:plain(it.q),opts:raw.opts.map(plain),ans:raw.ans,why:plain(it.why)||w.StarData[c.kp].concept};
+     q={key:c.key,kind:it.form||'觀念應用',figure:it.figure||'',case66:it.case66||'',ctx:plain(it.ctx),stem:plain(it.q),opts:raw.opts.map(plain),ans:raw.ans,why:plain(it.why)||w.StarData[c.kp].concept};
    }else q=P.concept(c.kp,c.mode);
    return {...q,id:c.kp,deckId:c.uid};
  }
@@ -134,7 +184,7 @@
    const last=known(old.last)[0];
    const avoid=new Set([old.last,...old.proof].flatMap(known));
    const prefer=cards.filter(c=>!avoid.has(c.uid));
-   const c=chooseCard(prefer.length?prefer:cards,last,review);
+   const c=chooseCard(prefer.length?prefer:cards,last,review,exclude);
    if(!c)return null;
    const q=asPractice(c);mark([c.uid]);return q;
  }
@@ -151,7 +201,7 @@
    for(const t of plan){
      let last=known(C.get(t.id).last)[0];
      for(let i=0;i<2;i++){
-       const c=chooseCard(dayCards(t.id,ctx,used),last);
+       const c=chooseCard(dayCards(t.id,ctx,used),last,false,used);
        if(!c)return null;
        used.add(c.uid);last=c.uid;out.push(asPractice(c));
      }
@@ -170,7 +220,7 @@
       q={q:x.stem,ctx:x.ctx,ans:x.ans,opts:x.opts,why:x.why,mis:x.opts.map(()=>null),kind:'base'};
    }
    const kp=c.kp||w.StarLegacy?.lookup({...q,topic:t.id});
-   return {...q,kp:kp||undefined,topic:t.id,topicName:t.name,lane:t.lane,tag:q.tag||t.name,
+   return {...q,qid:c.item?.qid,case66:c.family,form:c.item?.form,figure:c.item?.figure,kp:kp||undefined,topic:t.id,topicName:t.name,lane:t.lane,tag:q.tag||t.name,
      deckId:c.uid,proofKey:c.key||c.uid};
  }
  function fight(trial=false){
@@ -195,7 +245,7 @@
          if(lastMode==='judge'||lastMode==='match'){
            const d=list.filter(c=>c.mode!==lastMode);if(d.length)list=d;
          }
-         const c=chooseCard(list,last,replay);
+         const c=chooseCard(list,last,replay,drawn);
          const q=asBattle(c);q.revisited=ctx.seen.has(c.uid);return take(q);
        }
      }
