@@ -51,7 +51,8 @@
       truth: '植物利用光能，把二氧化碳中的碳固定成有機物。',
       flavor: '牠靠吃掉光活著。你每放過一個生物單元，牠就多纏上一圈。',
       topics: ['bio-cell', 'bio-diffuse', 'bio-photo', 'bio-transport',
-        'bio-gene', 'bio-evo', 'bio-exp'],
+        'bio-gene', 'bio-evo', 'bio-exp',
+        'bio-enzyme', 'bio-response', 'bio-biotech', 'bio-resources'],
       challenge: {
         weak: {
           q: '樹木增加的乾重中，碳主要來自哪裡？',
@@ -79,7 +80,8 @@
       truth: '有光時，光合作用和呼吸作用可以同時進行。',
       flavor: '牠白天夜裡都在呼吸。你以為植物天一亮就不呼吸了，那口氣就餵給了牠。',
       topics: ['bio-resp', 'bio-digest', 'bio-circ', 'bio-nerve',
-        'bio-repro', 'bio-eco', 'bio-lit'],
+        'bio-repro', 'bio-eco', 'bio-lit',
+        'bio-immune', 'bio-homeostasis', 'bio-conservation'],
       challenge: {
         weak: {
           q: '植物在白天有光照時，還會進行呼吸作用嗎？',
@@ -106,7 +108,10 @@
       clue: '水晶池越來越滿，原本的鹽跑到哪裡了？',
       truth: '重量百分濃度要用溶質質量除以整份溶液質量，再乘上 100%。',
       flavor: '密度、濃度、稀釋 —— 牠專挑那些「算得出來卻沒算」的題。',
-      topics: ['ph-density', 'ph-conc', 'ph-dilute'],
+      topics: ['ph-density', 'ph-conc', 'ph-dilute',
+        'ph-matter', 'ph-separate', 'ph-solubility', 'ph-periodic', 'ph-atom',
+        'ph-material', 'ph-reaction', 'ph-formula', 'ph-redox',
+        'ph-ion', 'ph-acid', 'ph-rate', 'ph-organic'],
       challenge: {
         weak: {
           q: '10 克食鹽完全溶入 90 克水中。食鹽水的重量百分濃度是多少？',
@@ -133,7 +138,9 @@
       clue: '牠把石球往前推，石球前進時一定還有向前的合力嗎？',
       truth: '合力為零時，原本靜止的物體保持靜止，原本運動的物體保持等速度運動。',
       flavor: '力與功。牠站在那裡，讓你覺得每一題都比上一題重。',
-      topics: ['ph-speed', 'ph-power', 'ph-exp'],
+      topics: ['ph-speed', 'ph-power', 'ph-exp',
+        'ph-measure', 'ph-force', 'ph-accel', 'ph-newton', 'ph-gravity',
+        'ph-energy', 'ph-lever', 'ph-evidence'],
       challenge: {
         weak: {
           q: '冰球在水平冰面上滑動。若完全沒有摩擦力與空氣阻力，放手後會怎樣？',
@@ -160,7 +167,8 @@
       clue: '牠背著沉重的錨，卻能停在水中。別只盯著錨的重量。',
       truth: '物體靜止漂浮時，排開的水重等於物體的重量。',
       flavor: '牠背著錨浮在那裡，就為了讓你以為「重的一定會沉」。',
-      topics: ['ph-pressure', 'ph-buoy'],
+      topics: ['ph-pressure', 'ph-buoy',
+        'ph-waves', 'ph-optics', 'ph-color', 'ph-phase'],
       challenge: {
         weak: {
           q: '一艘鋼鐵貨輪浮在水面上。它受到的浮力大小等於什麼？',
@@ -187,7 +195,9 @@
       clue: '電流穿過第一顆燈泡，還剩下多少？',
       truth: '穩定的串聯電路只有一條通路，各處電流相等。',
       flavor: '串聯還是並聯？牠就是在那一秒的猶豫裡長出來的。',
-      topics: ['ph-heat', 'ph-ohm', 'ph-circuit', 'ph-lit'],
+      topics: ['ph-heat', 'ph-ohm', 'ph-circuit', 'ph-lit',
+        'ph-transfer', 'ph-charge', 'ph-electricity', 'ph-magnet',
+        'ph-induction', 'ph-battery', 'ph-electrolysis', 'ph-energychoice'],
       challenge: {
         weak: {
           q: '兩顆相同燈泡串聯接在電池上。通過第二顆燈泡的電流，和第一顆相比如何？',
@@ -215,7 +225,8 @@
       truth: '規模描述地震本身的大小，震度描述各地感受到的搖晃程度。',
       flavor: '板塊、岩石、侵蝕。牠把你跳過的地科單元全部疊成了自己的鱗片。',
       topics: ['ea-layer', 'ea-plate', 'ea-rock', 'ea-erode',
-        'ea-earthmove', 'ea-lit', 'ea-exp'],
+        'ea-earthmove', 'ea-lit', 'ea-exp',
+        'ea-water', 'ea-strata', 'ea-slope'],
       challenge: {
         weak: {
           q: '同一次地震，在不同縣市測到的「規模」會不一樣嗎？',
@@ -243,7 +254,8 @@
       truth: '月相看的是月球受光面的可見比例。月食才涉及地球的影子。',
       flavor: '牠用尾巴遮住月亮，讓你把月相的圓缺記成地球的影子。',
       topics: ['ea-air', 'ea-front', 'ea-typhoon', 'ea-ocean',
-        'ea-moon', 'ea-eclipse', 'ea-star'],
+        'ea-moon', 'ea-eclipse', 'ea-star',
+        'ea-scale', 'ea-climate'],
       challenge: {
         weak: {
           q: '月亮每個月的圓缺變化，主要是什麼造成的？',
@@ -302,7 +314,21 @@
     return s;
   }
 
-  const beastOf = (topicId) => OWNER[topicId] || null;
+  /* 站別是會長的。擴站那次新增 45 站，沒人記得回來把新站掛進上面的 topics，
+   * 結果那 45 站答錯完全不會長魔獸 —— 畫面上看不出任何異常，只是機制悄悄不見了。
+   * 所以漏掛的站一律退給同路線的第一隻魔獸，寧可認錯主人也不要沒有主人。
+   * 站別 id 的前綴就是路線，這裡不依賴 SciStations（beast.html 沒載那支）。 */
+  const LANE_OF = { bio: 'bio', ph: 'phy', ea: 'earth' };
+  const LANE_FALLBACK = {};
+  LIST.forEach((b) => { if (!LANE_FALLBACK[b.lane]) LANE_FALLBACK[b.lane] = b.id; });
+
+  function beastOf(topicId) {
+    if (OWNER[topicId]) return OWNER[topicId];
+    const lane = LANE_OF[String(topicId || '').split('-')[0]];
+    const fallback = lane && LANE_FALLBACK[lane];
+    if (fallback) console.warn('[beast] ' + topicId + ' 沒有掛在任何魔獸的 topics，暫由 ' + fallback + ' 接手');
+    return fallback || null;
+  }
   const stageIndex = (id) => STAGES.indexOf(state(id).stage);
 
   /** 甦醒判定。只有「還沒碰過」的原型需要錯夠三題才叫得出來；

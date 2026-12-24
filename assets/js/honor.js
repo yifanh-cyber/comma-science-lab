@@ -14,19 +14,31 @@
     ['combo','完美連擊','單場連對 10 題，建議挑戰正式會考魔王戰',10],
     ['perfect','不敗戰神','單場全對並獲勝',1],
     ['comeback','逆轉之王','生命曾降至 25% 以下，仍逆轉獲勝',1],
-    ['biology','生命學者','通過生物線全部 14 站',14],
-    ['matter','元素大師','通過理化線全部 12 站',12],
-    ['earth','大地先知','通過地科線全部 14 站',14],
+    ['biology','生命學者','通過生物線全部車站',14],
+    ['matter','元素大師','通過理化線全部車站',12],
+    ['earth','大地先知','通過地科線全部車站',14],
     ['tamer','魔獸馴服師','收服 5 隻錯題魔獸',5],
     ['streak','堅持之心','連續 7 天完成正式戰鬥',7],
     ['divine','自然之神','攻下三路共 6 座塔，並在正式戰擊敗會考魔王',7]
   ].map(([id,name,desc,target])=>({id,name,desc,target}));
   // 收藏頁不需要下載整份自然題庫。列舉正式站 ID，避免把推塔或自由對戰當成車站。
-  const routes={
+  // 擴站到 85 站時沒有人回來改這份清單，三面路線勳章就一直停在舊的 14／12／14 ——
+  // 學生把新站全打完，進度條仍顯示滿格或對不上。改讀 sci-stations.js 這份唯一真相。
+  // 沒載到站表才退回舊的 40 站；退成空陣列會讓 target 變 0，反而直接送章。
+  const LEGACY_ROUTES={
     biology:'cell diffuse photo resp transport digest circ nerve repro gene evo eco lit exp'.split(' ').map(k=>'bio-'+k),
     matter:'density conc dilute speed heat power pressure buoy ohm circuit lit exp'.split(' ').map(k=>'ph-'+k),
     earth:'layer plate rock erode air front typhoon ocean moon eclipse earthmove star lit exp'.split(' ').map(k=>'ea-'+k)
   };
+  const LANES={biology:'bio',matter:'phy',earth:'earth'};
+  const LANE_NAMES={biology:'生物線',matter:'理化線',earth:'地科線'};
+  function routesNow(){
+    const all=w.SciStations&&w.SciStations.LIST;
+    if(!Array.isArray(all)||!all.length)return LEGACY_ROUTES;
+    const out={};
+    for(const id of Object.keys(LANES))out[id]=all.filter(s=>s.lane===LANES[id]).map(s=>s.id);
+    return Object.values(out).every(ids=>ids.length)?out:LEGACY_ROUTES;
+  }
   const towers=['bio-1','bio-2','phy-1','phy-2','earth-1','earth-2'];
   const beasts=['vine','moth','acid','gravity','whale','electro','rift','fox'];
   const count=n=>Number.isSafeInteger(n)&&n>0?n:0;
@@ -113,14 +125,19 @@
       hundred:total,thousand:total,combo:count(s.maxCombo),perfect:+(s.perfect===true),comeback:+(s.comeback===true),
       tamer:beasts.filter(id=>pets[id]?.stage==='pet').length,streak,divine:cleared+Number(boss)
     };
+    const routes=routesNow();
     for(const [id,ids] of Object.entries(routes))progress[id]=ids.filter(won).length;
     progress.awaken=Number(s.completed===true||total>0||boss||cleared>0||progress.tamer>0||
       progress.biology+progress.matter+progress.earth>0);
     const earned=new Set(Array.isArray(s.earned)?s.earned:[]);
     if(count(s.bestStreak)>=7)earned.add('streak');
     const list=medals.map(m=>{
-      const value=earned.has(m.id)?m.target:Math.min(m.target,progress[m.id]);
-      return {...m,value,earned:value>=m.target};
+      // 路線勳章的門檻就是那條路線現在有幾站，寫死的數字會跟著擴站一起過期。
+      const ids=routes[m.id];
+      const target=ids?ids.length:m.target;
+      const desc=ids?'通過'+LANE_NAMES[m.id]+'全部 '+target+' 站':m.desc;
+      const value=earned.has(m.id)?target:Math.min(target,progress[m.id]);
+      return {...m,target,desc,value,earned:value>=target};
     });
     return {
       medals:list, total,streak,

@@ -174,7 +174,7 @@
    let q;
    if(c.item){
      const it=c.item,raw=B.build(it),plain=P.plain;
-     q={key:c.key,kind:it.form||'觀念應用',figure:it.figure||'',case66:it.case66||'',ctx:plain(it.ctx),stem:plain(it.q),opts:raw.opts.map(plain),ans:raw.ans,why:plain(it.why)||w.StarData[c.kp].concept};
+     q={key:c.key,kind:it.form||'觀念應用',task:it.task||'',figure:it.figure||'',case66:it.case66||'',ctx:plain(it.ctx),stem:plain(it.q),opts:raw.opts.map(plain),ans:raw.ans,why:plain(it.why)||w.StarData[c.kp].concept};
    }else q=P.concept(c.kp,c.mode);
    return {...q,id:c.kp,deckId:c.uid};
  }
@@ -220,7 +220,7 @@
       q={q:x.stem,ctx:x.ctx,ans:x.ans,opts:x.opts,why:x.why,mis:x.opts.map(()=>null),kind:'base'};
    }
    const kp=c.kp||w.StarLegacy?.lookup({...q,topic:t.id});
-   return {...q,qid:c.item?.qid,case66:c.family,form:c.item?.form,figure:c.item?.figure,kp:kp||undefined,topic:t.id,topicName:t.name,lane:t.lane,tag:q.tag||t.name,
+   return {...q,qid:c.item?.qid,case66:c.family,form:c.item?.form,task:c.item?.task,figure:c.item?.figure,kp:kp||undefined,topic:t.id,topicName:t.name,lane:t.lane,tag:q.tag||t.name,
      deckId:c.uid,proofKey:c.key||c.uid};
  }
  function fight(trial=false){

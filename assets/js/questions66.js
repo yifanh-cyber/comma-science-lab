@@ -3769,10 +3769,13 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'
 function chart(q){
  const info=q.figure&&cases[q.case66];if(!info)return '';
  const [scene,x,labels,y,unit,nums]=info,top=Math.max(...nums);
+ /* 單位核對題的正解就是「觀測量（單位）」，表頭若照印等於把答案寫在題目上。
+  * 這類題目的表頭只留欄名，單位要由學生自己判斷。 */
+ const head=q.task==='單位核對'?esc(y):esc(y)+'（'+esc(unit)+'）';
  const body=labels.map((label,i)=>'<span class="read66"><span>'+esc(label)+'</span>'+
   (q.figure==='bar'?'<i aria-hidden="true"><b style="width:'+100*nums[i]/top+'%"></b></i>':'')+
   '<span>'+esc(nums[i])+'</span></span>').join('');
- return '<span class="chart66"><span class="scene66">模擬資料　'+esc(scene)+'</span><span class="set66 '+(q.figure==='bar'?'bar66':'table66')+'"><span class="head66"><span>'+esc(x)+'</span><span>'+esc(y)+'（'+esc(unit)+'）</span></span>'+body+'</span></span>';
+ return '<span class="chart66"><span class="scene66">模擬資料　'+esc(scene)+'</span><span class="set66 '+(q.figure==='bar'?'bar66':'table66')+'"><span class="head66"><span>'+esc(x)+'</span><span>'+head+'</span></span>'+body+'</span></span>';
 }
 w.SciFigure=Object.freeze({chart});
 })(window);
