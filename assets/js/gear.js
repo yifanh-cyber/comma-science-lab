@@ -93,6 +93,18 @@
   const K_GEAR = 'commaScienceArena.gear';
   const K_CRY = 'commaScienceArena.crystal';
   const K_TOWER = 'commaScienceArena.towers';
+  const K_CAP = 'commaScienceArena.crystal.cap';
+
+  /* 每日可從戰鬥賺到的結晶上限。
+   *
+   * 用意是擋連點重刷，不是擋認真唸書的人：一天 1200 顆大約是五、六場勝仗，
+   * 正常一天打兩三場碰不到；但也剛好湊不出 UR 的 900 再加 SSR 的 360，
+   * 所以沒有人能在同一天把一把武器從 R 直接刷到頂。
+   *
+   * 每日特訓的車票獎勵走 addCrystal()，刻意不受這條限制 ——
+   * 它本來一天就只有一次，不可能被刷。 */
+  const DAY_CAP = 1200;
+  const stamp = () => Math.floor((Date.now() + 8 * 3600000) / 86400000); // 臺灣午夜換日
 
   function read(key, fallback) {
     try {
@@ -100,8 +112,11 @@
       return v == null ? fallback : JSON.parse(v);
     } catch (e) { return fallback; }
   }
+  /* 回傳有沒有真的寫進去。無痕模式與容量已滿都會丟例外 ——
+   * 升級要扣結晶又要改階級，寫得成不成功是必須問的，不能默默吞掉。 */
   function write(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* 無痕模式，忽略 */ }
+    try { localStorage.setItem(key, JSON.stringify(val)); return true; }
+    catch (e) { return false; }
   }
 
   function allTiers() { return read(K_GEAR, {}) || {}; }
@@ -155,19 +170,57 @@
     return v;
   }
 
+  /* 今天已經從戰鬥賺到幾顆、還剩多少額度。存檔壞掉或跨日都當作今天還沒賺。 */
+  function earnedToday() {
+    const r = read(K_CAP, null);
+    return r && r.d === stamp() && Number.isSafeInteger(r.n) && r.n > 0 ? r.n : 0;
+  }
+  function capLeft() { return Math.max(0, DAY_CAP - earnedToday()); }
+
+  /* 戰鬥結算專用的入帳。回傳真正入帳的顆數與餘額 ——
+   * 結算畫面必須寫實際拿到多少，不能照抄 reward() 的理論值。 */
+  function award(n) {
+    const want = Math.max(0, Math.round(n));
+    const allow = Math.min(want, capLeft());
+    const before = crystal();
+    /* 結晶寫成功才記今日額度。反過來寫的話，寫額度成功、寫結晶失敗，
+     * 就會變成「沒拿到卻被記了一筆」，額度白白被吃掉。 */
+    const ok = allow > 0 && write(K_CRY, before + allow);
+    if (ok) write(K_CAP, { d: stamp(), n: earnedToday() + allow });
+    const gain = ok ? crystal() - before : 0;
+    return { want, gain, balance: crystal(), capped: allow < want, left: capLeft(),
+             saved: allow === 0 || gain === allow };
+  }
+
   function canUpgrade(hero) {
     const nx = nextTier(hero);
     return !!nx && crystal() >= nx.cost;
   }
 
-  /* 升級。回傳升到的那一階，失敗回傳 null —— 呼叫端用這個判斷要不要播動畫。 */
+  /* 升級。回傳升到的那一階，失敗回傳 null —— 呼叫端用這個判斷要不要播動畫。
+   *
+   * 這裡動到兩個存檔鍵（結晶、裝備階級），localStorage 沒有交易，
+   * 所以順序與退路要自己顧。原本的寫法是「先扣結晶、再寫階級」，
+   * 第二步失敗（容量滿、無痕）就會吞掉最多 900 顆結晶而什麼都沒升到。
+   *
+   * 改成：先寫階級，成功才扣結晶；扣不掉就把階級退回去。
+   * 兩個方向的失敗都存在，但要選「寧可多給一階」而不是「寧可吃掉材料」——
+   * 多一階學生不會來罵，材料不見會。 */
   function upgrade(hero) {
     const nx = nextTier(hero);
-    if (!nx || crystal() < nx.cost) return null;
-    addCrystal(-nx.cost);
+    const have = crystal();
+    if (!nx || have < nx.cost) return null;
+
     const map = allTiers();
+    const prev = Object.prototype.hasOwnProperty.call(map, hero) ? map[hero] : null;
     map[hero] = nx.key;
-    write(K_GEAR, map);
+    if (!write(K_GEAR, map)) return null;
+
+    if (!write(K_CRY, Math.max(0, have - nx.cost))) {
+      if (prev === null) delete map[hero]; else map[hero] = prev;
+      write(K_GEAR, map);
+      return null;
+    }
     return nx;
   }
 
@@ -208,6 +261,7 @@
     TIERS, IDX, GEAR,
     tierKeyOf, tierOf, indexOf, nextTier, gearOf, gearImg, evoImg,
     crystal, addCrystal, canUpgrade, upgrade, reward,
+    DAY_CAP, earnedToday, capLeft, award,
     towers, towerState, setTower,
   };
 })(window);

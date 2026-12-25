@@ -272,7 +272,9 @@
     const save=button('下載車票 PNG',()=>{
       const link=element('a');
       link.download='科學列車-'+t.code+'-'+t.name+'-'+(sample?'樣票':t.serial)+'.png';
-      link.href=canvas.toDataURL('image/png'); content.append(link); link.click(); link.remove();
+      // 下載版在票下方接網址與 QR，收到圖的人才知道可以去哪裡自己打一場。
+      const out=window.SciShareFrame?SciShareFrame.stamp(canvas,{title:t.name+' ・ 逗點 AI 自然科學競技場'}):canvas;
+      link.href=out.toDataURL('image/png'); content.append(link); link.click(); link.remove();
     });
     save.disabled=true;
     action.append(field,save);

@@ -77,7 +77,7 @@
     const d=day();
     if(prior.day!==d)return {changed:true,row:today()};
     let row=read(d);
-    if(row){w.SciDeck?.showDaily(row);return {row}}
+    if(row){redeem(row);w.SciDeck?.showDaily(row);return {row}}
     if(w.SciDeck){
       const fresh=w.SciDeck.pairCheck();
       if(!planOK(prior.plan)||!prior.plan.every(t=>fresh(t.id)))return {changed:true,row:today()};
@@ -124,6 +124,19 @@
   }
   return true;
  }
+ /* 補發。grant() 只有在確認結晶或覺醒值真的寫進存檔之後才會回 true，
+  * 所以 reward 不是 done 的票一律代表「一毛都還沒發出去」，重試不會重複發。
+  * 以前發放當下寫入失敗（容量滿、無痕、剛好關分頁）就永遠補不回來，
+  * 學生看到的只有一行「無法確認獎勵入帳」，而且再也不會變。 */
+ function redeem(row){
+  if(!row?.ticket||row.ticket.reward==='done')return row?.ticket||null;
+  let paid=false;
+  try{paid=grant(row)}catch{}
+  if(paid){row.ticket.reward='done';write(row)}
+  else if(row.ticket.reward==='pending'){row.ticket.reward='failed';write(row)}
+  return row.ticket;
+ }
+ const claim=d=>lock(()=>redeem(read(d)));
  function answer(view,index,chosen){
   return lock(()=>{
     const d=day(),row=read(d);
@@ -153,5 +166,5 @@
     return {row,ok,progress,saved};
   });
  }
- w.DailyEngine=Object.freeze({today,tickets,begin,answer,rank,ranks,names,gifts,levels,giftNo,prefix,day,temporary:()=>disabled||memory.size>0||unreadable.has(day())||C.temporary()||!!w.SciDeck?.temporary()});
+ w.DailyEngine=Object.freeze({today,tickets,begin,answer,claim,rank,ranks,names,gifts,levels,giftNo,prefix,day,temporary:()=>disabled||memory.size>0||unreadable.has(day())||C.temporary()||!!w.SciDeck?.temporary()});
 })(window);

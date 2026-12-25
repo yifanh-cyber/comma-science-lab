@@ -76,6 +76,36 @@ body.home {
 }
 .hact .btn svg { width: 20px; height: 20px; }
 
+/* 三個入口的差別。一個入口一行，折行就會變成一團看不出分界的字。 */
+.ways {
+  list-style: none; margin: 14px auto 0; padding: 0;
+  max-width: min(880px, 100%); display: grid; gap: 5px;
+  font-size: 12.5px; line-height: 1.7; color: var(--txt-dim); text-align: left;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .9);
+}
+.ways b {
+  display: inline-block; min-width: 5.6em; margin-right: 8px;
+  color: var(--gold); font-weight: 600;
+}
+/* 360px 的機器（SE 與一票 Android）照原字級會折成兩行，
+ * 一折就看不出三個入口的分界，這三句等於白寫。
+ * 對齊用的 min-width 在這個寬度是奢侈品，先讓路給「一句一行」。 */
+@media (max-width: 400px) {
+  .ways { font-size: 12px; }
+  .ways b { min-width: 0; margin-right: 6px; }
+}
+
+/* 家長與老師走的是另一條路，不該和「開始玩」擺在同一排搶位置。 */
+.forwho { display: flex; gap: 10px; justify-content: center; margin: 26px 0 0; flex-wrap: wrap; }
+.forwho a {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 15px; font-size: 12.5px; letter-spacing: .05em;
+  color: var(--txt-dim); text-decoration: none;
+  background: rgba(10, 12, 20, .66); box-shadow: inset 0 0 0 1px var(--line);
+  clip-path: var(--cut-in);
+}
+.forwho a:hover, .forwho a:focus-visible { color: var(--txt-hi); }
+
 /* 三路一覽。首頁不解釋規則，只讓人知道「有三條路可以走」。 */
 .lanes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 30px; }
 .ln {

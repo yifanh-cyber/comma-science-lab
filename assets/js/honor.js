@@ -39,6 +39,10 @@
     for(const id of Object.keys(LANES))out[id]=all.filter(s=>s.lane===LANES[id]).map(s=>s.id);
     return Object.values(out).every(ids=>ids.length)?out:LEGACY_ROUTES;
   }
+  /* 百戰英雄與千題霸主吃的是「累計完成題數」，而這個數字一天能漲多少原本沒有上限 ——
+   * 用試戰以外的最短一場反覆重開，千題霸主一個晚上就能掛到手。
+   * 一天 200 題是正常作答碰不到的量（一場六到十題，等於要連打二十場以上）。 */
+  const DAY_TOTAL_CAP=200;
   const towers=['bio-1','bio-2','phy-1','phy-2','earth-1','earth-2'];
   const beasts=['vine','moth','acid','gravity','whale','electro','rift','fox'];
   const count=n=>Number.isSafeInteger(n)&&n>0?n:0;
@@ -156,7 +160,13 @@
     const old=new Set(earnedIds(before).concat(Array.isArray(state.earned)?state.earned:[]));
     // 呼叫時本場答對數已計入 XP，先排除它，再累加實際總題數。保留同分頁前一場的下限。
     const previousTotal=Math.max(count(state.total),before.total,correctSum()-r.ok);
-    state.total=plus(previousTotal,r.total);
+    // 每日上限。跨日就重新計數；今天剩多少額度就只認多少題。
+    const today=day(Date.now());
+    if(state.totalDay!==today){state.totalDay=today;state.todayTotal=0;}
+    const room=Math.max(0,DAY_TOTAL_CAP-count(state.todayTotal));
+    const counted=Math.min(r.total,room);
+    state.todayTotal=count(state.todayTotal)+counted;
+    state.total=plus(previousTotal,counted);
     state.recorded=true;
     state.completed=true;
     state.maxCombo=Math.max(count(state.maxCombo),Math.min(count(r.maxCombo),r.ok));

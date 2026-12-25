@@ -146,10 +146,19 @@
   }
 
   $('#fUp').addEventListener('click', () => {
-    const nextName = G.gearOf(cur.key).nextName;
+    const g = G.gearOf(cur.key);
     const t = G.upgrade(cur.key);
-    if (!t) return;
-    playUpgrade(t, nextName);
+    /* 按鈕是亮的卻升不上去，只剩「存檔寫不進去」這一個原因。
+     * 不講的話學生會一直按，還以為是自己結晶算錯了。 */
+    if (!t) {
+      if (g.next && G.crystal() >= g.next.cost) {
+        const cost = $('#fCost');
+        cost.textContent = '存檔寫入失敗，結晶沒有扣除。請關閉無痕瀏覽或清出瀏覽器空間後再試。';
+        cost.classList.add('no');
+      }
+      return;
+    }
+    playUpgrade(t, g.nextName);
   });
 
   render();

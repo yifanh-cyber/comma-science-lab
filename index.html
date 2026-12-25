@@ -4,11 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>逗點 AI 自然科學競技場 ｜ 以知識為武器，征服科學戰場</title>
+<!-- 分享卡片 -->
+<link rel="canonical" href="https://yifanh-cyber.github.io/comma-science-lab/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="逗點 AI 自然科學競技場">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://yifanh-cyber.github.io/comma-science-lab/">
+<meta property="og:title" content="逗點 AI 自然科學競技場">
+<meta property="og:description" content="國中自然科的競技場。素養題與實驗題為主力，答對就是傷害，答錯的觀念會變成你下一場的對手。">
+<meta property="og:image" content="https://yifanh-cyber.github.io/comma-science-lab/assets/img/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="五位科學英雄在競技場上。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="逗點 AI 自然科學競技場">
+<meta name="twitter:description" content="國中自然科的競技場。素養題與實驗題為主力，答對就是傷害，答錯的觀念會變成你下一場的對手。">
+<meta name="twitter:image" content="https://yifanh-cyber.github.io/comma-science-lab/assets/img/og-cover.jpg">
+<!-- /分享卡片 -->
 <link rel="icon" href="assets/img/ui/crystal.webp" type="image/webp">
 <meta name="theme-color" content="#0b0c14">
 <meta name="description" content="國中自然科的競技場。素養題與實驗題為主力，答對就是傷害，答錯的觀念會變成你下一場的對手。">
 <link rel="stylesheet" href="assets/css/arena.css?v=65b">
-<link rel="stylesheet" href="assets/css/home.css?v=64a">
+<link rel="stylesheet" href="assets/css/home.css?v=74">
 </head>
 <body class="home">
 
@@ -22,6 +39,8 @@
   <symbol id="i-phy" viewBox="0 0 24 24"><path d="m14 1-11 13h8l-1 9 11-14h-8z"/></symbol>
   <symbol id="i-earth" viewBox="0 0 24 24"><path d="m1 19 7-12 3 5 5-9 7 16zM8 18l3-6m2-3 3 2 3-2M6 11l3 2 1-1"/></symbol>
   <symbol id="i-crown" viewBox="0 0 24 24"><path d="m2 6 5 5 5-8 5 8 5-5-3 11H5zm4 15h12"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 9.5V21h14V9.5M10 21v-6h4v6"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-4 0h8M6 8h7M6 12h4"/></symbol>
 </defs></svg>
 
 <div class="kv"><img src="assets/img/heroes-kv.webp" alt=""></div>
@@ -45,6 +64,15 @@
     <a class="btn btn-ghost btn-lg" href="metro.html"><svg width="20" height="20" fill="none" aria-hidden="true"><use href="#i-train"/></svg>科學路網</a>
   </div>
 
+  <!-- 三個入口進去都是同一套題，差別只在「誰替你決定下一題」。
+       沒寫清楚的時候，第一次來的人會以為是三種不同的遊戲，
+       然後隨便點一個，再也沒回來看另外兩個。 -->
+  <ul class="ways">
+    <li><b>選擇英雄</b>第一次來就走這裡：挑一位夥伴，系統替你排題。</li>
+    <li><b>三路推塔</b>照難度一路往上推，適合想從頭打到會考的人。</li>
+    <li><b>科學路網</b>85 站自己選，哪個單元沒把握就直接去哪一站。</li>
+  </ul>
+
   <div class="lanes">
     <div class="ln bio"><b><svg width="15" height="15" fill="none" aria-hidden="true"><use href="#i-bio"/></svg>上路</b><span>生物</span></div>
     <div class="ln phy"><b><svg width="15" height="15" fill="none" aria-hidden="true"><use href="#i-phy"/></svg>中路</b><span>理化</span></div>
@@ -52,11 +80,17 @@
     <div class="ln boss"><b><svg width="15" height="15" fill="none" aria-hidden="true"><use href="#i-crown"/></svg>BOSS</b><span>會考總複習</span></div>
   </div>
 
+  <p class="forwho">
+    <a href="parents.html"><svg width="15" height="15" fill="none" aria-hidden="true"><use href="#i-home"/></svg>給家長</a>
+    <a href="teacher.html"><svg width="15" height="15" fill="none" aria-hidden="true"><use href="#i-board"/></svg>給老師</a>
+  </p>
+
   <p class="foot">逗點教室 ｜ 題目為原創或取自國中教育會考歷屆試題</p>
 
 </main>
 
-<script src="assets/js/adaptive-entry68.js?v=68"></script>
-<script src="assets/js/sci-music.js?v=67"></script>
+<script defer src="assets/js/adaptive-entry68.js?v=68"></script>
+<script defer src="assets/js/sci-music.js?v=67"></script>
+<script defer src="assets/js/visits.js?v=73"></script>
 </body>
 </html>

@@ -390,8 +390,14 @@
 
   /** 存成圖片。手機能叫系統分享面板就叫，叫不動就退回下載。 */
   function save(id) {
-    return render(id).then((cv) => {
-      if (!cv) return false;
+    return render(id).then((raw) => {
+      if (!raw) return false;
+      /* 存出去的版本在票的下方接一條網址＋QR 的窄帶。
+       * 票面本身一個像素都不動，畫面上預覽的也還是原本那張。 */
+      const m = meta(id);
+      const cv = global.SciShareFrame
+        ? global.SciShareFrame.stamp(raw, { title: m ? m.name + ' ・ 逗點 AI 自然科學競技場' : undefined })
+        : raw;
       return new Promise((res) => {
         cv.toBlob((blob) => {
           const name = fileName(id);

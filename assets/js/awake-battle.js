@@ -91,9 +91,10 @@
       const prefix=A.tiers[i]+' '+hero.pets[i];
       let title=prefix,detail='試戰不累積覺醒進度';
       if(outcome) {
-        const {after,saved,gain,up}=outcome;
+        const {after,saved,gain,up,capped}=outcome;
         title=(up?'覺醒升階 · ':'')+prefix+'　+'+gain+' 題';
         detail=!saved?'瀏覽器無法儲存，本次進度僅留在此頁':
+          capped?'今天這位英雄的覺醒值已達上限 '+A.DAY_CAP+' 題，明天繼續':
           '累計答對 '+after.xp+' 題'+(after.next?'，再 '+after.left+' 題升 '+A.tiers[i+1]:' ・ 已達最高階');
       }
       report.style.setProperty('--pet',hero.color);

@@ -179,9 +179,11 @@
     return cv;
   }
 
-  async function save(canvas,ticket){
+  async function save(raw,ticket){
     validate(ticket);
-    if(!canvas || canvas.width!==width || canvas.height!==height)throw Error('請先載入完整車票');
+    if(!raw || raw.width!==width || raw.height!==height)throw Error('請先載入完整車票');
+    // 存檔版在票下方接網址與 QR。票面本身不動，畫面上那張也不受影響。
+    const canvas=w.SciShareFrame?w.SciShareFrame.stamp(raw,{title:'每日特訓列車 ・ 逗點 AI 自然科學競技場'}):raw;
     const anchor=w.document.createElement('a');
     anchor.download='每日特訓列車-'+ticket.day+'-'+ticket.rank+'-'+String(ticket.n).padStart(4,'0')+'.png';
     let url;

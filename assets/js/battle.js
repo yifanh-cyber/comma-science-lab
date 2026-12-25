@@ -836,19 +836,27 @@
      * 「再打一場」的理由必須在結算畫面上就看得到，
      * 要人自己回工坊去查，那一場就不會有下一場。 */
     const got = G.reward(won, r.g);
-    const have = trial ? G.crystal() : G.addCrystal(got);
+    /* award() 會套每日上限，回報的是真正入帳的顆數。
+     * 畫面一定要寫實際拿到多少 —— 寫理論值而餘額沒動，會被當成程式吃掉結晶。 */
+    const paid = trial ? null : G.award(got);
+    const have = trial ? G.crystal() : paid.balance;
     $('#loot').hidden = trial;
     const nx = G.nextTier(HERO.key);
     $('#loot').innerHTML =
-      `<span class="gem"></span><b>+${got}</b> 科學結晶` +
+      `<span class="gem"></span><b>+${trial ? got : paid.gain}</b> 科學結晶` +
       `<span class="bal">（共 ${have}）</span>` +
-      (nx
-        ? (have >= nx.cost
-            ? `<span class="hint ok">可以把 ${MY.name} 強化到 ${nx.key} 了</span>`
-            : `<span class="hint">再 ${nx.cost - have} 顆就能強化到 ${nx.key}</span>`)
-        : `<span class="hint ok">${MY.name} 已是頂階</span>`);
+      (!trial && paid.capped
+        ? `<span class="hint">今天的結晶已達上限 ${G.DAY_CAP} 顆，明天再來領</span>`
+        : nx
+          ? (have >= nx.cost
+              ? `<span class="hint ok">可以把 ${MY.name} 強化到 ${nx.key} 了</span>`
+              : `<span class="hint">再 ${nx.cost - have} 顆就能強化到 ${nx.key}</span>`)
+          : `<span class="hint ok">${MY.name} 已是頂階</span>`);
 
-    if (boss && !trial && have !== G.crystal()) {
+    /* 入帳失敗的提醒原本只在魔王戰出現，可是結晶沒寫進去的風險每一場都一樣，
+     * 一般戰反而更常被當成「我剛剛明明有拿到」。一律檢查。
+     * 達到上限不算失敗，所以只在「該給卻一顆都沒進帳」時才報。 */
+    if (!trial && !paid.saved) {
       $('#loot').textContent = '結晶未能入帳，請檢查瀏覽器儲存空間。';
     }
     debrief();

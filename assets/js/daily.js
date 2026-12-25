@@ -143,6 +143,12 @@
        if(out.changed)return changed(out.row);
        paint(out.row);if(seq!==token)return;
        choices[q.ans].classList.add('yes');if(!out.ok)b.classList.add('no');
+       /* 每日特訓答錯也要進錯題本。以前只有正式戰會寫，
+        * 天天練特訓的人錯題本卻永遠是空的，整個訂正機制等於沒作用。 */
+       if(!out.ok)w.SciNotebook?.record(null,{
+         topic:p.station,topicName:t.name,tag:D[p.id].title,kind:q.kind,lane:t.lane,
+         ctx:q.ctx,q:q.stem,opts:q.opts,ans:q.ans,why:q.why
+       },ans);
        const fb=$('feedback'),advance=$('advance'),review=C.review(out.progress?.data);
        fb.hidden=false;fb.className=out.ok?'yes':'no';
        fb.innerHTML='<strong>'+(out.ok?'答對了！':'正解是 '+String.fromCharCode(65+q.ans))+'</strong><p>'+escape(q.why)+'</p>'+
@@ -185,8 +191,10 @@
    for(const b of panel.querySelectorAll('[data-day]'))b.onclick=()=>ticket(all[Number(b.dataset.i)]);
  }
  async function ticket(t){
+   /* 打開車票就順手補發一次。發放失敗的票以前只能看著那行字，永遠拿不到獎勵。 */
+   try{const fresh=await E.claim(t.day);if(fresh)t=fresh}catch{}
    const g=E.giftNo(t.n),gain=g===3?escape(t.hero)+' 覺醒能量 +'+t.correct:E.gifts[g][1];
-   const status=t.reward==='done'?gain:t.reward==='temporary'?'暫存車票，未發放獎勵':t.reward==='failed'?'無法確認獎勵入帳':'獎勵狀態待確認';
+   const status=t.reward==='done'?gain:t.reward==='temporary'?'暫存車票，未發放獎勵':t.reward==='failed'?'獎勵尚未入帳，下次開啟這張票會自動補發':'獎勵狀態待確認';
    modal('ticket',t.day.replaceAll('-','.')+'　／　累計第 '+t.n+' 天','抵達終點！答對 '+t.correct+' / 6 題',
      '<div id="pass" class="'+(g===2?'foil':'')+'">正在製作車票…</div>'+
      '<div class="payout">'+icon(E.gifts[g][2])+status+'</div>'+

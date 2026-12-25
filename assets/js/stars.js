@@ -159,6 +159,13 @@
    const q=question,k=q.id,ok=i===q.ans;
    q.done=true;
    const before=reviews.get(k).level,logged=C.record(k,ok,q.key,'practice');
+   /* 星圖練習答錯以前完全不會進錯題本 —— 只有正式戰會寫，
+    * 所以在星圖刷了一整晚的錯題，回到路網看到的還是「待訂正 0 題」。
+    * snapshot() 認的是戰鬥卡的欄位名，練習卡用 stem，這裡補上對應。 */
+   if(!ok)window.SciNotebook?.record(null,{
+     topic:station.id,topicName:station.name,tag:D[k].title,kind:q.kind,lane:station.lane,
+     ctx:q.ctx,q:q.stem,opts:q.opts,ans:q.ans,why:q.why
+   },i);
    sync();render();
    [...$('answers').children].forEach((b,j)=>{
      b.disabled=true;

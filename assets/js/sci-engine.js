@@ -364,7 +364,18 @@
    * 併進同一張主題表，呼叫端就不必知道一題是算出來的還是寫出來的 ——
    * 這件事只有這裡要分辨。 */
   const BANK = global.SciBank || null;
-  const ALL = BANK ? TOPICS.concat(BANK.TOPICS) : TOPICS;
+  const KNOWN = BANK ? TOPICS.concat(BANK.TOPICS) : TOPICS;
+
+  /* 站別清單每一頁都要，題庫檔只有出題的頁面要 ——
+   * 這兩件事以前綁在一起：沒載齊 bank-*.js 的頁面，byLane() 就會少掉幾站，
+   * 而且完全不報錯，畫面看起來也一模一樣。正是「機制默默消失」那一類災情。
+   * 站別的唯一真相是 sci-stations.js，缺的站一律從那裡補回來。
+   * 題庫載齊時 EXTRA 會是空陣列，行為與以前完全相同。 */
+  const SEEN = new Set(KNOWN.map((t) => t.id));
+  const EXTRA = (global.SciStations?.LIST || [])
+    .filter((s) => !SEEN.has(s.id) && ['bio', 'phy', 'earth'].includes(s.lane))
+    .map((s) => ({ id: s.id, name: s.name, lane: s.lane }));
+  const ALL = KNOWN.concat(EXTRA);
 
   const INDEX = Object.create(null);
   ALL.forEach((t) => {
@@ -402,7 +413,8 @@
       id = drawFrom(lane.length ? lane : ALL).id;
     }
     if (global.SciDeck) return global.SciDeck.draw(id);
-    const q = G[id] ? G[id]() : BANK.question(id);
+    // 沒載題庫的頁面（例如選站路網）只列站、不抽題；真的被呼叫到就回 null，不要整頁壞掉。
+    const q = G[id] ? G[id]() : BANK ? BANK.question(id) : null;
     if(!q)return null;
     q.topic = id;
     q.topicName = INDEX[id].name;

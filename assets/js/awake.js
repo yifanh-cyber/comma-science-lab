@@ -13,6 +13,18 @@
     storm:{skill:'天狼・極夜風暴',color:'#87eefb',pets:['小雲狼','疾風狼','蒼穹翼狼','天狼神獸'],damage:75,desc:'追加 75 點傷害，下一題在順風加成外再延長 8 秒。'}
   };
   const prefix='commaScienceArena.awake.v1.';
+  const capPrefix='commaScienceArena.awake.cap.';
+  /* 每位英雄每天最多能累積的覺醒值。神契只要 60 題，不設限就能一個下午把五位英雄刷滿。
+   * 50 題是「一天打十場都還碰不到」的門檻，擋的是連點重開，不是認真作答的人。 */
+  const DAY_CAP=50;
+  const stamp=()=>Math.floor((Date.now()+8*3600000)/86400000); // 臺灣午夜換日
+  function usedToday(key){
+    try{
+      const r=JSON.parse(localStorage.getItem(capPrefix+key));
+      return r&&r.d===stamp()&&Number.isSafeInteger(r.n)&&r.n>0?r.n:0;
+    }catch(_){return 0;}
+  }
+  const capLeft=key=>valid(key)?Math.max(0,DAY_CAP-usedToday(key)):0;
   const valid = key => Object.prototype.hasOwnProperty.call(heroes,key);
   const number = value => Number.isSafeInteger(+value) && +value>0 ? +value : 0;
   function state(xp) {
@@ -29,14 +41,20 @@
   }
   function earn(key,correct) {
     const before=read(key);
-    const gain=valid(key)?number(correct):0;
+    const want=valid(key)?number(correct):0;
+    const gain=Math.min(want,capLeft(key));
     const after=state(Math.min(before.xp+gain,Number.MAX_SAFE_INTEGER));
     let saved=!(key in memory);
     if(gain) {
-      try {localStorage.setItem(prefix+key,String(after.xp));delete memory[key];saved=true;}
+      try {
+        localStorage.setItem(prefix+key,String(after.xp));
+        /* 覺醒值寫成功才記今日額度，順序反了會變成「沒拿到卻被記一筆」。 */
+        try {localStorage.setItem(capPrefix+key,JSON.stringify({d:stamp(),n:usedToday(key)+gain}));}catch(_){}
+        delete memory[key];saved=true;
+      }
       catch (_) {memory[key]=after.xp;saved=false;}
     }
-    return {before,after,gain,saved,up:after.i>before.i};
+    return {before,after,gain,want,capped:gain<want,saved,up:after.i>before.i};
   }
   const img=(key,part)=>'assets/img/awake/'+key+'-'+String(part).toLowerCase()+'.webp';
   function play(key,i,mode,preview=false) {
@@ -53,5 +71,6 @@
     if(['bio','phy','earth','all'].includes(from.get('line')))p.set('line',from.get('line'));
     return p;
   }
-  w.SciAwake={tiers,steps,stages,charge,heroes,valid,state,read,earn,img,play,metroParams};
+  w.SciAwake={tiers,steps,stages,charge,heroes,valid,state,read,earn,img,play,metroParams,
+    DAY_CAP,capLeft};
 })(window);
