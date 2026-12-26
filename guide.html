@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0c14">
+<title>攻略手冊 ｜ 逗點 AI 自然科學競技場</title>
+<!-- 分享卡片 -->
+<link rel="canonical" href="https://yifanh-cyber.github.io/comma-science-lab/guide.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="逗點 AI 自然科學競技場">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://yifanh-cyber.github.io/comma-science-lab/guide.html">
+<meta property="og:title" content="攻略手冊 ｜ 逗點 AI 自然科學競技場">
+<meta property="og:description" content="五分鐘看懂怎麼打：選英雄、算傷害、賺結晶、升裝備、收服魔獸。全部數值都寫在這裡。">
+<meta property="og:image" content="https://yifanh-cyber.github.io/comma-science-lab/assets/img/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="五位科學英雄在競技場上。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="攻略手冊 ｜ 逗點 AI 自然科學競技場">
+<meta name="twitter:description" content="五分鐘看懂怎麼打：選英雄、算傷害、賺結晶、升裝備、收服魔獸。全部數值都寫在這裡。">
+<meta name="twitter:image" content="https://yifanh-cyber.github.io/comma-science-lab/assets/img/og-cover.jpg">
+<!-- /分享卡片 -->
+<meta name="description" content="五分鐘看懂怎麼打：選英雄、算傷害、賺結晶、升裝備、收服魔獸。全部數值都寫在這裡。">
+<link rel="icon" href="assets/img/ui/crystal.webp" type="image/webp">
+<link rel="stylesheet" href="assets/css/arena.css?v=65b">
+<style>
+  /* 跟「給家長」同一套純文字版型。這頁沒有 JS，也不吃 home.css 的滿版主視覺。 */
+  body { background: var(--bg); }
+  .pwrap { max-width: 46em; margin: 0 auto; padding: 44px clamp(18px, 4vw, 40px) 60px; }
+  .pwrap a { color: var(--gold); }
+  .eyebrow { margin: 0; font-family: var(--mono); font-size: 11px; letter-spacing: .34em; color: var(--gold); }
+  h1 { margin: 10px 0 0; font-size: 28px; font-weight: 800; color: var(--txt-hi); letter-spacing: .03em; }
+  .lede { margin: 14px 0 0; font-size: 15px; line-height: 1.95; color: var(--txt); }
+  h2 {
+    margin: 46px 0 0; font-size: 17px; color: var(--txt-hi); font-weight: 700;
+    padding-left: 11px; border-left: 3px solid var(--red);
+  }
+  h3 { margin: 26px 0 0; font-size: 14.5px; color: var(--txt-hi); font-weight: 700; letter-spacing: .02em; }
+  p, li { font-size: 14px; line-height: 1.95; color: var(--txt); }
+  ul, ol { padding-left: 1.3em; margin: 10px 0 0; }
+  li { margin: 5px 0; }
+  li b, p b { color: var(--txt-hi); }
+  .note {
+    margin: 14px 0 0; padding: 14px 16px; font-size: 13.5px; line-height: 1.9;
+    background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); clip-path: var(--cut-in);
+  }
+  /* 數值表。手機上硬塞四欄會把字擠成一個字一行，所以讓它自己橫向捲。 */
+  .tw { margin: 14px 0 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { border-collapse: collapse; width: 100%; min-width: 30em; }
+  th, td {
+    padding: 8px 12px; font-size: 13px; line-height: 1.7; text-align: left;
+    border-bottom: 1px solid var(--line); vertical-align: top;
+  }
+  th { color: var(--gold); font-weight: 700; white-space: nowrap; font-family: var(--mono); letter-spacing: .06em; }
+  td b { color: var(--txt-hi); }
+  td:first-child { white-space: nowrap; color: var(--txt-hi); font-weight: 600; }
+  .links { display: flex; flex-wrap: wrap; gap: 9px; margin: 16px 0 0; }
+  .links a {
+    display: inline-flex; align-items: center; padding: 10px 16px;
+    font-size: 13px; color: var(--txt-hi); text-decoration: none;
+    background: var(--bg-3); box-shadow: inset 0 0 0 1px var(--line); clip-path: var(--cut-in);
+  }
+  .links a:hover { color: var(--gold); }
+  .back { display: inline-block; margin: 48px 0 0; font-size: 13px; }
+  .foot { margin: 20px 0 0; font-size: 11.5px; letter-spacing: .05em; color: var(--txt-dim); }
+</style>
+</head>
+<body>
+<main class="pwrap">
+
+  <p class="eyebrow">FIELD MANUAL</p>
+  <h1>攻略手冊</h1>
+  <p class="lede">
+    這裡的規則不多，但沒人講的話要自己摸很久。
+    這一頁把能打的、能賺的、能升的全部寫出來，數字都是遊戲裡真正在用的那一組。
+  </p>
+
+  <h2>一、六十秒上手</h2>
+  <ol>
+    <li>從首頁按<b>「選擇英雄 ▸ 開始」</b>，挑一位夥伴。選錯沒關係，隨時能換，進度不會不見。</li>
+    <li>進場後就是一題一題答。<b>答對是傷害，答錯被反打</b>，把對面 1000 點血打完就贏。</li>
+    <li>贏了拿<b>科學結晶</b>和一張<b>紀念車票</b>，結晶拿去<a href="forge.html">裝備工坊</a>升武器。</li>
+  </ol>
+  <p class="note">
+    最重要的一句：<b>答錯的題目會被記下來</b>，變成「錯題魔獸」，之後要回去訂正到答對。
+    所以答錯不是損失，是把它排進待辦。真正會卡住的人，是一直跳過不訂正的人。
+  </p>
+
+  <h2>二、一場戰鬥是怎麼算的</h2>
+  <p>
+    你有 <b>100 點生命</b>，對手有 <b>1000 點生命</b>。滿血打完大約是 12～16 題。
+  </p>
+  <div class="tw"><table>
+    <tr><th>項目</th><th>數值</th><th>說明</th></tr>
+    <tr><td>基礎傷害</td><td>62</td><td>答對一題的底傷，再乘下面的加成。</td></tr>
+    <tr><td>連擊加成</td><td>每段 +16%</td><td>連續答對就疊，最高 <b>2.6 倍</b>。答錯或超時歸零。</td></tr>
+    <tr><td>速度加成</td><td>×1.3 ／ ×1.12</td><td><b>5 秒內</b>作答 1.3 倍，<b>10 秒內</b> 1.12 倍。</td></tr>
+    <tr><td>暴擊</td><td>15%、2 倍</td><td>隨機發生，傷害直接翻倍。</td></tr>
+    <tr><td>每題時限</td><td>25 秒</td><td>風暴女神帶上場會變成 33 秒。</td></tr>
+    <tr><td>答錯</td><td>扣 16 點</td><td>而且<b>每錯一次，之後每次多扣 3 點</b> —— 不能無限試錯。</td></tr>
+    <tr><td>超時</td><td>扣 22 點</td><td>比答錯還痛。不會就猜一個，別放著讓它跑完。</td></tr>
+  </table></div>
+  <p>
+    所以真正的打法是：<b>先求連對，再求快</b>。連擊 2.6 倍比任何裝備都值錢，
+    而連擊只要斷一次就全部歸零，寧可多花五秒讀懂題目，也不要硬猜斷連。
+  </p>
+
+  <h3>結算評價</h3>
+  <p>贏了之後看答對率給評價，評價決定結晶多拿多少。</p>
+  <div class="tw"><table>
+    <tr><th>評價</th><th>條件</th><th>結晶</th></tr>
+    <tr><td>SSS</td><td>全場<b>一題都沒錯</b></td><td>100 + 180 = <b>280</b></td></tr>
+    <tr><td>S</td><td>答對率 90% 以上</td><td>100 + 120 = 220</td></tr>
+    <tr><td>A</td><td>答對率 80% 以上</td><td>100 + 70 = 170</td></tr>
+    <tr><td>B</td><td>答對率 65% 以上</td><td>100 + 35 = 135</td></tr>
+    <tr><td>C</td><td>險勝</td><td>100</td></tr>
+    <tr><td>落敗</td><td>生命歸零</td><td>25</td></tr>
+  </table></div>
+  <p class="note">
+    輸了也有 25 顆，所以打不贏也不算白打。
+    但每天從戰鬥能賺的結晶<b>上限是 1200 顆</b>（約五、六場勝仗），
+    這條線是用來擋連點重刷的，正常一天打兩三場碰不到。
+    每日特訓的車票獎勵不受這條限制。
+  </p>
+
+  <h2>三、五位英雄怎麼選</h2>
+  <p>
+    技能差異是真的會影響勝率的，不只是換張圖。<b>五位英雄的進度各自獨立累積</b>，
+    所以建議先專心練一位，不要五位輪流打。
+  </p>
+  <div class="tw"><table>
+    <tr><th>英雄</th><th>路線</th><th>技能</th><th>適合誰</th></tr>
+    <tr><td>雷霆戰神</td><td>中路 ⚡理化</td><td><b>導電</b>：連擊 5 以上，每擊再 +15% 傷害</td><td>自認能連對的人，上限最高</td></tr>
+    <tr><td>生命獵手</td><td>上路 🌿生物</td><td><b>追獵</b>：連續答對同主題，每題再疊 +8%，換主題歸零</td><td>想單攻一個單元練到熟</td></tr>
+    <tr><td>元素魔導師</td><td>中路 ⚡理化</td><td><b>催化</b>：暴擊率 +12%，但答錯受傷 +25%</td><td>有把握才選，錯一題很痛</td></tr>
+    <tr><td>熔岩泰坦</td><td>下路 🌋地科</td><td><b>岩甲</b>：答錯受到的傷害 −40%</td><td><b>新手首選</b>，錯了還站得住</td></tr>
+    <tr><td>風暴女神</td><td>下路 🌋地科</td><td><b>順風</b>：每題時限 +8 秒（變 33 秒）</td><td>讀題慢、想想清楚再出手</td></tr>
+  </table></div>
+  <p>
+    第一次來就選<b>熔岩泰坦</b>或<b>風暴女神</b>。前者容錯高，後者時間寬裕，
+    這兩位最不容易在還沒搞懂規則的時候就被打死。等熟了再換雷霆戰神衝高分。
+  </p>
+
+  <h2>四、四個入口，同一套題</h2>
+  <p>
+    首頁三個入口加上每日特訓，題目來源是同一份。<b>差別只在「誰替你決定下一題」</b>。
+  </p>
+  <div class="tw"><table>
+    <tr><th>入口</th><th>誰決定題目</th><th>什麼時候用</th></tr>
+    <tr><td><a href="select.html">選擇英雄</a></td><td>系統替你排</td><td>第一次來、不知道要練什麼</td></tr>
+    <tr><td><a href="map.html">三路推塔</a></td><td>照難度一路往上</td><td>想從頭打到會考，有明確終點</td></tr>
+    <tr><td><a href="metro.html">科學路網</a></td><td>85 站自己挑</td><td>知道哪個單元沒把握，直接去那站</td></tr>
+    <tr><td><a href="daily.html">每日特訓</a></td><td>按你的弱點自動排</td><td><b>每天花五分鐘，效率最高</b></td></tr>
+  </table></div>
+
+  <h3>三路推塔</h3>
+  <p>
+    上路 🌿生物、中路 ⚡理化、下路 🌋地科，每路兩座塔，<b>六座全部打下來才開啟「會考總複習」魔王</b>。
+    塔有三種樣子：沒打過、<b>打過但輸了（會留下裂痕）</b>、已征服。
+    已征服的塔不會因為之後輸一場就退回去。
+  </p>
+
+  <h3>每日特訓列車</h3>
+  <p>
+    每天<b>三站六題、大約五分鐘</b>。題目不是隨機的 ——
+    系統會從你的紀錄裡挑「上次沒答對的」「到複習日的」「還沒練過的」各一題。
+    這是整站裡最該每天點開的一頁。
+  </p>
+  <div class="tw"><table>
+    <tr><th>累計天數</th><th>列車</th><th>階級</th></tr>
+    <tr><td>第 1 天</td><td>蒸汽探索號</td><td>R</td></tr>
+    <tr><td>累計 2 天</td><td>雷光疾風號</td><td>SR</td></tr>
+    <tr><td>累計 5 天</td><td>星際穿梭號</td><td>SSR</td></tr>
+    <tr><td>累計 7 天</td><td>銀河神域號</td><td>UR</td></tr>
+  </table></div>
+  <p class="note">
+    是<b>累計</b>不是連續 —— 漏一天不會歸零，列車也不會掉階。
+    七日獎勵依序是：結晶 +30、強化零件、限定車票、覺醒能量、星光軌道、結晶 +60、神祕寶箱，
+    第 8 天起重複循環。
+  </p>
+
+  <h2>五、養成：結晶要花在哪</h2>
+
+  <h3>裝備工坊 — 先升這個</h3>
+  <p>
+    <a href="forge.html">裝備工坊</a>把科學結晶換成武器階級。這是唯一直接加傷害的地方，<b>結晶優先給它</b>。
+  </p>
+  <div class="tw"><table>
+    <tr><th>階級</th><th>花費</th><th>傷害加成</th><th>暴擊加成</th></tr>
+    <tr><td>R 稀有</td><td>初始</td><td>—</td><td>—</td></tr>
+    <tr><td>SR 超稀有</td><td>120</td><td>+8%</td><td>—</td></tr>
+    <tr><td>SSR 極稀有</td><td>360</td><td>+18%</td><td>+5%</td></tr>
+    <tr><td>UR 究極稀有</td><td>900</td><td>+32%</td><td>+10%</td></tr>
+  </table></div>
+  <p>
+    從 R 升到頂總共要 1380 顆。因為每日上限是 1200，<b>所以沒有人能在同一天把武器刷到 UR</b>，
+    最快也要兩天。每位英雄的武器要分開升。
+  </p>
+
+  <h3>英雄覺醒 — 不用花錢，打就會長</h3>
+  <p>
+    <a href="awake.html">覺醒</a>吃的不是結晶，是<b>累計答對題數</b>，而且<b>輸了也算</b>。
+    階級夠了之後，每場戰鬥答對一定題數就能放必殺技。
+  </p>
+  <div class="tw"><table>
+    <tr><th>神獸階級</th><th>累計答對</th><th>每場施放條件</th></tr>
+    <tr><td>R 初遇</td><td>0 題</td><td>神獸只是同行，不能施放</td></tr>
+    <tr><td>SR 共鳴</td><td>10 題</td><td>當場答對 5 題</td></tr>
+    <tr><td>SSR 覺醒</td><td>30 題</td><td>當場答對 4 題</td></tr>
+    <tr><td>UR 神契</td><td>60 題</td><td>當場答對 3 題</td></tr>
+  </table></div>
+  <p>必殺技每位英雄不一樣，效果比帳面傷害更值得看：</p>
+  <ul>
+    <li><b>雷霆戰神</b>　天罰・萬雷崩滅：追加 <b>120</b> 點傷害，純傷最高。</li>
+    <li><b>生命獵手</b>　神凰・萬物復甦：追加 60 點，<b>回復最多 20 點生命</b>。</li>
+    <li><b>元素魔導師</b>　禁術・九尾星爆：追加 70 點，<b>下一題排除一個錯誤選項</b>。</li>
+    <li><b>熔岩泰坦</b>　終焉・地核崩裂：追加 60 點，<b>擋下下一次答錯或超時的反擊</b>。</li>
+    <li><b>風暴女神</b>　天狼・極夜風暴：追加 75 點，下一題再延長 8 秒。</li>
+  </ul>
+  <p class="note">
+    每位英雄每天最多累積 50 點覺醒值。一天打十場都碰不到，擋的是連點重開。
+  </p>
+
+  <h3>錯題魔獸 — 這才是重點</h3>
+  <p>
+    <a href="beast.html">錯題魔獸</a>共 <b>8 隻</b>，各自對應一個你常錯的領域。
+    同一個領域<b>錯滿 3 題牠就會醒過來</b>，討伐<b>三次</b>可以淨化、收服。
+    收服之後牠站到你這邊，<b>生命上限永久 +6</b>，八隻全收服就是 +48。
+  </p>
+  <p>
+    換句話說，你的血量上限是靠「把錯過的東西弄懂」長出來的。
+    一直不訂正的人，會一路用 100 點血打到底。
+  </p>
+
+  <h3>造型與勳章 — 只是好看，但好看很重要</h3>
+  <p>
+    <a href="collection.html">英雄典藏</a>裡每位英雄有五套限定造型，用<b>累計答對題數</b>解鎖：
+  </p>
+  <div class="tw"><table>
+    <tr><th>累計答對</th><th>造型</th></tr>
+    <tr><td>5 題</td><td>未來機甲</td></tr>
+    <tr><td>10 題</td><td>冰晶聖域</td></tr>
+    <tr><td>30 題</td><td>東方神話</td></tr>
+    <tr><td>60 題</td><td>銀河星宿</td></tr>
+    <tr><td>100 題</td><td>暗黑墮神</td></tr>
+  </table></div>
+  <p>
+    換裝<b>只改外觀</b>，工坊裝備和技能照常生效，試穿免費。
+    勳章則是五位英雄<b>共同</b>累積，可以佩戴一枚顯示在頭像旁。
+  </p>
+  <ul>
+    <li><b>初次覺醒</b>　完成 1 場正式戰鬥</li>
+    <li><b>百戰英雄</b>　累計完成 100 題　／　<b>千題霸主</b>　累計 1,000 題</li>
+    <li><b>完美連擊</b>　單場連對 10 題（建議去打會考魔王戰，題數夠長）</li>
+    <li><b>不敗戰神</b>　單場全對並獲勝</li>
+    <li><b>逆轉之王</b>　生命曾降到 25% 以下仍逆轉獲勝</li>
+    <li><b>生命學者 ／ 元素大師 ／ 大地先知</b>　通過該線全部車站</li>
+    <li><b>魔獸馴服師</b>　收服 5 隻錯題魔獸</li>
+    <li><b>堅持之心</b>　連續 7 天完成正式戰鬥（以台灣日期計算）</li>
+    <li><b>自然之神</b>　攻下三路共 6 座塔，並在正式戰擊敗會考魔王</li>
+  </ul>
+  <p class="note">
+    <b>試戰和錯題訂正不計入作答數</b>，只有正式戰勝敗才算。
+    想衝勳章的話，魔王試戰刷再多次也不會動。
+  </p>
+
+  <h3>車票圖鑑</h3>
+  <p>
+    <a href="tickets.html">車票</a>是紀錄不是資源，不能拿來換東西。
+    每一站<b>首次通關</b>收一張紀念票，相鄰兩站都通關鐵道就會點亮。
+    每一場的成績另外存在「戰績票夾」，票可以存成圖片分享。
+  </p>
+
+  <h2>六、兩個容易被漏掉的地方</h2>
+  <ul>
+    <li>
+      <a href="stars.html">知識星圖</a>　把 85 站底下的知識點一個一個攤開，
+      標成未練習／練習中／待加強／已掌握／待複習。<b>想知道自己哪裡破洞就看這頁</b>，
+      每日特訓的出題也是讀這份紀錄。
+    </li>
+    <li>
+      <a href="adaptive68.html">迷思診斷室</a>　專門出那種「你以為你會」的題目。
+      不是拿來賺結晶的，是拿來照鏡子的。
+    </li>
+  </ul>
+
+  <h2>七、新手最常卡在這幾件事</h2>
+  <ul>
+    <li><b>一直換英雄</b> —— 覺醒和造型是各自累積的，五位輪流打等於五條線都停在起點。先練一位到 UR。</li>
+    <li><b>急著答、斷連擊</b> —— 連擊上限 2.6 倍，比 UR 武器的 +32% 大得多。慢五秒讀完題比較划算。</li>
+    <li><b>超時放生</b> —— 超時扣 22 點比答錯的 16 點還多。真的不會就選一個，答錯至少會變成魔獸讓你訂正。</li>
+    <li><b>不回去訂正</b> —— 生命上限 +48 全在魔獸身上。跳過訂正等於自願一直用最低血量打。</li>
+    <li><b>以為三個入口是三個遊戲</b> —— 同一套題庫、同一份進度，想換就換，不會重來。</li>
+    <li><b>清掉瀏覽器資料</b> —— 進度存在這台裝置的瀏覽器裡，沒有帳號也沒有雲端。清除網站資料會一起不見。</li>
+  </ul>
+
+  <h2>八、建議的一週節奏</h2>
+  <ol>
+    <li><b>每天</b>　先搭一趟每日特訓列車，三站六題五分鐘，先把累計天數養到 7 天。</li>
+    <li><b>有空時</b>　去科學路網挑一個自己最沒把握的站打一場正式戰，拿結晶。</li>
+    <li><b>結晶夠了</b>　進工坊升一階，優先把主力英雄升到 SSR。</li>
+    <li><b>魔獸醒了就去打</b>　看到錯題魔獸亮起來就回頭訂正，順便賺生命上限。</li>
+    <li><b>覺得穩了</b>　再去三路推塔，一座一座收，六座齊了打會考魔王。</li>
+  </ol>
+
+  <div class="links">
+    <a href="select.html">選擇英雄 ▸ 開始</a>
+    <a href="metro.html">科學路網</a>
+    <a href="daily.html">每日特訓</a>
+    <a href="parents.html">給家長</a>
+    <a href="teacher.html">給老師</a>
+  </div>
+
+  <a class="back" href="index.html">◂ 回首頁</a>
+  <p class="foot">逗點教室 ｜ 題目為原創或取自國中教育會考歷屆試題</p>
+
+</main>
+</body>
+</html>
