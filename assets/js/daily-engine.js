@@ -124,17 +124,21 @@
   }
   return true;
  }
- /* 補發。grant() 只有在確認結晶或覺醒值真的寫進存檔之後才會回 true，
-  * 所以 reward 不是 done 的票一律代表「一毛都還沒發出去」，重試不會重複發。
-  * 以前發放當下寫入失敗（容量滿、無痕、剛好關分頁）就永遠補不回來，
-  * 學生看到的只有一行「無法確認獎勵入帳」，而且再也不會變。 */
+ /* 補發，而且只補 failed。
+  * failed 是 grant() 明確回報沒發成功才寫下的，代表一毛都沒動到存檔，重試安全。
+  * 以前連這種都不補，容量滿或無痕擋掉一次寫入，學生就只剩一行
+  * 「無法確認獎勵入帳」，而且再也不會變。
+  *
+  * pending 絕對不能補。answer() 是先寫 pending、再發獎、再改成 done，
+  * 最後那次寫入要是失敗，獎已經發出去了但存檔還停在 pending ——
+  * 從存檔上分不出它是「還沒發」還是「發了沒記到」，補下去就是發兩次。 */
  function redeem(row){
-  if(!row?.ticket||row.ticket.reward==='done')return row?.ticket||null;
+  const t=row?.ticket;
+  if(!t||t.reward!=='failed')return t||null;
   let paid=false;
   try{paid=grant(row)}catch{}
-  if(paid){row.ticket.reward='done';write(row)}
-  else if(row.ticket.reward==='pending'){row.ticket.reward='failed';write(row)}
-  return row.ticket;
+  if(paid){t.reward='done';write(row)}
+  return t;
  }
  const claim=d=>lock(()=>redeem(read(d)));
  function answer(view,index,chosen){
