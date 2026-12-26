@@ -28,7 +28,22 @@
 <link rel="stylesheet" href="assets/css/arena.css?v=65b">
 <style>
   /* 跟「給家長」同一套純文字版型。這頁沒有 JS，也不吃 home.css 的滿版主視覺。 */
-  body { background: var(--bg); }
+
+  /* arena.css 把 body 鎖成 height:100% + overflow:hidden，那是給滿版戰鬥畫面用的：
+   * 場景圖固定鋪滿，整頁不該捲。但這頁是一份七千像素高的手冊，
+   * 繼承到那組規則就等於捲不動 —— 桌機滾輪還勉強有救，iOS 直接鎖死。
+   * 所以這裡把高度交還給內容，overflow 也還原成預設。
+   * overflow-x 仍然收著，數值表要橫捲的是表格自己，不是整頁。 */
+  html, body { height: auto; }
+  body {
+    background: var(--bg);
+    overflow: visible;
+    overflow-x: hidden;
+    /* 手冊是拿來查的，數值要讓人選得起來、複製得走。
+     * arena.css 的 user-select:none 是為了防戰鬥中誤觸選到題目文字。 */
+    -webkit-user-select: text;
+    user-select: text;
+  }
   .pwrap { max-width: 46em; margin: 0 auto; padding: 44px clamp(18px, 4vw, 40px) 60px; }
   .pwrap a { color: var(--gold); }
   .eyebrow { margin: 0; font-family: var(--mono); font-size: 11px; letter-spacing: .34em; color: var(--gold); }
@@ -81,7 +96,7 @@
   <h2>一、六十秒上手</h2>
   <ol>
     <li>從首頁按<b>「選擇英雄 ▸ 開始」</b>，挑一位夥伴。選錯沒關係，隨時能換，進度不會不見。</li>
-    <li>進場後就是一題一題答。<b>答對是傷害，答錯被反打</b>，把對面 1000 點血打完就贏。</li>
+    <li>進場後就是一題一題答。<b>答對是傷害，答錯被反打</b>，把對面 500 點血打完就贏。</li>
     <li>贏了拿<b>科學結晶</b>和一張<b>紀念車票</b>，結晶拿去<a href="forge.html">裝備工坊</a>升武器。</li>
   </ol>
   <p class="note">
@@ -91,7 +106,7 @@
 
   <h2>二、一場戰鬥是怎麼算的</h2>
   <p>
-    你有 <b>100 點生命</b>，對手有 <b>1000 點生命</b>。滿血打完大約是 12～16 題。
+    你有 <b>100 點生命</b>，對手有 <b>500 點生命</b>。一場大約 6～8 題、五分鐘左右。
   </p>
   <div class="tw"><table>
     <tr><th>項目</th><th>數值</th><th>說明</th></tr>
@@ -254,7 +269,7 @@
   <ul>
     <li><b>初次覺醒</b>　完成 1 場正式戰鬥</li>
     <li><b>百戰英雄</b>　累計完成 100 題　／　<b>千題霸主</b>　累計 1,000 題</li>
-    <li><b>完美連擊</b>　單場連對 10 題（建議去打會考魔王戰，題數夠長）</li>
+    <li><b>完美連擊</b>　單場連對 10 題。一般戰一場只有 6～8 題，<b>要去打會考魔王戰</b>才夠長</li>
     <li><b>不敗戰神</b>　單場全對並獲勝</li>
     <li><b>逆轉之王</b>　生命曾降到 25% 以下仍逆轉獲勝</li>
     <li><b>生命學者 ／ 元素大師 ／ 大地先知</b>　通過該線全部車站</li>
