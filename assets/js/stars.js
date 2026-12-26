@@ -137,15 +137,21 @@
    const deck=window.SciDeck,data=D[k];
    const q=question=await deck.lock(()=>deck.practice(k,review,reviewRun));
    if(!q){
+     if(deck.temporary()){
+       modal('quiz',data.title,station.code+'　'+station.name,
+         '<h3 id="stem">出題紀錄無法讀寫</h3><p class="context">為避免重複出題，已暫停練習。請確認瀏覽器允許儲存資料、裝置空間足夠，再重新整理。</p><div id="quizActions"><button data-exit="1" class="gold">回星圖</button></div>');
+       return;
+     }
+     const canReplay=deck.canPracticeReview(k,reviewRun);
      const other=byNeed(station.kp.filter(p=>p!==k&&deck.left(p)>0))[0];
      modal('quiz',data.title,station.code+'　'+station.name,
-       '<h3 id="stem">這個觀念目前沒有新題</h3><p class="context">已出過的題目和今天列車預留的題目都會跳過。你可以先練另一個觀念，或自行選擇複習。</p>'+
+       '<h3 id="stem">這個觀念目前沒有新題</h3><p class="context">已跳過同題、相同問句和今日列車預留的題目。'+(canReplay?'你可以換個觀念，或複習以前的題目。':'這輪練過的題目不會再出。')+'</p>'+
        '<div id="quizActions"><button data-exit="1" class="sub">回星圖</button>'+
-       (!review?'<button data-replay="'+k+'" class="sub">複習已做題</button>':'')+
+       (canReplay?'<button data-replay="'+k+'" class="sub">複習已做題</button>':'')+
        (other?'<button class="gold" data-continue="'+other+'">換觀念練新題</button>':'<button class="gold" data-nextstation="1">探索下一站</button>')+'</div>');
      return;
    }
-   if(review)reviewRun.add(q.deckId);
+   reviewRun.add(q.deckId);
    q.review=review;
    modal('quiz',data.title,station.code+'　'+station.name+'　/　'+k,
      '<div class="qMeta"><span>'+(review?'自選複習　':'')+q.kind+(deck.temporary()?'・暫存':'')+'</span><small id="stateHint">'+caption(k)+'</small></div>'+
@@ -180,7 +186,7 @@
    const queued=queue&&byNeed(all.filter(p=>p!==k&&visual(p)===queue))[0];
    const next=queued||byNeed(station.kp.filter(p=>p!==k&&(st(p)!=='mastered'||reviews.get(p).due)))[0];
    const target=result!=='mastered'?k:next;
-   const label=target&&!window.SciDeck.left(target)?'查看練習選項':!ok?'換一道再試':result!=='mastered'?'再練一題':queued?(queue==='weak'?'下一個弱點':'下一個待複習觀念'):'下一個觀念';
+   const label=q.review&&target===k&&window.SciDeck.canPracticeReview(k,reviewRun)?'繼續複習':target&&!window.SciDeck.left(target)?'查看練習選項':!ok?'換一道再試':result!=='mastered'?'再練一題':queued?(queue==='weak'?'下一個弱點':'下一個待複習觀念'):'下一個觀念';
    $('quizActions').innerHTML='<button data-exit="1" class="sub">回星圖</button>'+(target?'<button class="gold" data-continue="'+target+'">'+label+icon('next')+'</button>':'<button class="gold" data-nextstation="1">探索下一站'+icon('next')+'</button>');
    const primary=$('quizActions').querySelector('.gold');primary.focus({preventScroll:true});
    requestAnimationFrame(()=>{if(dlg.open&&q===question)inside.scrollTop=inside.scrollHeight});
@@ -192,7 +198,7 @@
     '<p><em class="due">待複習</em>　從掌握當天算起，第 1、3、7、14 天各答對一次。逾期可以補，每個觀念一天最多算一次，以台灣時間換日。舊紀錄從最後一次作答日算起。</p>'+
     '<p><em class="recalled">跨日已複習</em>　第一次複習成功就會亮起鑽石星芒。到了下次複習日，星芒會轉為紫色。完成四次後會保留星芒。答錯或超時就要重新掌握。</p>'+
     '<p>待複習和跨日已複習都算已掌握。整站都有星芒時，主星也會亮起鑽石。站內同時有待加強和待複習時，優先顯示待加強。</p>'+
-    '<p>計入星圖練習、每日特訓，以及正式戰鬥中能對應到單一知識點的題目。試戰、訂正和過去的通關紀錄都不計入。</p><p>五張星圖涵蓋 562 個知識點。另有 32 項探究實作，分開評量。練習進度只留在目前裝置的這個瀏覽器和網址。</p></div><button class="gold" data-exit="1">知道了</button>');
+    '<p><em>智慧出題</em>　戰鬥、特訓和星圖會跳過你看過的題目，換站也一樣。答錯後，優先用不同情境練同一個觀念。想重看舊題，請選「複習已做題」。</p><p>計入星圖練習、每日特訓，以及正式戰鬥中能對應到單一知識點的題目。試戰、訂正和過去的通關紀錄都不計入。</p><p>五張星圖涵蓋 562 個知識點。另有 32 項探究實作，分開評量。練習進度只留在目前裝置的這個瀏覽器和網址。</p></div><button class="gold" data-exit="1">知道了</button>');
  }
  $('subjects').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b&&+b.dataset.i!==active){const group=own(+b.dataset.i);go(group.find(t=>counts(t.kp,'weak'))||group.find(t=>t.kp.some(k=>reviews.get(k).due))||group.find(t=>counts(t.kp)<t.kp.length)||group[0])}});
  $('starmap').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){go(S.get(b.dataset.t),'',true);$('announce').textContent='已選擇 '+station.name}});
@@ -208,7 +214,7 @@
    if(d.station||d.locate){dlg.close();go(d.locate?P.owner.get(d.locate):S.get(d.station),d.locate||'',true)}
    if(d.train)lesson(d.train,view==='weak'||view==='due'?view:'');
    if(d.answer!=null)submit(Number(d.answer));
-   if(d.continue)lesson(d.continue,queue);
+   if(d.continue)lesson(d.continue,queue,!!question?.review&&question.id===d.continue);
    if(d.replay)lesson(d.replay,queue,true);
    if(d.nextstation){dlg.close();const a=own(active);go(a[(a.indexOf(station)+1)%a.length])}
  });

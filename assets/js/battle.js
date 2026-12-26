@@ -400,10 +400,16 @@
     dlg.className='empty-questions';
     dlg.setAttribute('aria-labelledby','emptyTitle');
     dlg.innerHTML='<small>科學路網　／　出題紀錄</small><h2 id="emptyTitle">這個範圍的新題已用完</h2>'+
-      '<p>已保留作答紀錄。你可以換站找新題，或自行選擇複習，這一場出過的題目仍會跳過。</p>'+
+      '<p>已跳過其他關卡練過的題目和相同問句。換站可找新題，選擇複習也不會重出本場的題目。</p>'+
       '<div><a href="metro.html">換站找新題</a><button type="button">複習已做題</button></div>';
     const revisit=S.deck.canReview(ids);
-    if(!revisit){
+    if(window.SciDeck.temporary()&&!trial){
+      dlg.querySelector('h2').textContent='出題紀錄無法讀寫';
+      dlg.querySelector('p').textContent='為避免重複出題，戰鬥已暫停。請確認瀏覽器允許儲存資料、裝置空間足夠，再重新整理。這場不判輸贏。';
+      dlg.querySelector('a').textContent='回路網';
+      dlg.querySelector('button').textContent='重新整理';
+      dlg.querySelector('button').onclick=()=>location.reload();
+    }else if(!revisit){
       dlg.querySelector('p').textContent='本場可用的不同題目都已出完。這場不判輸贏，也不會發獎。';
       dlg.querySelector('button').remove();
     }else dlg.querySelector('button').onclick=()=>{

@@ -26,6 +26,10 @@
  function close(){token++;mode='';dialog.close();$('notice').hidden=true}
  function warning(){
    $('warning').hidden=!E.temporary();
+   if(w.SciDeck?.temporary()){
+     $('warning').textContent='無法讀寫出題紀錄，特訓已暫停。請檢查瀏覽器儲存設定與剩餘空間，再重新整理。';
+     return;
+   }
    $('warning').textContent='目前有資料只能暫存，關閉頁面後可能消失。特訓紀錄無法儲存時不會發放獎勵，請先下載車票。';
  }
  function route(){
@@ -88,7 +92,7 @@
  function help(){
    modal('help','DAILY EXPRESS　／　01','特訓說明',
     '<div class="guide">'+(offline?'<p class="callout">這是離線試玩版，進度與正式站分開。使用同一個瀏覽器、同一個檔案才能延續進度。</p>':'')+
-    '<h3>三站、六題，完成就有票</h3><p>每站練同一個觀念的兩道新題。已出題目不重抽，若該觀念剩不到兩題，會安排別的觀念。首航走訪三科，之後優先安排弱點、到期複習與新觀念。出發後題目固定，中途離開可在當天繼續。</p>'+
+    '<h3>三站、六題，完成就有票</h3><p>每站練同一個觀念的兩道新題。會跳過戰鬥和星圖已出過的題目，也會避開相同問句。若該觀念剩不到兩題，會安排別的觀念。首航走訪三科，之後優先安排弱點、到期複習與新觀念。出發後題目固定，中途離開可在當天繼續。</p>'+
     '<h3>讓星星變成鑽石</h3><p>連續答對兩道不同題目，星圖就會點亮。從掌握當天起算，第 1、3、7、14 天回來複習。到期答對可升一級，四次都完成就有鑽石星芒。答錯後重新練習。</p>'+
     '<h3>每天收藏一張</h3><p>台灣時間午夜換日。每日票與七日獎勵各領一次，不影響車站首勝、戰績票或魔王。進度存在這台裝置的瀏覽器，清除網站資料會一併清除進度。</p></div>'+
     '<button class="gold full" id="rules">查看升階規則 '+icon('next')+'</button>');
@@ -113,14 +117,18 @@
  function changed(r){
    close();paint(r);toast(r.ticket?'今天的車票已存入票夾。':'路線進度已更新，請從目前的車站繼續。');
  }
+ function blocked(){
+   modal('help','每日特訓','出題紀錄無法讀寫','<div class="guide"><p>為避免重複出題，已暫停特訓。請確認瀏覽器允許儲存資料、裝置空間足夠，再重新整理。</p></div>');
+ }
  async function start(){
    if(busy)return;
    if(row.day!==E.day())return changed(E.today());
    if(row.ticket)return ticket(row.ticket);
+   if(w.SciDeck?.temporary())return blocked();
    if(row.plan.length<3)return offline?help():location.assign($('atlas').href);
    busy=true;
    try{
-     const out=await E.begin(row);if(out.changed||out.row.ticket)return changed(out.row);
+     const out=await E.begin(row);if(out.blocked)return blocked();if(out.changed||out.row.ticket)return changed(out.row);
      paint(out.row);question();
    }catch(e){toast('無法開啟今日路線，請重新整理。');console.error(e)}
    finally{busy=false}
@@ -163,6 +171,7 @@
          try{
            const res=await E.begin(row);
            if(seq!==token)return;
+           if(res.blocked)return blocked();
            if(res.changed||res.row.ticket||res.row.a.length!==row.a.length)return changed(res.row);
            row=res.row;question();
          }catch{advance.disabled=false;toast('進度未能確認，請再試一次。')}

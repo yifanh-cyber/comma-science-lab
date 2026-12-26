@@ -77,25 +77,27 @@
     const d=day();
     if(prior.day!==d)return {changed:true,row:today()};
     let row=read(d);
-    if(row){redeem(row);w.SciDeck?.showDaily(row);return {row}}
-    if(w.SciDeck){
-      const fresh=w.SciDeck.pairCheck();
-      if(!planOK(prior.plan)||!prior.plan.every(t=>fresh(t.id)))return {changed:true,row:today()};
+    if(!w.SciDeck&&!row?.ticket)return {blocked:true,row:row||prior};
+    if(row){
+      redeem(row);
+      if(w.SciDeck?.showDaily(row)===false)return {blocked:true,row};
+      return {row};
     }
-    row={day:d,hero:w.SciHeroes.current().key,plan:prior.plan,a:[],quiz:[],wasWeak:[]};
-    if(!planOK(row.plan))throw Error('無法建立路線');
-    if(w.SciDeck){
-      row.quiz=w.SciDeck.planQuiz(row.plan);
-      if(!row.quiz)return {changed:true,row:today()};
-      row.wasWeak=row.plan.map(({id})=>C.state(C.get(id))==='weak');
-    }else for(const {id} of row.plan){
-      const old=C.get(id), first=P.choose(id,old);
-      const second=P.choose(id,{last:first.key,proof:[first.key]});
-      if(!second||first.key===second.key)throw Error('缺少第二題');
-      row.quiz.push(first,second);row.wasWeak.push(C.state(old)==='weak');
-    }
+    if(w.SciDeck.temporary()||unreadable.has(d))return {blocked:true,row:prior};
+    const fresh=w.SciDeck.pairCheck();
+    if(!planOK(prior.plan)||!prior.plan.every(t=>fresh(t.id)))return {changed:true,row:today()};
+    const quiz=w.SciDeck.planQuiz(prior.plan);
+    if(!quiz)return {changed:true,row:today()};
+    const wasWeak=prior.plan.map(({id})=>C.state(C.get(id))==='weak');
+    row={day:d,hero:w.SciHeroes.current().key,plan:prior.plan,a:[],quiz,wasWeak};
     if(!validSession(row,d))throw Error('路線題目異常');
-    write(row);w.SciDeck?.showDaily(row);return {row};
+    // 先保存整份預約，再標記首題。若無法保存，其他入口不能得知預約，暫停發題。
+    if(!write(row)){
+      memory.delete(d);
+      return {blocked:true,row:prior};
+    }
+    if(w.SciDeck?.showDaily(row)===false)return {blocked:true,row};
+    return {row};
    });
  }
  function makeTicket(row){
