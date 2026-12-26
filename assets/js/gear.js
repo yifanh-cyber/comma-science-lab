@@ -106,11 +106,11 @@
   const DAY_CAP = 1200;
   const stamp = () => Math.floor((Date.now() + 8 * 3600000) / 86400000); // 臺灣午夜換日
 
-  function read(key, fallback) {
+  function read(key, fallback, unreadable = fallback) {
     try {
       const v = localStorage.getItem(key);
       return v == null ? fallback : JSON.parse(v);
-    } catch (e) { return fallback; }
+    } catch (e) { return unreadable; }
   }
   /* 回傳有沒有真的寫進去。無痕模式與容量已滿都會丟例外 ——
    * 升級要扣結晶又要改階級，寫得成不成功是必須問的，不能默默吞掉。 */
@@ -248,13 +248,13 @@
   /* 征服過的塔不會因為之後輸一場就退回受損 ——
    * 已經學會的東西不該被一次手滑收回去。 */
   function setTower(id, won) {
-    const cur = towerState(id);
-    if (cur === 'won') return cur;
+    // 無法讀取舊紀錄時，不用空物件覆寫其他站。重試時以當下進度合併。
+    const map = read(K_TOWER, {}, null);
+    if (!map || typeof map !== 'object' || Array.isArray(map)) return null;
     const next = won ? 'won' : 'damaged';
-    const map = towers();
+    if (map[id] === 'won' || map[id] === next) return map[id];
     map[id] = next;
-    write(K_TOWER, map);
-    return next;
+    return write(K_TOWER, map) && towerState(id) === next ? next : null;
   }
 
   global.SciGear = {

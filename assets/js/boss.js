@@ -142,7 +142,7 @@
     $('subjectTick').dataset.sch=lane;
     document.querySelector('.qzone').dataset.sch=lane;
   }
-  function finish({won,seen,hadGold}){
+  function finish({won,seen,freshGold}){
     if(!playing)return;
     playing=false;
     const report=SciBossQuiz.report(seen);
@@ -150,7 +150,14 @@
     recap.id='bossReport';
     const loot=$('bossLoot')||document.createElement('div');loot.id='bossLoot';
     const award=won&&!trial?book.award(b):null;
-    const gold=!!SciTicket.get('boss-final');
+    // 單獨更新補存成功的金票，不再呼叫圖鑑發獎。
+    function showGold(fresh){
+      if (!award || !window.SciTicket?.get('boss-final')) return;
+      const goldBtn=document.createElement('button');goldBtn.type='button';
+      goldBtn.innerHTML=book.badge+(fresh?'獲得總複習首通金票':'總複習金票已收藏')+'　›';
+      goldBtn.onclick=()=>SciTicket.save('boss-final');goldBtn.title='儲存金票圖片';goldBtn.setAttribute('aria-label',goldBtn.textContent.replace('›','')+'，儲存金票圖片');
+      loot.append(goldBtn);
+    }
     $('scoreLabel').textContent=(trial?'試戰 ・ ':'')+(won?'擊敗魔王':'挑戰結束');
     $('resultName').textContent=b.name;
     $('verdict').textContent=won?(trial?'試戰成功':'討伐成功'):'再試一次，從這場錯題開始';
@@ -159,12 +166,7 @@
       const trophy=document.createElement('button');trophy.type='button';trophy.onclick=()=>book.open(b.key);
       trophy.innerHTML='<img src="'+forms[2]+'" alt=""><span><small>'+(award.fresh?'新收藏　解鎖稱號':'收藏戰績　第 '+award.n+' 勝')+'</small><strong>'+b.title+'</strong></span><b>圖鑑 ›</b>';
       loot.append(trophy);
-      if(gold){
-        const goldBtn=document.createElement('button');goldBtn.type='button';
-        goldBtn.innerHTML=book.badge+(hadGold?'總複習金票已收藏':'獲得總複習首通金票')+'　›';
-        goldBtn.onclick=()=>SciTicket.save('boss-final');goldBtn.title='儲存金票圖片';goldBtn.setAttribute('aria-label',goldBtn.textContent.replace('›','')+'，儲存金票圖片');
-        loot.append(goldBtn);
-      } else loot.append('無法儲存金票，請檢查瀏覽器儲存空間。');
+      showGold(freshGold);
       if(award.temporary)loot.append('本次稱號僅暫存在這個分頁。');
     } else if (trial) loot.textContent='這是試戰。成績、錯題和獎勵都不會寫入紀錄。';
     else loot.textContent='擊敗魔王後可收藏「'+b.title+'」稱號。';
@@ -183,6 +185,7 @@
     $('toMap').href=branch;$('toMap').textContent=viaMap?'回推塔':'回路網';
     $('again').textContent='再次挑戰';
     $('nextStop').hidden=true;
+    return showGold;
   }
   window.SciBoss={foe,quiz,trial,mount,prepare,enter,damage,transition,finish,question,subject};
 })();

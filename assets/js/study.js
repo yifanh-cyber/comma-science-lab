@@ -1,13 +1,16 @@
 /* 錯題本只讀寫自己的紀錄。戰鬥中的題目會重新洗牌，保留學生實際看到的順序。 */
 ;(function () {
   'use strict';
-  const KEY = 'commaScienceArena.review.v1', MAX = 80;
+  const KEY = 'commaScienceArena.review.v1';
   const byId = id => document.getElementById(id);
   const letter = i => String.fromCharCode(65 + i);
   const text = value => typeof value === 'string' ? value : '';
   const plain = value => text(value).replace(/<\/?b>/gi, '').replace(/<br\s*\/?>/gi, '\n');
   const key = x => JSON.stringify([x.topic, x.ctx, x.q, x.opts[x.ans]]);
-  let memory = [], temporary = false;
+  // 保留 v1 陣列供題庫與魔王讀取。暫存的是異動，重試前先合併其他分頁的新紀錄。
+  const pending = new Map();
+  let stored = [], lastRaw, unreadable = false, notice;
+  const protect = e => { e.preventDefault(); e.returnValue = ''; };
 
   function snapshot(q, chosen) {
     if (!q || !text(q.q) || !Array.isArray(q.opts) || q.opts.length < 2 ||
@@ -16,43 +19,103 @@
     return {
       topic: text(q.topic), topicName: text(q.topicName), tag: text(q.tag),
       kind: text(q.kind), lane: text(q.lane), ctx: text(q.ctx), q: q.q,
-      opts: q.opts.map(String), ans: q.ans, why: text(q.why), explain: !!q.explain,
+      opts: q.opts.map(v => plain(String(v))), ans: q.ans, why: text(q.why), explain: !!q.explain,
+      ...(q.task === '單位核對' ? {task:q.task} : {}),
+      ...(q.figure === 'bar' || q.figure === 'table' ? {figure:q.figure} : {}),
       mis: Array.isArray(q.mis) ? q.mis.map(text) : [],
       chosen: Number.isInteger(chosen) && chosen >= 0 && chosen < q.opts.length ? chosen : -1
     };
   }
-  function unique(list) {
+  function unique(list, strict = false) {
     const result = [], seen = new Set();
     if (Array.isArray(list)) for (const raw of list) {
       const item = snapshot(raw, raw?.chosen);
+      if (!item && strict) throw new Error('無法辨識錯題紀錄');
       if (!item || seen.has(key(item))) continue;
       seen.add(key(item));
       result.push(item);
-      if (result.length === MAX) break;
     }
     return result;
   }
   function read() {
-    if (!temporary) {
-      let raw;
-      try { raw = localStorage.getItem(KEY); } catch { temporary = true; return memory; }
-      try { memory = unique(JSON.parse(raw || '[]')); } catch { memory = []; }
-    }
-    return memory;
+    try {
+      const raw = localStorage.getItem(KEY) ?? '[]';
+      if (raw !== lastRaw) {
+        const list = JSON.parse(raw);
+        if (!Array.isArray(list)) throw new Error('無法辨識錯題本');
+        stored = unique(list, true);
+        lastRaw = raw;
+      }
+      unreadable = false;
+    } catch { unreadable = true; } // 讀不到舊紀錄時不可把它當空白覆寫
+    if (!pending.size) return stored;
+    return [...pending.values()].filter(Boolean).reverse()
+      .concat(stored.filter(x => !pending.has(key(x))));
   }
-  function save(list) {
-    memory = list.slice(0, MAX);
-    try { localStorage.setItem(KEY, JSON.stringify(memory)); temporary = false; }
-    catch { temporary = true; }
+  function flush() {
+    const list = read();
+    if (pending.size && !unreadable && !window.SciBoss?.trial) {
+      try {
+        const data = JSON.stringify(list);
+        localStorage.setItem(KEY, data);
+        if (localStorage.getItem(KEY) === data) {
+          stored = list;
+          lastRaw = data;
+          pending.clear();
+          window.removeEventListener('beforeunload', protect);
+        }
+      } catch { /* 容量不足或瀏覽器拒絕寫入，保留待補存的操作。 */ }
+    }
     refresh();
+  }
+  function change(item, remove = false) {
+    if (window.SciBoss?.trial) return;
+    const id = key(item);
+    pending.delete(id);
+    pending.set(id, remove ? null : item);
+    flush();
+    if (pending.size) window.addEventListener('beforeunload', protect);
+  }
+  function showNotice() {
+    if ((!pending.size && !unreadable) || window.SciBoss?.trial) {
+      notice?.remove();
+      return;
+    }
+    // 每日特訓與星圖也會寫錯題，但沒有載入 study.css。
+    if (!notice) {
+      notice = make('div', 'nb-unsaved');
+      notice.setAttribute('role', 'alert');
+      notice.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px 12px;background:#452319;color:#ffe4be;font:600 14px/1.5 system-ui;flex:none';
+      const retry = make('button', '', '重試');
+      retry.style.cssText = 'margin-left:auto;padding:8px 12px;min-height:44px;flex:none;background:#ffe4be;color:#37200f;border:0;border-radius:7px;cursor:pointer';
+      retry.onclick = () => {
+        const reopen = unreadable && byId('reviewDialog')?.open && !pending.size;
+        flush();
+        if (reopen && !unreadable) open();
+      };
+      notice.append(make('span', ''), retry);
+    }
+    notice.firstChild.textContent = pending.size
+      ? '錯題本有 ' + pending.size + ' 筆變更尚未儲存。請先保留此頁，確認儲存空間及權限後重試。'
+      : '錯題本暫時無法讀取，請檢查儲存權限。';
+    const dialog = document.querySelector('dialog[open]');
+    const host = dialog || document.querySelector('#result .recap') || document.body;
+    if (notice.parentNode !== host) {
+      notice.style.position = host === document.body ? 'fixed' : 'static';
+      notice.style.inset = 'auto 10px 10px';
+      notice.style.zIndex = '9999';
+      host.prepend(notice);
+      if (dialog) dialog.addEventListener('close', showNotice, {once:true});
+    }
   }
   function count() { return read().length; }
   function openPending(e) { e.preventDefault(); open(); }
   function refresh() {
     const n = count(), badge = byId('reviewCount'), button = byId('openReview');
-    if (badge) { badge.textContent = String(n); badge.hidden = !n; }
+    showNotice();
+    if (badge) { badge.textContent = unreadable ? '!' : String(n); badge.hidden = !n && !unreadable; }
     if (button) {
-      button.setAttribute('aria-label', '錯題本，待訂正 ' + n + ' 題');
+      button.setAttribute('aria-label', unreadable ? '錯題本，讀取失敗' : '錯題本，待訂正 ' + n + ' 題');
       button.setAttribute('aria-haspopup', 'dialog');
       button.addEventListener('click', openPending);
     }
@@ -61,22 +124,57 @@
   function record(roundArray, question, chosen) {
     const item = snapshot(question, chosen);
     if (!item) return;
-    const different = x => key(x) !== key(item);
-    if (Array.isArray(roundArray)) {
-      const updated = unique(roundArray).filter(different);
-      updated.push(item);
-      roundArray.splice(0, roundArray.length, ...updated.slice(-MAX));
+    // 舊版星圖與特訓只傳題幹和情境。能比對時補回圖型，不改作答資料。
+    if (!item.figure && item.ctx.startsWith('模擬資料')) {
+      const source = window.SciBank?.ITEMS?.find(it => it.q === item.q && it.ctx === item.ctx);
+      if (source?.figure) item.figure = source.figure;
     }
-    if (!window.SciBoss?.trial) save([item, ...read().filter(different)]);
+    if (Array.isArray(roundArray)) {
+      const id = key(item);
+      const updated = unique(roundArray).filter(x => key(x) !== id);
+      updated.push(item);
+      roundArray.splice(0, roundArray.length, ...updated);
+    }
+    change(item);
   }
 
-  // DOM 只接受純文字。題庫的 <b> 標記不影響題意，選項則與戰鬥一樣逐字呈現。
+  // 紀錄可能是舊版資料，只以純文字建立畫面。
   function make(tag, cls, content) {
     const el = document.createElement(tag);
     el.className = cls;
     if (content != null) el.textContent = content;
     if (tag === 'button') el.type = 'button';
     return el;
+  }
+  // 路網和車票頁不載入整份題庫。從原紀錄還原圖表，避免新版數據蓋掉當時的題目。
+  function context(item, reveal = false) {
+    const unit = item.task === '單位核對' || /欄設定單位/.test(item.q);
+    const answer = item.opts[item.ans];
+    const caption = answer.replace(/（[^（）]+）$/, '');
+    const original = plain(item.ctx);
+    const value = unit && !reveal && answer ? original.replaceAll(answer, () => caption) : original;
+    const parts = /^(模擬資料　.+)\n([^／]+)／(.+?)　(.+)$/.exec(value);
+    const pairs = parts?.[4].split('、').map(x => /^(.+)＝(-?\d+(?:\.\d+)?)$/.exec(x));
+    if (!pairs?.every(Boolean)) return make('p', 'nb-context', value);
+    const box = make('div', 'nb-context'), table = make('table', 'nb-chart');
+    const head = make('tr', '');
+    const max = Math.max(...pairs.map(pair => Number(pair[2])));
+    const bar = (item.figure === 'bar' || unit) && max > 0;
+    head.append(make('th', '', parts[2]), make('th', '', parts[3]));
+    table.append(head);
+    for (const [, label, num] of pairs) {
+      const row = make('tr', ''), cell = make('td', '', num);
+      if (bar) {
+        const meter = make('i', 'nb-meter');
+        meter.style.width = Math.max(0, Number(num) / max * 100) + '%';
+        meter.setAttribute('aria-hidden', 'true');
+        cell.append(meter);
+      }
+      row.append(make('td', '', label), cell);
+      table.append(row);
+    }
+    box.append(make('p', '', parts[1]), table);
+    return box;
   }
   function open(roundArray) {
     const round = Array.isArray(roundArray);
@@ -112,8 +210,7 @@
     };
     function update() {
       const left = list.length - done.size;
-      status.textContent = left ? '待訂正 ' + left + ' 題' : '全部訂正完成';
-      if (temporary) status.textContent += ' · 僅暫存於本頁';
+      status.textContent = left ? '待訂正 ' + left + ' 題' : pending.size ? '本輪全部答對' : '全部訂正完成';
       next.hidden = left === 1 && !done.has(index);
       next.textContent = left ? '下一題' : '完成';
     }
@@ -125,7 +222,7 @@
         ? imageId : 'capital';
       island.src = 'assets/img/metro/' + art + '.webp';
       label.textContent = (round ? '本場錯題' : '錯題本') + (item ? '　' + (index + 1) + ' / ' + list.length : '');
-      title.textContent = item ? (item.topicName || station?.name || item.tag || '重新作答') : '目前沒有待訂正的題目';
+      title.textContent = item ? (item.topicName || station?.name || item.tag || '重新作答') : unreadable ? '暫時無法讀取錯題' : '目前沒有待訂正的題目';
       if (!item) {
         body.replaceChildren(make('p', 'nb-empty', '戰鬥中答錯或超時的題目會留在這裡，答對後就會移出錯題本。'));
         foot.hidden = true;
@@ -151,13 +248,15 @@
         option.onclick = () => {
           if (done.has(index)) return;
           const ok = i === item.ans;
+          if (!answer.parentNode) body.append(answer);
           option.classList.add(ok ? 'nb-ok' : 'nb-wrong');
           feedback.dataset.correct = String(ok);
           if (ok) {
             done.add(index);
-            if (!window.SciBoss?.trial) save(read().filter(x => key(x) !== key(item)));
+            change(item, true);
+            if (item.ctx) body.firstChild.replaceWith(context(item, true));
             for (const b of opts.children) b.disabled = true;
-            feedback.textContent = '答對了，這題已完成訂正。';
+            feedback.textContent = pending.size ? '答對了！' : '答對了，這題已完成訂正。';
             answer.open = true;
             update();
             next.focus({preventScroll:true});
@@ -169,14 +268,15 @@
         };
       });
       body.replaceChildren();
-      if (item.ctx) body.append(make('p', 'nb-context', plain(item.ctx)));
-      body.append(q, opts, feedback, make('p', 'nb-prev', previous), answer);
+      if (item.ctx) body.append(context(item));
+      body.append(q, opts, feedback, make('p', 'nb-prev', previous));
       update();
       body.scrollTop = 0;
       if (dlg.open) q.focus({preventScroll:true});
     }
     draw();
     if (!dlg.open) dlg.showModal();
+    showNotice();
   }
   window.SciNotebook = { record, open, count, refresh };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refresh, {once:true});
@@ -185,7 +285,7 @@
   window.addEventListener('storage', e => { if (e.key === KEY || e.key === null) refresh(); });
 })();
 
-/* 票夾只負責查詢。發票沿用 sci-rail.js 的結算觀察器，訂正不觸發結算。 */
+/* 票夾只負責查詢。由戰鬥頁在結算時呼叫 SciRail 發票，訂正不觸發結算。 */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);

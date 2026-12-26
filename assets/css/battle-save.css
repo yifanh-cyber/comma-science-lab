@@ -1,0 +1,32 @@
+/* 只有部分戰績未存入時出現，保留原本結算與車票下載功能。 */
+#saveRound {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+  padding: 12px;
+  background: #122f30;
+  border: 1px solid #398979;
+  border-radius: 10px;
+  color: #b3ffe3;
+  text-align: left;
+}
+#saveRound[data-pending="true"] {
+  background: #362614;
+  border-color: #c48943;
+  color: #ffe7b6;
+}
+#saveRound p { margin: 0; font: 500 14px/1.6 system-ui,sans-serif; }
+#saveRound button {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #ffde95;
+  color: #261900;
+  font: 700 15px/1.5 system-ui,sans-serif;
+  cursor: pointer;
+}
+#saveRound button:focus-visible { outline: 3px solid #91daff; outline-offset: 3px; }
+@media (max-width: 460px) { #saveRound { flex-direction: column; align-items: stretch; } }

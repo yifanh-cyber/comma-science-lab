@@ -265,3 +265,10 @@ body:has(#reviewDialog[open]){overflow:hidden}
 #result .honors .sr-reward .sr-info{flex:1;min-width:0}
 #result .honors .sr-reward .sr-mark{white-space:nowrap}
 @media(max-width:360px){#result .honors .sr-reward .sr-mark{display:none}}
+
+/* 錯題圖表只使用原作答時的欄名及數值。 */
+#reviewDialog .nb-chart{display:table;width:100%;margin-top:8px;table-layout:fixed;border-collapse:collapse;line-height:1.4;font-size:15px;font-variant-numeric:tabular-nums}
+#reviewDialog .nb-chart :is(th,td){padding:5px 10px;text-align:left;overflow-wrap:anywhere;border-bottom:1px solid #769fcf40}
+#reviewDialog .nb-chart th{background:#203958;color:#b2e9ff}
+#reviewDialog .nb-chart :is(th,td):last-child{text-align:right}
+#reviewDialog .nb-meter{display:block;height:5px;margin-top:2px;background:linear-gradient(90deg,#438bd9,#65efd7);border-radius:3px}

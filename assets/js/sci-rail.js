@@ -134,16 +134,27 @@
     const lane = isLane(q.get('lane')) && q.get('lane') !== 'hub' ? q.get('lane') : hero?.laneKey || 'phy';
     return {id:'duel-'+lane, lane, code:lines[lane][2]+'00', name:lines[lane][0]+'自由對戰'};
   }
-  function issue(won) {
+  function receipt(won) {
     const at = Date.now();
     const suffix = window.crypto?.randomUUID?.().slice(0, 8) || Math.random().toString(36).slice(2,10);
     const serial = (at.toString(36)+'-'+suffix).toUpperCase();
-    const t = {...identity(), at, serial, won, hero:byId('meImg').alt,
+    return {...identity(), at, serial, won, hero:byId('meImg').alt,
       grade:byId('gradeImg').alt, acc:byId('stAcc').textContent,
       combo:byId('stCombo').textContent, secs:byId('stTime').textContent};
-    try { localStorage.setItem(prefix+serial, JSON.stringify(t)); }
-    catch { volatile.set(serial, t); }
-    return t;
+  }
+  function saveReceipt(t) {
+    const key = prefix+t.serial, raw = JSON.stringify(t);
+    try {
+      // 若上次寫入後讀回失敗，這次直接確認原票，保留票號和時間。
+      const previous = localStorage.getItem(key);
+      if (previous === null) localStorage.setItem(key, raw);
+      if (localStorage.getItem(key) === raw) {
+        volatile.delete(t.serial);
+        return true;
+      }
+    } catch { /* 容量不足或瀏覽器拒絕存取 */ }
+    volatile.set(t.serial,t);
+    return false;
   }
   function tickets() {
     const data = new Map(volatile);
@@ -329,33 +340,26 @@
   }
 
 
-  window.SciRail=Object.freeze({preview,wallet,records:tickets,viewReceipt:serial=>{const t=tickets().find(t=>t.serial===serial);if(t)show(t)}});
-  const result=byId('result');
-  if (result) {
-    let issued=false, reward;
-    function settle(){
-      if (!result.classList.contains('on')) {
-        issued=false; reward?.remove(); reward=null; return;
-      }
-      if (result.dataset.practice==='true' || window.SciBoss?.trial) return;
-      const verdict=byId('verdictImg').alt;
-      if (issued || !['VICTORY','DEFEAT'].includes(verdict)) return;
-      issued=true;
-      const t=issue(verdict==='VICTORY');
-      if (t.won && stops.has(t.id) && legacy && !legacy.get(t.id)) legacy.award(t.id); // 正式戰首勝保底。
-      // Only the per-round ticket is shown. Existing first-clear data remains untouched.
-      if(byId('tixGet')) byId('tixGet').hidden=true;
-      reward=button('',()=>show(t),'sr-reward');
-      reward.setAttribute('aria-label',t.name+'，獲得一張'+label(t)+'票，點開查看');
-      reward.style.setProperty('--ticket',lines[t.lane][3]);
-      const info=element('span','sr-info');
-      info.append(element('span','sr-label',t.code+'　'+t.name),element('small','',volatile.has(t.serial)?'無法存入票夾，請下載':label(t)+'票已入票夾 · 點開查看'));
-      reward.append(mini(t),info,element('span','sr-mark','+1 ›'));
-      byId('verdict').after(reward); result.scrollTop=0;
-    }
-    new MutationObserver(settle).observe(result,{attributes:true,attributeFilter:['class']});
-    settle();
+  // 戰鬥結算只建立一張戰績票。回傳重試函式，避免重繪或補存時重發。
+  function issueRound(won) {
+    const result=byId('result');
+    if (!result || result.dataset.practice==='true' || window.SciBoss?.trial) return;
+    const t=receipt(won), reward=button('',()=>show(t),'sr-reward');
+    const info=element('span','sr-info'), status=element('small'), mark=element('span','sr-mark');
+    reward.style.setProperty('--ticket',lines[t.lane][3]);
+    info.append(element('span','sr-label',t.code+'　'+t.name),status);
+    reward.append(mini(t),info,mark);
+    byId('verdict').after(reward);
+    result.scrollTop=0;
+    return () => {
+      const saved=saveReceipt(t);
+      status.textContent=saved ? label(t)+'票已入票夾 · 點開查看' : '戰績票未存入 · 點開可下載';
+      mark.textContent=saved ? '+1 ›' : '›';
+      reward.setAttribute('aria-label',t.name+'，'+status.textContent);
+      return saved;
+    };
   }
+  window.SciRail=Object.freeze({preview,wallet,issueRound,records:tickets,viewReceipt:serial=>{const t=tickets().find(t=>t.serial===serial);if(t)show(t)}});
   if (byId('board') && doc.body.classList.contains('metro')) {
     const bar=element('div','sr-bar');
     const open=button('',wallet,'sr-btn');

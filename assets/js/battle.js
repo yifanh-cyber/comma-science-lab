@@ -725,23 +725,68 @@
     return { g: 'c', v: '險勝' };
   }
 
-  /* 打贏一站發一張紀念車票，當場畫出來。
-   * 第二次再打同一站不會再發 —— 票號代表「第幾張」，
-   * 重複發的話這本圖鑑就沒有先後可言了。
-   * 已經有票的人還是看得到自己那張，只是標題改成「已收藏」。 */
-  function awardTicket(won) {
+  // 三筆紀錄分開確認。重試只處理失敗項目，沿用同一票號，不重跑戰鬥結算。
+  const progress = '關卡進度', pass = boss ? '魔王首通金票' : '首通紀念票';
+  function saveRound(won) {
+    const pending = new Map(), at = Date.now();
+    let freshGold = false;
     const T = window.SciTicket;
-    const box = $('#tixGet');
-    if (!T || !won || !T.meta(NODE)) { box.hidden = true; return; }
-
-    const fresh = T.award(NODE);
-    box.hidden = false;
-    box.querySelector('.k').textContent = fresh
-      ? '獲得紀念車票 ／ TICKET'
-      : '這一站的車票已經在圖鑑裡';
-    const pic = $('#tixPic');
-    pic.innerHTML = '';
-    T.render(NODE).then((cv) => { if (cv) pic.appendChild(cv); });
+    if (NODE) pending.set(progress, () => G.setTower(NODE, won));
+    if (won && (station || boss)) {
+      pending.set(pass, () => {
+        const fresh = T?.award(NODE, at);
+        freshGold = !!boss && !!fresh;
+        return fresh || T?.get(NODE);
+      });
+    }
+    const receipt = window.SciRail?.issueRound?.(won);
+    pending.set('戰績票', () => receipt?.());
+    function flush() {
+      for (const [name, save] of pending) if (save()) pending.delete(name);
+    }
+    flush();
+    return {pending, flush, get freshGold() { return freshGold; }};
+  }
+  function warnLeaving(event) {
+    event.preventDefault();
+    event.returnValue = true;
+  }
+  function showPending(saves, stats, showGold) {
+    const {pending, flush} = saves;
+    const panel = document.createElement('div'), note = document.createElement('p');
+    const retry = document.createElement('button');
+    const label = $('#scoreLabel'), normal = label.textContent;
+    const failed = [...pending.keys()].join('、');
+    panel.id = 'saveRound';
+    note.setAttribute('role', 'status');
+    retry.type = 'button';
+    retry.textContent = '重試儲存';
+    panel.append(note, retry);
+    label.after(panel);
+    window.addEventListener('beforeunload', warnLeaving);
+    function draw() {
+      panel.dataset.pending = String(pending.size > 0);
+      label.textContent = pending.has(progress) ? normal + ' · 進度待存' : normal;
+      if (pending.size) {
+        note.textContent = '尚未儲存「' + [...pending.keys()].join('、') +
+          '」。請先檢查瀏覽器儲存空間與權限，離開或再打一場前請重試。';
+        $('#nextStop').hidden = true;
+      } else {
+        window.removeEventListener('beforeunload', warnLeaving);
+        note.textContent = '已補存「' + failed + '」。';
+        retry.remove();
+        // 用最新路網重算下一站，只更新導覽，沒有發獎副作用。
+        if (!boss) STUDY.finish(stats);
+      }
+    }
+    retry.onclick = () => {
+      const missingGold = boss && pending.has(pass);
+      flush();
+      if (missingGold && !pending.has(pass)) showGold?.(saves.freshGold);
+      draw();
+    };
+    draw();
+    requestAnimationFrame(() => retry.focus({preventScroll:true}));
   }
 
   /* 魔獸的結算。兩件事：討伐場推進階段，一般場告訴他剛剛餵大了誰。
@@ -790,6 +835,8 @@
   }
 
   function finish(won) {
+    if (S.settled) return;
+    S.settled = true;
     const r = grade(won);
     const acc = Math.round((S.ok / Math.max(1, S.total)) * 100);
     const secs = Math.round((Date.now() - S.startedAt) / 1000);
@@ -813,12 +860,9 @@
     /* 回寫推塔進度，並把「回地圖」那顆按鈕打開。
      * 從地圖打過來的人，下一步是回去看那座塔塌了沒 ——
      * 不給他路回去，推塔就只是一張圖。 */
-    const hadGold = boss && !!window.SciTicket?.get('boss-final');
     if (!trial) settleBeast(won);
 
     if (NODE && !trial) {
-      G.setTower(NODE, won);
-      awardTicket(won);
       const back = $('#toMap');
       back.hidden = false;
       back.href = BACK;
@@ -831,6 +875,7 @@
     $('#stCombo').textContent = S.maxCombo;
     $('#stCrit').textContent = S.crits;
     $('#stTime').textContent = secs + 's';
+    const saves = trial ? null : saveRound(won);
 
     /* 結晶入帳。差多少就能升下一階要寫出來 ——
      * 「再打一場」的理由必須在結算畫面上就看得到，
@@ -869,8 +914,10 @@
       box.style.display = 'none';
     }
 
-    STUDY.finish({won,review:S.review,ok:S.ok,total:S.total,beast:BEAST});
-    if (boss) boss.finish({won,seen:S.seen,hadGold});
+    const stats = {won,review:S.review,ok:S.ok,total:S.total,beast:BEAST};
+    STUDY.finish(stats);
+    const showGold = boss?.finish({won,seen:S.seen,freshGold:saves?.freshGold});
+    if (saves?.pending.size) showPending(saves, stats, showGold);
     awake.finish(S.ok);
     honor.settle(won,S);
     S.stars?.finish();
@@ -990,6 +1037,9 @@
     awake.reset();
     stage.inert=false;
     $('#result').classList.remove('on');
+    $('#result .sr-reward')?.remove();
+    $('#saveRound')?.remove();
+    window.removeEventListener('beforeunload', warnLeaving);
     stage.classList.remove('wiped');
     foeFig.classList.remove('die', 'gloat');
     meFig.classList.remove('die', 'cheer');
@@ -1010,6 +1060,8 @@
    * 魔獸的階級與血量是在載入時算的，直接重開只會拿到上一階的那隻。 */
   $('#again').addEventListener('click', () => {
     if (BEAST) location.reload();
+    else if ($('#saveRound')?.dataset.pending === 'true' &&
+             !window.confirm('還有未存的紀錄。確定放棄補存，直接再打一場嗎？')) return;
     else start();
   });
 

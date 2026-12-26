@@ -39,14 +39,14 @@
   const CITY_MAX_NORMAL = 7;
 
   /* ---------- 存檔 ---------- */
-  function read(key, fallback) {
+  function read(key, fallback, unreadable = fallback) {
     try {
       const v = localStorage.getItem(key);
       return v == null ? fallback : JSON.parse(v);
-    } catch (e) { return fallback; }
+    } catch (e) { return unreadable; }
   }
   function write(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* 無痕模式 */ }
+    try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
   }
 
   function all() {
@@ -70,13 +70,14 @@
 
   /* 發票。已經有的不重發 —— 票號代表「第幾張」，
    * 重打同一站就換一個號碼的話，這本圖鑑就沒有先後可言了。 */
-  function award(id) {
-    const m = all();
-    if (m[id] || !meta(id)) return null;
+  function award(id, at = Date.now()) {
+    const m = read(K_T, {}, null);
+    if (!m || typeof m !== 'object' || Array.isArray(m) || m[id] || !meta(id)) return null;
     const last = Object.values(m).reduce((n,r) => Number.isSafeInteger(r?.n) ? Math.max(n,r.n) : n,0);
-    m[id] = { n: last + 1, t: Date.now() };
-    write(K_T, m);
-    return m[id];
+    m[id] = { n: last + 1, t: at };
+    if (!write(K_T, m)) return null;
+    const saved = get(id);
+    return saved?.n === m[id].n && saved.t === at ? saved : null;
   }
 
   /* 第幾張票 → 第幾階浮島。六張升一階，一般票封頂在 LV.7。 */
