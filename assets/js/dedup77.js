@@ -16,8 +16,8 @@
     .replace(/說法|描述/g,'敘述').replace(/有關/g,'關於').replace(/主要原因/g,'主因')
     .replace(/(?:下列|以下)?哪一?[個項]|(?:下列|以下)何者/g,'何者')
     .replace(/等於多少|為多少/g,'是多少').replace(/正確無誤/g,'正確');
-  // 人工核對同一列式及待求量，B31 兩題都是 25 / (100 + 25)。
-  const pairs=[["[\"某包食品添加劑的說明寫著:「本品在25°C時,每100公克水最多可溶解25公克。」有人看了就說:「所以它的飽和溶液濃度是25%。」\",\"依照這段資料,25°C時這個物質的飽和水溶液,重量百分濃度應為多少\"]", "q66:024a3464ea5dbc"]];
+  // V79 的 B31 分為正推與反推。舊版配對只用於回讀歷史。
+  const pairs=[];
   function create(items,uid,stars){
     const byStem=new Map(),parent=new Map();
     function key(id){

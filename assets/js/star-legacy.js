@@ -229,10 +229,11 @@
     if (!item || !item.q || typeof item.q !== 'string') return null;
     const topic = item.topic ?? item.t;
     if (!topic || (item.t && item.t !== topic)) return null;
-    const hit = linked.get(key(topic,item.ctx ?? '',item.q));
+    const prior = global.SciEditions79?.fromText(topic,item.ctx,item.q);
+    const hit = prior ? linked.get(key(topic,prior.ctx,prior.q)) : linked.get(key(topic,item.ctx ?? '',item.q));
     if (!hit || (item.kp != null && item.kp !== hit.kp)) return null;
     if (!global.SciStations?.get(topic) || !owners.has(hit.kp)) return null;
-    return hit;
+    return prior ? Object.freeze({...hit,focus:prior.focus}) : hit;
   }
   // 原始題庫與戰鬥題卡都走同一個檢查。跨站題須核對完整題面，不能只信傳入的 kp。
   function resolve(item) {

@@ -1,4 +1,4 @@
-/* V78。三個入口共用同一份出題紀錄。不把選項位置、重新登入英雄或日曆換日當成新題。 */
+/* V79。三個入口共用同一份出題紀錄。不把選項位置、重新登入英雄或日曆換日當成新題。 */
 ((w)=>{
  'use strict';
  const C=w.StarCore,P=w.StarPractice,S=w.SciStations,B=w.SciBank;
@@ -12,6 +12,26 @@
  // 以情境＋題幹核對錯題本，另用短題號保存新題，降低本機紀錄容量。
  const indexed=new Map();
  for(const it of B.ITEMS)if(it.qid&&!same.has(raw(it.ctx,it.q)))same.set(raw(it.ctx,it.q),it.qid);
+ // 保留舊題的出題 ID。舊版 B31 有兩道等值題；舊版 G13 與另兩題的問句相同。
+ // 這三道已拆出新問法，只有讀到舊版作答才額外排除舊的互斥組。
+ const editions=w.SciEditions79, moved=new Map(), previousText=new Map(), oldProof=new Map();
+ const split=['old:3993a6214c5b6a','q66:024a3464ea5dbc'];
+ const splitIds=split.map(x=>'v79:'+x);
+ for(const [now,prior] of editions.rows()){
+   const oldId=now.qid||raw(prior.ctx,prior.q);
+   const b31=split.includes(prior.id), g13=prior.id==='old:2dcaa2176c5eca';
+   const uid=b31||g13?'v79:'+prior.id:oldId;
+   const proof=now.qid||'bank:'+prior.t+':'+prior.q;
+   const oldText=raw(prior.ctx,prior.q);
+   same.set(raw(now.ctx,now.q),uid);
+   previousText.set(oldText,oldId);
+   oldProof.set(proof,oldId); oldProof.set('bank:'+prior.t+':'+prior.q,oldId);
+   if(b31)moved.set(oldId,splitIds);
+   if(g13){
+     const others=B.ITEMS.filter(x=>clean(x.q)===clean(prior.q)).map(x=>canonical(x.ctx,x.q));
+     moved.set(oldId,[uid,...others]);
+   }
+ }
  const deep=w.SciDedup77.create(B.ITEMS,canonical,w.StarData);
  const group=id=>deep.key(same.get(id)||id);
  const allGroups=ids=>new Set(Array.from(ids,group));
@@ -36,7 +56,10 @@
    const t=S.get(it.t);if(!t)continue;
    const kp=w.StarLegacy.resolve(it),label=w.StarLegacy.detail(it);
    // 戰鬥按原站出題，星圖與每日特訓按知識點收錄。保留原始題號。
-   register({station:it.t,kp,label,item:it,mode:'bank',key:it.qid||evidence(it.t,it.q),uid:canonical(it.ctx,it.q)});
+   const prior=editions.previous(it),uid=canonical(it.ctx,it.q);
+   const key=prior&&split.includes(prior.id)?uid:it.qid||evidence(it.t,prior?.q||it.q);
+   register({station:it.t,kp,label,item:it,mode:'bank',key,uid});
+   if(prior)add(signals,evidence(it.t,it.q),uid);
  }
  // 同一知識點下，舊別名共用原題的星圖證據。即使自選複習，也不能靠兩個版本點亮星星。
  // signals 仍保留各自的舊 key，以便辨識升版前的紀錄。
@@ -79,6 +102,7 @@
  function known(key){
    if(typeof key!=='string'||!key)return [];
    if(signals.has(key))return signals.get(key);
+   if(oldProof.has(key))return [oldProof.get(key)];
    if(key.startsWith('q66:'))return [];
    if(key.startsWith('calc:'))return [key];
    const m=/^bank:(ph-[^:]+):([\s\S]+)$/.exec(key);
@@ -93,8 +117,10 @@
  function remember(id,shown){
    if(!id||originals.has(id))return false;
    originals.add(id);
-   const g=group(id);
-   if(!hist.has(g))hist.set(g,hist.size);
+   for(const uid of moved.get(id)||[id]){
+     const g=group(uid);
+     if(!hist.has(g))hist.set(g,hist.size);
+   }
    if(shown)lastShown.push(id);
    return true;
  }
@@ -132,7 +158,8 @@
  try{
    const list=JSON.parse(read(ns+'review.v1')||'[]');
    if(Array.isArray(list))for(const r of list)if(r?.topic&&typeof r.q==='string'){
-     importId(deep.find(r.q,canonical(r.ctx,r.q)));
+     const past=previousText.get(raw(r.ctx,r.q));
+     importId(past||deep.find(r.q,canonical(r.ctx,r.q)));
      if(!canonical(r.ctx,r.q).startsWith('q66:')&&!signals.has(evidence(r.topic,r.q)))known(evidence(r.topic,r.q)).forEach(importId);
    }
  }catch{}
@@ -141,7 +168,10 @@
    const result=new Set();
    try{
      const row=JSON.parse(read(daily+C.day())||'null');
-     if(Array.isArray(row?.quiz))for(const q of row.quiz)if(q?.key)result.add(group(idFor(q)));
+     if(Array.isArray(row?.quiz))for(const q of row.quiz)if(q?.key){
+       const id=idFor(q);
+       for(const uid of moved.get(id)||[id])result.add(group(uid));
+     }
    }catch{}
    return result;
  }
