@@ -23,14 +23,20 @@
       try {
         const station = w.SciStations.get(q.topic);
         if (!station || (q.lane && station.lane !== q.lane)) return;
-        // 跨科站也只記原題的單一知識點，沒有明確標記的舊題才查對照表。
+        // 戰鬥仍屬於原站。只有逐題核對的跨站題可把星圖進度寫到另一站。
         const kp = q.kp ?? w.StarLegacy?.lookup(q);
-        if (typeof kp !== 'string' || !station.kp.includes(kp)) return;
+        if (typeof kp !== 'string') return;
+        let owner = station;
+        if (!station.kp.includes(kp)) {
+          if (w.StarLegacy?.detail?.(q)?.kp !== kp) return;
+          owner = w.StarPractice?.owner.get(kp);
+          if (!owner || !owner.kp.includes(kp)) return;
+        }
         const ok = chosen === q.ans;
         const rec = w.StarCore.record(kp, ok, q.proofKey || 'bank:' + q.topic + ':' + q.q, 'battle');
         if (!rec) return;
         if (!rec.saved) unsaved = true;
-        last = { station: station.id, kp };
+        last = { station: owner.id, kp };
         if (!ok) missed = last;
       } catch {
         // 星圖或瀏覽器儲存異常時，不中斷答題與原有獎勵。

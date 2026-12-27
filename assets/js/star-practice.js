@@ -14,8 +14,8 @@
     return b;
   };
   for(const it of w.SciBank?.ITEMS||[]){
-    const id=it.kp??w.StarLegacy?.lookup(it);
-    if(!owner.has(id)||owner.get(id).id!==it.t||!it.q||!it.a||it.w?.length!==3)continue;
+    const id=w.StarLegacy.resolve(it);
+    if(!owner.has(id)||!it.q||!it.a||it.w?.length!==3)continue;
     const opts=[it.a,...it.w.map(a=>a[0])].map(plain);
     if(new Set(opts).size!==4||opts.includes(''))continue;
     source.get(id).push({key:'bank:'+it.t+':'+it.q,kind:'觀念應用',stem:plain(it.q),ctx:plain(it.ctx),opts,why:plain(it.why)||D[id].concept});

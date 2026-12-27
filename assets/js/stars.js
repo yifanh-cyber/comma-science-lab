@@ -168,8 +168,9 @@
    /* 星圖練習答錯以前完全不會進錯題本 —— 只有正式戰會寫，
     * 所以在星圖刷了一整晚的錯題，回到路網看到的還是「待訂正 0 題」。
     * snapshot() 認的是戰鬥卡的欄位名，練習卡用 stem，這裡補上對應。 */
+   const source=S.get(q.origin)||station;
    if(!ok)window.SciNotebook?.record(null,{
-     topic:station.id,topicName:station.name,tag:D[k].title,kind:q.kind,lane:station.lane,
+     topic:source.id,topicName:source.name,tag:q.focus||D[k].title,kind:q.kind,lane:source.lane,
      ctx:q.ctx,q:q.stem,opts:q.opts,ans:q.ans,why:q.why
    },i);
    sync();render();
@@ -182,7 +183,8 @@
    const result=st(k),feedback=$('explain');
    const progress=reviews.get(k).level>before?'跨日複習成功！':'答對了，已掌握這個觀念！';
    feedback.innerHTML='<h3 class="'+(ok?'good':'again')+'">'+(ok?(result==='mastered'?'<span class="burst">'+icon('star')+'</span>'+progress:window.SciDeck.left(k)?'答對了，再挑戰一道不同題目！':'答對了！這個觀念目前沒有其他新題。'):'再想一想，正解是 '+String.fromCharCode(65+q.ans))+'</h3>'+
-     (detail(k)?'<p class="schedule">'+detail(k)+'</p>':'')+'<p>'+esc(q.why)+'</p>'+(logged?.saved?'':'<p class="again">未能儲存，離開本頁後紀錄可能消失。</p>');
+     (detail(k)?'<p class="schedule">'+detail(k)+'</p>':'')+
+     (q.focus?'<p class="schedule">本題重點　'+esc(q.focus)+'</p>':'')+'<p>'+esc(q.why)+'</p>'+(logged?.saved?'':'<p class="again">未能儲存，離開本頁後紀錄可能消失。</p>');
    const queued=queue&&byNeed(all.filter(p=>p!==k&&visual(p)===queue))[0];
    const next=queued||byNeed(station.kp.filter(p=>p!==k&&(st(p)!=='mastered'||reviews.get(p).due)))[0];
    const target=result!=='mastered'?k:next;

@@ -1,4 +1,4 @@
-/* V77。三個入口共用同一份出題紀錄。不把選項位置、重新登入英雄或日曆換日當成新題。 */
+/* V78。三個入口共用同一份出題紀錄。不把選項位置、重新登入英雄或日曆換日當成新題。 */
 ((w)=>{
  'use strict';
  const C=w.StarCore,P=w.StarPractice,S=w.SciStations,B=w.SciBank;
@@ -34,8 +34,16 @@
  }
  for(const it of B.ITEMS){
    const t=S.get(it.t);if(!t)continue;
-   const kp=it.kp||w.StarLegacy?.lookup(it);
-   register({station:it.t,kp:t.kp.includes(kp)?kp:null,item:it,mode:'bank',key:it.qid||evidence(it.t,it.q),uid:canonical(it.ctx,it.q)});
+   const kp=w.StarLegacy.resolve(it),label=w.StarLegacy.detail(it);
+   // 戰鬥按原站出題，星圖與每日特訓按知識點收錄。保留原始題號。
+   register({station:it.t,kp,label,item:it,mode:'bank',key:it.qid||evidence(it.t,it.q),uid:canonical(it.ctx,it.q)});
+ }
+ // 同一知識點下，舊別名共用原題的星圖證據。即使自選複習，也不能靠兩個版本點亮星星。
+ // signals 仍保留各自的舊 key，以便辨識升版前的紀錄。
+ for(const cards of points.values())for(const c of cards){
+   if(!c.label)continue;
+   const source=cards.find(x=>!x.label&&x.uid===c.uid);
+   if(source)c.key=source.key;
  }
  // 原題修正文義後，保留舊站星圖與錯題本的識別。
  const oldAir='大氣層中，氣溫隨高度增加而「下降」的是哪一層？';
@@ -174,6 +182,11 @@
    if(c.item){
      const it=c.item,raw=B.build(it),plain=P.plain;
      q={key:c.key,kind:it.form||'觀念應用',task:it.task||'',figure:it.figure||'',case66:it.case66||'',ctx:plain(it.ctx),stem:plain(it.q),opts:raw.opts.map(plain),ans:raw.ans,why:plain(it.why)||w.StarData[c.kp].concept};
+     if(c.label){
+       q.origin=c.station;
+       q.focus=c.label.focus;
+       if(c.label.inquiry)q.inquiry=c.label.inquiry;
+     }
    }else q=P.concept(c.kp,c.mode);
    return {...q,id:c.kp,deckId:c.uid};
  }
@@ -219,7 +232,7 @@
       q={q:x.stem,ctx:x.ctx,ans:x.ans,opts:x.opts,why:x.why,mis:x.opts.map(()=>null),kind:'base'};
    }
    const kp=c.kp||w.StarLegacy?.lookup({...q,topic:t.id});
-   return {...q,qid:c.item?.qid,case66:c.family,form:c.item?.form,task:c.item?.task,figure:c.item?.figure,kp:kp||undefined,topic:t.id,topicName:t.name,lane:t.lane,tag:q.tag||t.name,
+   return {...q,qid:c.item?.qid,case66:c.family,form:c.item?.form,task:c.item?.task,figure:c.item?.figure,kp:kp||undefined,topic:t.id,topicName:t.name,lane:t.lane,tag:c.label?.focus||q.tag||t.name,
      deckId:c.uid,proofKey:c.key||c.uid};
  }
  function fight(trial=false){

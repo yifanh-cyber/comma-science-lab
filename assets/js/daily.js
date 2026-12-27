@@ -153,13 +153,15 @@
        choices[q.ans].classList.add('yes');if(!out.ok)b.classList.add('no');
        /* 每日特訓答錯也要進錯題本。以前只有正式戰會寫，
         * 天天練特訓的人錯題本卻永遠是空的，整個訂正機制等於沒作用。 */
+       const source=S.get(q.origin)||t;
        if(!out.ok)w.SciNotebook?.record(null,{
-         topic:p.station,topicName:t.name,tag:D[p.id].title,kind:q.kind,lane:t.lane,
+         topic:source.id,topicName:source.name,tag:q.focus||D[p.id].title,kind:q.kind,lane:source.lane,
          ctx:q.ctx,q:q.stem,opts:q.opts,ans:q.ans,why:q.why
        },ans);
        const fb=$('feedback'),advance=$('advance'),review=C.review(out.progress?.data);
        fb.hidden=false;fb.className=out.ok?'yes':'no';
-       fb.innerHTML='<strong>'+(out.ok?'答對了！':'正解是 '+String.fromCharCode(65+q.ans))+'</strong><p>'+escape(q.why)+'</p>'+
+       fb.innerHTML='<strong>'+(out.ok?'答對了！':'正解是 '+String.fromCharCode(65+q.ans))+'</strong>'+
+        (q.focus?'<p>本題重點　'+escape(q.focus)+'</p>':'')+'<p>'+escape(q.why)+'</p>'+
         '<small>'+(!out.progress?.saved?'星圖進度未能儲存':state[out.progress.state]+(review.level===4?'　◆ 鑽石星芒':review.next?'　·　下次複習 '+review.next.replaceAll('-','.'):'') )+'</small>';
        advance.hidden=false;advance.innerHTML=(i===5?'查看限定車票':i%2?'前往下一站':'下一題')+icon('next');
        advance.onclick=async()=>{
