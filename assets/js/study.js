@@ -6,7 +6,8 @@
   const letter = i => String.fromCharCode(65 + i);
   const text = value => typeof value === 'string' ? value : '';
   const plain = value => text(value).replace(/<\/?b>/gi, '').replace(/<br\s*\/?>/gi, '\n');
-  const key = x => JSON.stringify([x.topic, x.ctx, x.q, x.opts[x.ans]]);
+  // 兩個入口顯示的粗體和換行格式不同。只在比對時忽略標記，保留最近一次作答的原文與選項。
+  const key = x => JSON.stringify([x.topic, plain(x.ctx), plain(x.q), x.opts[x.ans]]);
   // 保留 v1 陣列供題庫與魔王讀取。暫存的是異動，重試前先合併其他分頁的新紀錄。
   const pending = new Map();
   let stored = [], lastRaw, unreadable = false, notice;
