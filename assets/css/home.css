@@ -137,3 +137,107 @@ body.home {
   .lanes { grid-template-columns: repeat(2, 1fr); }
   .hact .btn { flex: 1; }
 }
+
+/* =========================================================
+   每日任務卡（home-daily.js）
+
+   首頁的主視覺是滿版的，彈窗壓在上面要夠實，
+   不然英雄的臉會從卡片後面透出來，字就讀不了。
+   ========================================================= */
+
+.hg {
+  width: min(460px, calc(100vw - 32px));
+  padding: 0; border: 0; background: none;
+  color: var(--txt);
+  overflow: visible;
+}
+.hg::backdrop { background: rgba(5, 6, 12, .78); backdrop-filter: blur(5px); }
+
+.hg-pane {
+  position: relative;
+  padding: 26px 24px 22px;
+  background: linear-gradient(165deg, #16233a, #0b1220 70%);
+  box-shadow: inset 0 0 0 1px var(--line), 0 24px 60px rgba(2, 5, 14, .72);
+  clip-path: var(--cut);
+}
+
+.hg-x {
+  position: absolute; top: 10px; right: 10px;
+  width: 32px; height: 32px; display: grid; place-items: center;
+  background: none; border: 0; padding: 0; cursor: pointer;
+  color: var(--txt-dim);
+}
+.hg-x svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+.hg-x:hover { color: var(--txt-hi); }
+
+.hg-eyebrow {
+  margin: 0; font-family: var(--mono); font-size: 10px;
+  letter-spacing: .22em; color: var(--txt-dim);
+}
+.hg-h { margin: 6px 0 0; font-size: 23px; letter-spacing: .03em; color: var(--txt-hi); }
+.hg-sub { margin: 9px 0 0; font-size: 13.5px; line-height: 1.75; color: var(--txt); }
+
+/* ---------- 問名字 ---------- */
+.hg-vh {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+.hg-field { display: block; margin-top: 16px; }
+.hg-field input {
+  width: 100%; padding: 12px 14px;
+  background: var(--bg-3); color: var(--txt-hi);
+  border: 0; box-shadow: inset 0 0 0 1px var(--line);
+  font-family: var(--sans); font-size: 16px; letter-spacing: .05em;
+  clip-path: var(--cut-in);
+}
+.hg-field input:focus { outline: none; box-shadow: inset 0 0 0 1px var(--crit); }
+.hg-fine { margin: 13px 0 0; font-size: 11.5px; line-height: 1.7; color: var(--txt-dim); }
+
+/* ---------- 任務卡 ---------- */
+.hg-card {
+  display: flex; align-items: center; gap: 13px;
+  margin-top: 16px; padding: 13px 14px;
+  background: rgba(10, 12, 20, .66);
+  box-shadow: inset 0 0 0 1px var(--line);
+  clip-path: var(--cut-in);
+}
+.hg-train { flex: none; width: 38px; height: 38px; display: grid; place-items: center; color: var(--crit); }
+.hg-train svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.hg-body { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.hg-body b { font-size: 15px; color: var(--txt-hi); letter-spacing: .03em; }
+.hg-facts { display: flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--txt-dim); }
+.hg-facts i { width: 3px; height: 3px; background: currentColor; border-radius: 50%; opacity: .6; }
+.hg-why { font-size: 12px; line-height: 1.6; color: var(--txt-dim); }
+.hg-badge {
+  flex: none; align-self: flex-start;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .08em;
+  color: var(--crit); padding: 4px 8px;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.hg-badge[hidden] { display: none; }
+
+/* ---------- 兩顆按鈕 ---------- */
+.hg-act { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
+.hg-go, .hg-ghost {
+  font-family: var(--sans); font-size: 14.5px; font-weight: 600; letter-spacing: .04em;
+  padding: 12px 18px; cursor: pointer; border: 0;
+  text-decoration: none; text-align: center;
+  clip-path: var(--cut-in);
+}
+.hg-go {
+  margin-left: auto;
+  background: var(--crit); color: #11161f;
+}
+.hg-go:hover { filter: brightness(1.08); }
+.hg-ghost {
+  background: none; color: var(--txt-dim);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.hg-ghost:hover { color: var(--txt-hi); }
+
+@media (max-width: 420px) {
+  .hg-pane { padding: 22px 18px 18px; }
+  .hg-h { font-size: 20px; }
+  .hg-act { gap: 8px; }
+  .hg-go, .hg-ghost { padding: 11px 12px; font-size: 13.5px; }
+}

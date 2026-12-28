@@ -47,7 +47,8 @@ body.tix{height:auto;min-height:100vh;background:#071425;color:#f2f5ff;overflow-
 .tix .sec h2 .c{font:500 14px/1.5 system-ui,sans-serif;letter-spacing:0;color:var(--c)}
 .tix .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px}
 .tix .tk{padding:11px 13px 13px;display:block;background:linear-gradient(160deg,#1a304b,#0e1d32);border-color:#29435d}
-.tix .tk.off .art{filter:saturate(.67) brightness(.79)}
+/* 未收藏的票要一眼認得出來。原本只降飽和與亮度，隔壁兩張並排時分不出來。 */
+.tix .tk.off .art{filter:grayscale(.75) brightness(.6) contrast(.95)}
 .tix .tk .art{background:none}
 .tix .tk:hover,.tix .tk:focus-visible{border-color:var(--c)}
 .tix .tk:hover .art,.tix .tk:focus-visible .art{filter:none}
