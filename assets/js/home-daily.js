@@ -98,14 +98,13 @@
           '<h2 class="hg-h" id="hgTitle">歡迎來到科學競技場</h2>' +
           '<p class="hg-sub">要怎麼稱呼你？之後的車票和任務卡都會印上這個名字。</p>' +
           '<label class="hg-field"><span class="hg-vh">你的暱稱</span>' +
-            '<input id="hgNick" type="text" maxlength="10" placeholder="例如：乙凡" ' +
+            '<input id="hgNick" type="text" maxlength="10" placeholder="例如：小逗" ' +
               'autocomplete="off" enterkeyhint="done" spellcheck="false">' +
           '</label>' +
           '<div class="hg-act">' +
-            '<button type="button" class="hg-ghost" id="hgSkip">先不用，叫我旅客</button>' +
-            '<button type="button" class="hg-go" id="hgSave">就這個名字</button>' +
+            '<button type="button" class="hg-go" id="hgSave" disabled>就這個名字</button>' +
           '</div>' +
-          '<p class="hg-fine">選填。名字只存在這台裝置裡，不會上傳，隨時可以在車票圖鑑改掉。</p>' +
+          '<p class="hg-fine">取個暱稱就好，不用真名。只存在這台裝置，不會上傳。</p>' +
         '</section>' +
 
         /* 第二步：今天的任務。 */
@@ -175,15 +174,19 @@
   function start() {
     const day = today();
     const seen = json(GREET, null) || {};
-    // 今天已經跳過就不再跳。重新整理首頁不該一直彈。
-    if (seen.seen === day) return;
+    // 今天跳過一次就不再跳，重新整理首頁不該一直彈。
+    // 但名字是必填的：還沒取名就繼續問，不然會卡在「旅客你好」出不來。
+    if (seen.seen === day && nick()) return;
 
     const box = build();
     const steps = {};
     for (const s of box.querySelectorAll('.hg-step')) steps[s.dataset.step] = s;
 
+    /* 名字是必填的，所以那一步不給關：關掉就沒有名字可以印。
+     * 右上角的叉叉收起來，Esc 也擋下 —— 留著一個關不掉的叉叉更讓人火大。 */
     function show(name) {
       for (const key in steps) steps[key].hidden = key !== name;
+      box.querySelector('#hgClose').hidden = name === 'name';
       if (name === 'task') fill(box);
       const focus = box.querySelector(name === 'name' ? '#hgNick' : '#hgGo');
       if (focus) setTimeout(() => { try { focus.focus(); } catch (e) {} }, 60);
@@ -193,22 +196,28 @@
       try { box.close(); } catch (e) { box.remove(); }
     }
 
+    const field = box.querySelector('#hgNick');
+    const save = box.querySelector('#hgSave');
+
     box.querySelector('#hgClose').addEventListener('click', close);
     box.querySelector('#hgLater').addEventListener('click', close);
-    box.querySelector('#hgSkip').addEventListener('click', () => show('task'));
-    box.querySelector('#hgSave').addEventListener('click', () => {
-      const v = box.querySelector('#hgNick').value.trim().slice(0, 10);
-      if (v) write(NICK, JSON.stringify(v));
+    field.addEventListener('input', () => { save.disabled = !field.value.trim(); });
+    save.addEventListener('click', () => {
+      const v = field.value.trim().slice(0, 10);
+      if (!v) { field.focus(); return; }
+      write(NICK, JSON.stringify(v));
       show('task');
     });
-    box.querySelector('#hgNick').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); box.querySelector('#hgSave').click(); }
+    field.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); save.click(); }
+    });
+    // 名字那一步按 Esc 不關。任務卡那一步照常可以關。
+    box.addEventListener('cancel', (e) => {
+      if (!steps.name.hidden) e.preventDefault();
     });
     box.addEventListener('close', () => box.remove());
 
-    /* 沒名字而且沒問過，才先問名字。
-     * 跳過的人下次直接看到任務卡 —— 問第二次就不是選填了。 */
-    show(!nick() && !seen.asked ? 'name' : 'task');
+    show(nick() ? 'task' : 'name');
     write(GREET, JSON.stringify({ asked: 1, seen: day }));
 
     if (typeof box.showModal === 'function') box.showModal();

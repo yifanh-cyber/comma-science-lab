@@ -169,6 +169,8 @@ body.home {
 }
 .hg-x svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
 .hg-x:hover { color: var(--txt-hi); }
+/* display:grid 會蓋掉瀏覽器對 [hidden] 的預設，問名字那一步才藏得起來。 */
+.hg-x[hidden] { display: none; }
 
 .hg-eyebrow {
   margin: 0; font-family: var(--mono); font-size: 10px;
@@ -229,6 +231,11 @@ body.home {
   background: var(--crit); color: #11161f;
 }
 .hg-go:hover { filter: brightness(1.08); }
+/* 名字還沒打之前按鈕要看得出來按不下去，但不能整顆消失 —— 那會讓人以為壞了。 */
+.hg-go[disabled] {
+  background: var(--bg-3); color: var(--txt-dim);
+  cursor: not-allowed; filter: none;
+}
 .hg-ghost {
   background: none; color: var(--txt-dim);
   box-shadow: inset 0 0 0 1px var(--line);
