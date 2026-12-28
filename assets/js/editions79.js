@@ -30,10 +30,15 @@
     ["q66:024a3464ea5dbc","ph-solubility",null,"100公克水最多能溶25公克甲物質，飽和溶液中甲的質量百分率是多少？",{"ctx":null,"q":"某溫度下，甲的飽和水溶液中，甲的質量百分率為 20%。在相同溫度下，140 公克的純水最多能溶解幾公克的甲？","a":"35 公克","w":[["28 公克","用 140×20% 計算，誤把水的質量當作溶液質量。"],["112 公克","誤將水的質量再乘以水所占的 80%。"],["175 公克","這是飽和溶液的總質量，還要扣去 140 公克的水。"]],"why":"甲占飽和溶液的 20%，水占 80%。已知水有 140 公克，整份飽和溶液的質量為 140÷0.80＝175 公克。扣除水的質量，最多能溶解的甲為 175－140＝35 公克。"},"由飽和濃度反推溶質量"],
     ["q66:6c51ad240d6d47","ph-reaction",null,"密封袋與其中物質共重82公克，反應後袋內物質重75公克，空袋應有多重？",{"ctx":null,"q":"反應前，密封袋連同袋內物質的總質量為 82 公克。反應過程中沒有物質進出，反應後袋內所有物質合計 75 公克。若袋子本身不參與反應，空袋的質量為多少？","a":"7 公克","w":[["75 公克","這是反應後袋內物質的質量，尚未計入袋子。"],["82 公克","這是整袋的總質量，包含袋內物質。"],["157 公克","整袋質量已經包含內容物，再將兩者相加會重複計入。"]],"why":"密封袋沒有物質進出，依質量守恆，反應後整袋的總質量仍為 82 公克。扣掉袋內物質，空袋質量為 82－75＝7 公克。"},"由質量守恆求空袋質量"]
   ];
+  // V79a 追加。只訂正錯字，不改題意與正解。
+  // 走這條對照是因為舊題的作答紀錄以情境＋題幹為索引，直接改題幹會清掉這題的進度。
+  const typos=[
+    ["old:e02ebd56cc69b3","ea-rock",null,"標本甲可見粗大的石英與長石晶粒，乙呈暗色且晶粒細小。若已知兩塊分別是花岡岩和玄武岩，應如何標示？",{"ctx":null,"q":"標本甲可見粗大的石英與長石晶粒，乙呈暗色且晶粒細小。若已知兩塊分別是花崗岩和玄武岩，應如何標示？","a":"甲為花崗岩，乙為玄武岩","w":[["甲為玄武岩，乙為花崗岩",null],["甲、乙均為玄武岩",null],["甲、乙均為花崗岩",null]],"why":"花崗岩常有明顯的粗晶粒，玄武岩通常呈暗色且細粒。"},"花岡岩改為教材用字花崗岩"]
+  ];
   const key=(t,ctx,q)=>JSON.stringify([t,ctx||'',q]);
   const revisions=new Map(), original=new Map();
   const index=new Map(w.SciBank.ITEMS.map(q=>[key(q.t,q.ctx,q.q),q]));
-  const plan=rows.map(([id,t,ctx,q,update,focus])=>{
+  const plan=rows.concat(typos).map(([id,t,ctx,q,update,focus])=>{
     const item=index.get(key(t,ctx,q));
     if(!item||(item.qid&&item.qid!==id))throw Error('題庫版本不相符 '+id);
     const prior=Object.freeze({id,t,ctx,q,focus});
@@ -41,7 +46,7 @@
     original.set(item,prior);
     return [item,update];
   });
-  if(revisions.size!==26||original.size!==26)throw Error('V79 修訂題數不符');
+  if(rows.length!==26||revisions.size!==27||original.size!==27)throw Error('V79 修訂題數不符');
   for(const [item,update] of plan)Object.assign(item,update);
   // 記錄識別碼用舊情境與舊題幹，永遠不拿新題覆寫先前作答的選項及順序。
   w.SciEditions79=Object.freeze({
