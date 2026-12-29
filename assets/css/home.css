@@ -78,21 +78,24 @@ body.home {
 
 /* 三個入口的差別。一個入口一行，折行就會變成一團看不出分界的字。 */
 .ways {
-  list-style: none; margin: 14px auto 0; padding: 0;
-  max-width: min(880px, 100%); display: grid; gap: 5px;
-  font-size: 12.5px; line-height: 1.7; color: var(--txt-dim); text-align: left;
+  list-style: none; margin: 16px auto 0; padding: 0;
+  max-width: min(880px, 100%); display: grid; gap: 7px;
+  font-size: 15px; line-height: 1.7; color: var(--txt); text-align: center;
   text-shadow: 0 2px 12px rgba(0, 0, 0, .9);
 }
+/* 置中之後就不能再靠 min-width 把標題排成一欄 ——
+ * 那個欄寬會在每一行左邊留一塊空白，整段看起來反而是偏左的。 */
 .ways b {
-  display: inline-block; min-width: 5.6em; margin-right: 8px;
+  margin-right: 9px;
   color: var(--gold); font-weight: 600;
 }
-/* 360px 的機器（SE 與一票 Android）照原字級會折成兩行，
- * 一折就看不出三個入口的分界，這三句等於白寫。
- * 對齊用的 min-width 在這個寬度是奢侈品，先讓路給「一句一行」。 */
+/* 窄螢幕照原字級會折成兩行，一折就看不出三個入口的分界，這三句等於白寫。 */
+@media (max-width: 760px) {
+  .ways { font-size: 13.5px; }
+}
 @media (max-width: 400px) {
   .ways { font-size: 12px; }
-  .ways b { min-width: 0; margin-right: 6px; }
+  .ways b { margin-right: 6px; }
 }
 
 /* 家長與老師走的是另一條路，不該和「開始玩」擺在同一排搶位置。 */
