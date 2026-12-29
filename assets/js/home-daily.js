@@ -224,6 +224,47 @@
     else box.setAttribute('open', '');
   }
 
+  /* 首頁上的常駐入口。
+   *
+   * 任務卡按「今天先不用」關掉之後，首頁當天就沒有路通到每日特訓了，
+   * 所以這一格一定要在，跟彈窗沒有關係。
+   *
+   * 迷思診斷室（adaptive-entry68.js）本來也是接在 .hact 後面自成一條，
+   * 兩條橫幅上下疊著太擠 —— 把它搬進同一列，變成左右兩格。
+   * 它那顆是另一支 script 做的，樣式寫在 cssText 裡，這裡一個字都不動，
+   * 只是換個位置；搬家不會動到它自己掛的那幾個 href 更新事件。 */
+  function entry() {
+    const hact = doc.querySelector('.hact');
+    if (!hact || doc.querySelector('.hentry')) return;
+
+    const p = progress();
+    const tail = p.state === 'done' ? '今天已完成 ✓'
+      : p.state === 'going' ? '還差 ' + (6 - p.done) + ' 題'
+      : '3 站・6 題・5 分鐘';
+
+    const row = doc.createElement('div');
+    row.className = 'hentry';
+
+    const mine = doc.createElement('a');
+    mine.className = 'hentry-daily';
+    mine.href = p.state === 'done' ? 'daily.html?from=home&wallet=1' : 'daily.html?from=home';
+    mine.textContent = '每日特訓列車 · ' + tail;
+    mine.setAttribute('aria-label', '每日特訓列車，' + tail);
+    row.append(mine);
+    hact.after(row);
+
+    const other = doc.querySelector('[data-adaptive68]');
+    if (!other) return;
+    const host = other.parentNode;
+    row.append(other);
+    // 搬走之後它原本那層只剩上下邊界，留著會多一塊空白。
+    if (host && host !== row && !host.children.length && host.parentNode) host.remove();
+  }
+
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start);
   else start();
+
+  /* 迷思診斷室那支排在本檔之後，要等它掛上去才搬得動。 */
+  if (doc.readyState === 'complete') entry();
+  else doc.addEventListener('DOMContentLoaded', entry);
 })(window);

@@ -138,6 +138,25 @@ body.home {
   .hact .btn { flex: 1; }
 }
 
+/* ---------- 首頁常駐入口：每日特訓｜迷思診斷室 ----------
+ * 兩格等寬並排。右邊那顆是 adaptive-entry68.js 自己畫的，
+ * 它的外觀寫在 cssText 裡不歸這裡管 —— 這邊只負責讓它填滿自己那一格，
+ * 所以左邊這顆的高度、圓角、字級都抄它的，並排時才像同一組。 */
+.hentry {
+  display: grid; gap: 10px; margin-top: 13px;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+}
+.hentry > a { width: 100%; margin: 0; }
+.hentry-daily {
+  display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; min-height: 42px; padding: 8px 14px;
+  border: 1px solid #8a6a1e; border-radius: 10px;
+  background: #3a2d0c; color: var(--crit);
+  text-decoration: none; font-size: 15px; line-height: 1.5;
+  letter-spacing: .04em; white-space: nowrap;
+}
+.hentry-daily:hover { border-color: var(--crit); background: #4a3a10; }
+
 /* =========================================================
    每日任務卡（home-daily.js）
 
