@@ -326,8 +326,10 @@ body {
 .qctx b { color: rgba(var(--hero-rgb), 1); }
 
 /* 題幹是整場最該被讀清楚的一行，字級跟著畫面寬度走 ——
- * 原本固定 15.5px，在 24 吋螢幕上小到要湊過去看。 */
-.qtext { font-size: clamp(17px, 1.35vw, 21px); line-height: 1.7; color: var(--txt-hi); text-align: center; }
+ * 原本固定 15.5px，在 24 吋螢幕上小到要湊過去看。
+ * 下面那兩個窄螢幕的覆寫刻意不動：手機上這個字級本來就夠大，
+ * 再放大就會把立繪跟選項擠出畫面。 */
+.qtext { font-size: clamp(19px, 1.8vw, 28px); line-height: 1.7; color: var(--txt-hi); text-align: center; }
 .qtext b { color: var(--crit); }
 
 /* 題型徽章。素養題與實驗題要讓學生一眼認出來 ——

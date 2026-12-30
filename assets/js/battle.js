@@ -32,7 +32,11 @@
     critRate: 0.15,
     critMul: 2,
 
-    qSec: 25,               /* 每題時限 */
+    qSec: 60,               /* 每題時限。原本 25 秒是照「背過就會」的題抓的，
+                             * 但素養題與實驗題要先讀完一段情境或一組數據，
+                             * 25 秒光讀題就用掉一半，變成在考打字速度。
+                             * 快答加成看的是作答秒數本身（fastSec），
+                             * 不是剩餘比例，所以放寬時限不會讓加成變好拿。 */
     foeDmg: 16,             /* 答錯被反打扣的血 */
     foeRamp: 3,             /* 每錯一次，之後每次多扣這麼多 —— 不能讓人無限試錯 */
     timeoutDmg: 22,         /* 超時比答錯更痛，逼人要快 */
@@ -382,7 +386,10 @@
       /* 最後五秒給到小數一位，讓人知道真的來不及了。 */
       const restSec = Math.max(0, total - el);
       if (secEl) secEl.textContent = (restSec <= 5 ? restSec.toFixed(1) : Math.ceil(restSec)) + 's';
-      if (left < 0.3) bar.classList.add('warn');
+      /* 警戒線看剩幾秒，不看剩幾成 ——
+       * 時限放寬到 60 秒之後，三成等於還有 18 秒就開始閃紅，
+       * 一題有四分之一的時間在警告，看久了就不當它是警告了。 */
+      if (restSec <= 8) bar.classList.add('warn');
       if (left <= 0) { timeout(); return; }
       S.raf = requestAnimationFrame(tick);
     };
