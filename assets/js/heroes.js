@@ -117,7 +117,7 @@
       action: 'assets/img/action/storm.webp',
       boss: 'assets/img/boss/storm.webp',
       scene: 'assets/img/scene/04-storm-station.webp',
-      skill: { name: '順風', en: 'TAILWIND', desc: '每一題的作答時限延長 8 秒。想清楚再出手。' },
+      skill: { name: '順風', en: 'TAILWIND', desc: '每一題的作答時限延長 20 秒。想清楚再出手。' },
       quote: '風看起來沒有形狀，但它每一步都有道理。',
       desc: '節奏掌控型。氣團、鋒面、天氣圖是她的觀測範圍，'
           + '她不讓你打得更快，她讓你有時間打對。',
